@@ -3,7 +3,7 @@
 # Creator(s): Baobob Miller & ChatGPT
 # ==============================================================================
 # gen1-build.yml                         .github/workflows
-# (Rev. v0.1.1-alpha)
+# (Rev. v0.1.2-alpha)
 # Creation: (2026-12-12)                 Last Revision: (2026-12-12)
 # By: Baobob Miller & ChatGPT             By: Baobob Miller & ChatGPT
 #
@@ -105,13 +105,13 @@ jobs:
           PY
       - name: Retain diagnostics
         if: always()
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v6.0.0
         with:
           name: gen1-telemetry
           path: gen1-telemetry/
           if-no-files-found: ignore
       - name: Retain verified package
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v6.0.0
         with:
           name: gen1-upgrade
           path: dist/
@@ -123,7 +123,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5.0.0
+      - uses: actions/download-artifact@v7.0.0
         with:
           name: gen1-upgrade
           path: dist
