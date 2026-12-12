@@ -3,7 +3,7 @@
 # Creator(s): Baobob Miller & ChatGPT
 # ==============================================================================
 # gen1-build.yml                         .github/workflows
-# (Rev. v0.1.0-alpha)
+# (Rev. v0.1.1-alpha)
 # Creation: (2026-12-12)                 Last Revision: (2026-12-12)
 # By: Baobob Miller & ChatGPT             By: Baobob Miller & ChatGPT
 #
@@ -27,7 +27,7 @@ concurrency:
 jobs:
   build:
     if: github.repository == 'BaobobMiller/open-webui' && github.ref == 'refs/heads/gen1/settings-education'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       ONNXRUNTIME_NODE_INSTALL_CUDA: skip
@@ -43,7 +43,7 @@ jobs:
           cache: npm
       - uses: actions/setup-python@v6.3.0
         with:
-          python-version: '3.11.9'
+          python-version: '3.12'
       - name: Install locked frontend dependencies
         run: npm ci --no-audit --no-fund
       - name: Capture existing type diagnostics
