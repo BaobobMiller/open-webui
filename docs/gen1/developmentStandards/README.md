@@ -22,3 +22,9 @@ The existing shared administrative and personal section components separate thei
 ### Verification requirements
 
 Check administrator and ordinary-user accounts, search, duplicate page names, selected page breadcrumbs, narrow viewports, keyboard focus and existing account configurations. Do not claim successful verification without executing the checks.
+
+## Build, distribution and portability
+
+Integrated manufacturing tools are permissible. Delivered GEN 1, GEN 2 and GEN 3 products must be portable; host prerequisites and relocation limitations must be documented. Independent peripheral services may retain their own compatible runtimes. Prefer GitHub-hosted builds and revision-controlled upgrade retrieval; retain local compilation as a fallback. Preserve application and data backups before deployment. Never silently overwrite existing settings. New account defaults are snapshots; personal reset restores current administrative defaults. Upgrade dependencies as their functionality is revised and verified, not indiscriminately.
+
+The initial hosted build packages a wheel for the existing runtime, not a complete portable distribution. It includes both manuals, records a source commit and SHA-256, and publishes a development prerelease only after the frontend unit tests, build and package checks pass. Existing type-check diagnostics are retained as telemetry, not a release acceptance claim. Runtime acceptance remains separate.
