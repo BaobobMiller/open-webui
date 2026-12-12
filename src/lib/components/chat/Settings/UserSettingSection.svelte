@@ -11,7 +11,7 @@
 		</h3>
 	{/if}
 
-	<div class="flex flex-col gap-2">
+	<div class="flex flex-col gap-2 {title ? 'ps-3' : ''}">
 		<slot />
 	</div>
 </section>

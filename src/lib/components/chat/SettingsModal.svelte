@@ -117,6 +117,7 @@
 	const adminTabSegment = (tabId: string) => tabId.replace('admin:', '');
 	const adminTabPanelId = (tabId: string) => `tab-${tabId.replace(':', '-')}`;
 	let personalSettingGroups: Record<string, string> = {};
+	$: accountSettingsName = $user?.name || $i18n.t('Personal');
 	let adminSettingGroups: Record<string, string> = {};
 
 	// $i18n.t('Basics')
@@ -192,7 +193,7 @@
 		[]
 	);
 	const settingGroupHeadingClass = (first: boolean) =>
-		`hidden md:block shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 ${
+		`hidden md:block shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 md:ps-5 ${
 			first ? 'mt-0.5' : 'mt-2'
 		} mb-0.5`;
 
@@ -670,7 +671,7 @@
 	].join(' ');
 
 	const tabButtonClass = (active: boolean) =>
-		`flex items-center gap-1.5 h-7 px-2 md:w-full shrink-0 rounded-lg text-xs text-start transition-colors duration-75 ${
+		`flex items-center gap-1.5 h-7 px-2 md:ps-8 md:w-full shrink-0 rounded-lg text-xs text-start transition-colors duration-75 ${
 			active
 				? 'text-base-900 dark:text-base-0 bg-base-1000/[0.035] dark:bg-base-0/[0.045]'
 				: 'text-base-700 hover:text-base-900 dark:text-base-300 dark:hover:text-base-100'
@@ -800,7 +801,8 @@
 				class="tabs scrollbar-none max-h-32 md:max-h-none flex min-w-0 flex-1 min-h-0 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto md:flex-col p-1 ps-0 md:px-2 gap-px"
 			>
 				{#if listedPersonalSettings.length > 0}
-					<div role="tablist" aria-label={$i18n.t('Personal')} class="contents">
+					<span class="shrink-0 px-2 py-1 text-xs font-semibold text-base-900 dark:text-base-100 truncate max-w-full">{accountSettingsName}</span>
+					<div role="tablist" aria-label={accountSettingsName} class="contents">
 						{#each listedPersonalSettings as tabId, index (tabId)}
 							{#if shouldShowSettingGroup(listedPersonalSettings, index)}
 								<span class={settingGroupHeadingClass(index === 0)}>
@@ -949,6 +951,7 @@
 					></div>
 
 					<div role="group" aria-label={$i18n.t('Admin')} class="contents">
+						<span class="shrink-0 px-2 py-1 text-xs font-semibold text-base-900 dark:text-base-100">{$i18n.t('Admin')}</span>
 						{#each adminTabGroups as group, groupIndex (group.tabIds[0])}
 							{#if !group.legacy || groupIndex === 0 || settingGroupTitle(group.tabIds[0]) !== settingGroupTitle(adminTabGroups[groupIndex - 1].tabIds[0])}
 								<span
@@ -964,7 +967,7 @@
 									id="settings-admin-legacy"
 									type="button"
 									aria-expanded={legacyTabsOpen}
-									class="flex items-center gap-1.5 h-7 px-2 md:w-full shrink-0 rounded-lg text-xs text-start text-base-500 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors duration-75"
+									class="flex items-center gap-1.5 h-7 px-2 md:ps-8 md:w-full shrink-0 rounded-lg text-xs text-start text-base-500 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors duration-75"
 									on:click={() => {
 										showLegacyTabs = !showLegacyTabs;
 									}}
@@ -997,7 +1000,7 @@
 												aria-controls={adminTabPanelId(tab.id)}
 												aria-selected={selectedTab === tab.id}
 												class="{tabButtonClass(selectedTab === tab.id)} {group.legacy
-													? 'md:ps-4'
+													? 'md:ps-11'
 													: ''}"
 												on:click={() => {
 													selectTab(tab.id);
@@ -1092,6 +1095,16 @@
 		>
 			<ol class="flex items-center gap-1.5 min-w-0 text-[0.8125rem]">
 				<li class="shrink-0 text-base-600 dark:text-base-400">{$i18n.t('Settings')}</li>
+				<li class="flex shrink-0 text-base-400 dark:text-base-600" aria-hidden="true">
+					<ChevronRight className="size-3" strokeWidth="2" />
+				</li>
+				<li class="truncate max-w-[35%] text-base-600 dark:text-base-400">
+					{isAdminTab(selectedTab) ? $i18n.t('Admin') : accountSettingsName}
+				</li>
+				<li class="flex shrink-0 text-base-400 dark:text-base-600" aria-hidden="true">
+					<ChevronRight className="size-3" strokeWidth="2" />
+				</li>
+				<li class="truncate text-base-600 dark:text-base-400">{settingGroupTitle(selectedTab)}</li>
 				<li class="flex shrink-0 text-base-400 dark:text-base-600" aria-hidden="true">
 					<ChevronRight className="size-3" strokeWidth="2" />
 				</li>

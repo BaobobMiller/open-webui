@@ -1,0 +1,24 @@
+# GEN 1 Development Standards Manual
+
+Initial working entry — 2026-12-11. Baseline: f8e9e6cef585b4bb83029d717ac4bef47ddb2a28. Contributors: Baobob Miller & ChatGPT.
+
+## Settings interface hierarchy
+
+The settings interface must communicate the authority under which the account is operating. Separate administrative pages from personal pages by a visible scope label and subordinate grouping. Preserve authorization checks, routes, search, keyboard navigation and existing settings when changing presentation.
+
+### Engineering conventions
+
+- Use descriptive names, expressing object, purpose and action where appropriate. Match surrounding language and framework conventions for existing code; avoid unrelated renaming.
+- Indent subordinate blocks relative to their parents. Distinguish first-line paragraph indentation from whole-block indentation and list hanging indentation. Use logical CSS properties for bidirectional layouts.
+- Preserve existing behavior unless the Project Director expressly authorizes removal. Installation defaults must not overwrite existing account settings.
+- Review source, build and test changes before acceptance; report unverified behavior. The Project Director authorizes deviations from project standards.
+- Maintain both manuals in the same commit as applicable changes. Use one authoritative educational opening summary, referenced by stable entry identifier for contextual help. Do not duplicate tooltip prose in source.
+- Preserve approved interface designs; verify desktop, mobile, keyboard and accessibility behavior.
+
+### Example: subordinate settings sections
+
+The existing shared administrative and personal section components separate their headings from the settings container. Apply a logical inline-start indent only when a heading exists, preserving untitled layout and right-to-left behavior. Initial spacing follows the existing model settings convention; configurable formatting remains pending.
+
+### Verification requirements
+
+Check administrator and ordinary-user accounts, search, duplicate page names, selected page breadcrumbs, narrow viewports, keyboard focus and existing account configurations. Do not claim successful verification without executing the checks.
