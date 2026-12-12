@@ -23,3 +23,7 @@ Choose the appropriate scope and group, then select a page. The breadcrumb ident
 ### Related entries
 
 Individual control descriptions and linked educational popups will be added as each settings page is documented. This entry does not describe future appearance customization or reset behavior as already implemented.
+
+### Settings containers and Interface page
+
+The account and Admin navigation containers can be expanded or collapsed. Search exposes matching pages even inside a collapsed container. About belongs to the account's Data group. The account's Interface page contains the existing personal interface controls, separated from General's theme and language controls. Interface sections expand and collapse like administrative defaults; descriptions are visually subordinate to their controls. Existing access permissions remain in effect. These changes do not yet introduce new appearance profiles or typography controls.

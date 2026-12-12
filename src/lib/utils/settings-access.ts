@@ -54,7 +54,7 @@ export function canSearchSetting(
 	}
 	if (
 		key.startsWith('settings.personal.interface.') &&
-		tabId === 'general' &&
+		(tabId === 'general' || tabId === 'interface') &&
 		!canEditInterface(context)
 	)
 		return false;

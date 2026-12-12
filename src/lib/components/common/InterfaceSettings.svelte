@@ -142,7 +142,7 @@
 		'mt-6 mb-1 text-[0.8125rem] font-[450] text-base-900 dark:text-base-100';
 	const firstSectionHeadingClass =
 		'mb-1 text-[0.8125rem] font-[450] text-base-900 dark:text-base-100';
-	const settingDescriptionClass = 'mt-1.5 text-[0.6875rem] text-base-500 dark:text-base-400';
+	const settingDescriptionClass = 'ps-3 mt-1.5 text-[0.6875rem] text-base-500 dark:text-base-400';
 	const actionButtonClass =
 		'text-xs text-base-600 transition-colors hover:text-base-900 dark:text-base-400 dark:hover:text-base-0';
 
@@ -336,7 +336,7 @@
 			setAppFontFamily(fontFamily || defaultFontFamily());
 		}
 
-		saveSettings({
+		await saveSettings({
 			...(isDefaultSetting('imageCompressionSize') ? {} : { imageCompressionSize }),
 			...(isDefaultSetting('fontFamily') && fontFamily === defaultFontFamily()
 				? {}
@@ -556,7 +556,7 @@
 	<InterfaceSettingsSection
 		title={$i18n.t('settings.personal.interface.sections.ui.title')}
 		headingClass={firstSectionHeadingClass}
-		collapsible={externalSettings}
+		collapsible={true}
 		configured={configuredCount('ui', settingsValue)}
 	>
 		<div>
@@ -885,7 +885,7 @@
 	<InterfaceSettingsSection
 		title={$i18n.t('settings.personal.interface.sections.chat.title')}
 		headingClass={sectionHeadingClass}
-		collapsible={externalSettings}
+		collapsible={true}
 		configured={configuredCount('chat', settingsValue)}
 	>
 		<div>
@@ -1807,7 +1807,7 @@
 	<InterfaceSettingsSection
 		title={$i18n.t('settings.personal.interface.sections.input.title')}
 		headingClass={sectionHeadingClass}
-		collapsible={externalSettings}
+		collapsible={true}
 		configured={configuredCount('input', settingsValue)}
 	>
 		<div>
@@ -2008,7 +2008,7 @@
 		<InterfaceSettingsSection
 			title={$i18n.t('settings.personal.interface.sections.artifacts.title')}
 			headingClass={sectionHeadingClass}
-			collapsible={externalSettings}
+			collapsible={true}
 			configured={configuredCount('artifacts', settingsValue)}
 		>
 			{#if $visibleControls['settings.detect_artifacts']}
@@ -2162,7 +2162,7 @@
 		<InterfaceSettingsSection
 			title={$i18n.t('settings.personal.interface.sections.voice.title')}
 			headingClass={sectionHeadingClass}
-			collapsible={externalSettings}
+			collapsible={true}
 			configured={configuredCount('voice', settingsValue)}
 		>
 			<div>
@@ -2224,7 +2224,7 @@
 	<InterfaceSettingsSection
 		title={$i18n.t('settings.personal.interface.sections.file.title')}
 		headingClass={sectionHeadingClass}
-		collapsible={externalSettings}
+		collapsible={true}
 		configured={configuredCount('file', settingsValue)}
 	>
 		<div>

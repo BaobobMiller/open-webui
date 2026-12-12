@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { canEditInterface as allowInterface } from '$lib/utils/settings-access';
 	import { createEventDispatcher, onMount, getContext } from 'svelte';
 	import { getLanguages, changeLanguage, applyDirection } from '$lib/i18n';
 	const dispatch = createEventDispatcher();
@@ -9,7 +8,6 @@
 
 	const i18n: any = getContext('i18n');
 
-	import InterfaceSettings from '$lib/components/common/InterfaceSettings.svelte';
 	import UserSettingRow from './UserSettingRow.svelte';
 	import UserSettingSection from './UserSettingSection.svelte';
 	import SettingsSelect from '$lib/components/common/SettingsSelect.svelte';
@@ -36,8 +34,6 @@
 	let lang = $i18n.language;
 	let layoutDirection = localStorage.getItem('layoutDirection') ?? '';
 
-	let interfaceSettings: any;
-	$: canEditInterface = allowInterface({ user: $user, config: $config });
 
 	onMount(async () => {
 		languages = await getLanguages();
@@ -52,7 +48,6 @@
 	class="flex flex-col h-full justify-between text-sm"
 	id="tab-general"
 	on:submit|preventDefault={async () => {
-		await interfaceSettings?.save();
 		dispatch('save');
 	}}
 >
@@ -166,21 +161,6 @@
 			{/if}
 		</UserSettingSection>
 
-		{#if canEditInterface}
-			<div class="mt-8">
-				<InterfaceSettings bind:this={interfaceSettings} {saveSettings} {personalSettingsValue} />
-			</div>
-		{/if}
 	</div>
 
-	{#if canEditInterface}
-		<div class="shrink-0 flex justify-end pt-3 text-sm font-normal">
-			<button
-				class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
-				type="submit"
-			>
-				{$i18n.t('Save')}
-			</button>
-		</div>
-	{/if}
 </form>

@@ -6,6 +6,7 @@
 		type SettingsTab
 	} from '$lib/utils/settings-search';
 	import { browser } from '$app/environment';
+	import { canEditInterface } from '$lib/utils/settings-access';
 	import { beforeNavigate } from '$app/navigation';
 	import { getContext, onMount, tick } from 'svelte';
 	import type { Writable } from 'svelte/store';
@@ -126,6 +127,7 @@
 	// $i18n.t('Preferences')
 	$: personalSettingGroups = {
 		general: $i18n.t('Personal'),
+		interface: $i18n.t('Personal'),
 		audio: $i18n.t('Personal'),
 		shortcuts: $i18n.t('Personal'),
 		account: $i18n.t('Personal'),
@@ -193,7 +195,7 @@
 		[]
 	);
 	const settingGroupHeadingClass = (first: boolean) =>
-		`hidden md:block shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 md:ps-5 ${
+		`block shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 ps-5 ${
 			first ? 'mt-0.5' : 'mt-2'
 		} mb-0.5`;
 
@@ -207,9 +209,14 @@
 				'settings.personal.general.sections.themeAndLanguage.',
 				'settings.personal.general.theme',
 				'settings.personal.general.language.',
-				// $i18n.t('settings.personal.interface.title')
-				'settings.personal.interface.'
+				'settings.personal.general.themeColors.'
 			]
+		},
+		{
+			id: 'interface',
+			titleKey: 'settings.personal.interface.title',
+			title: $i18n.t('settings.personal.interface.title'),
+			searchPrefixes: ['settings.personal.interface.']
 		},
 		{
 			id: 'shortcuts',
@@ -506,6 +513,7 @@
 
 	const getAvailableSettings = (personalTabs: SettingsTab[], administratorTabs: SettingsTab[]) => {
 		const personalSettings = personalTabs.filter((tab) => {
+			if (tab.id === 'interface') return canEditInterface({ user: $user, config: $config });
 			if (tab.id === 'audio') {
 				return (
 					$user?.role === 'admin' ||
@@ -545,10 +553,12 @@
 	$: filteredSettings = searchSettingsTabs(searchIndex, search);
 	$: filteredPersonalSettings = filteredSettings.filter((id) => !isAdminTab(id));
 	// On desktop About is pinned under the tab list, like the user menu under the main sidebar.
-	$: listedPersonalSettings = $mobile
-		? filteredPersonalSettings
-		: filteredPersonalSettings.filter((id) => id !== 'about');
-	$: pinnedAbout = !$mobile && filteredPersonalSettings.includes('about');
+	$: listedPersonalSettings = filteredPersonalSettings;
+	$: pinnedAbout = false;
+	let personalScopeOpen = true;
+	let adminScopeOpen = true;
+	$: if (isAdminTab(selectedTab)) adminScopeOpen = true;
+	$: if (!isAdminTab(selectedTab)) personalScopeOpen = true;
 	$: filteredAdminSettings = filteredSettings.filter(isAdminTab);
 
 	// bound to the open admin page; true while it has unsaved changes
@@ -671,7 +681,7 @@
 	].join(' ');
 
 	const tabButtonClass = (active: boolean) =>
-		`flex items-center gap-1.5 h-7 px-2 md:ps-8 md:w-full shrink-0 rounded-lg text-xs text-start transition-colors duration-75 ${
+		`flex items-center gap-1.5 h-7 px-2 ps-8 md:w-full shrink-0 rounded-lg text-xs text-start transition-colors duration-75 ${
 			active
 				? 'text-base-900 dark:text-base-0 bg-base-1000/[0.035] dark:bg-base-0/[0.045]'
 				: 'text-base-700 hover:text-base-900 dark:text-base-300 dark:hover:text-base-100'
@@ -798,11 +808,15 @@
 			<div
 				bind:this={tabsElement}
 				on:scroll={updateTabsFade}
-				class="tabs scrollbar-none max-h-32 md:max-h-none flex min-w-0 flex-1 min-h-0 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto md:flex-col p-1 ps-0 md:px-2 gap-px"
+				class="tabs scrollbar-none max-h-[35dvh] md:max-h-none flex min-w-0 flex-1 min-h-0 overflow-x-hidden overflow-y-auto flex-col p-1 ps-0 md:px-2 gap-px"
 			>
 				{#if listedPersonalSettings.length > 0}
-					<span class="shrink-0 px-2 py-1 text-xs font-semibold text-base-900 dark:text-base-100 truncate max-w-full">{accountSettingsName}</span>
-					<div role="tablist" aria-label={accountSettingsName} class="contents">
+					<button type="button" class="flex shrink-0 items-center gap-1 px-2 py-1 text-xs font-semibold text-start" aria-expanded={personalScopeOpen || !!search} on:click={() => (personalScopeOpen = !personalScopeOpen)}>
+						<ChevronRight className="size-3 {personalScopeOpen || search ? 'rotate-90' : ''}" />
+						<span class="truncate">{accountSettingsName}</span>
+					</button>
+					{#if personalScopeOpen || search}
+					<div role="tablist" aria-label={accountSettingsName} class="flex flex-col gap-px min-w-0">
 						{#each listedPersonalSettings as tabId, index (tabId)}
 							{#if shouldShowSettingGroup(listedPersonalSettings, index)}
 								<span class={settingGroupHeadingClass(index === 0)}>
@@ -822,6 +836,11 @@
 								>
 									<AdjustmentsHorizontalOutline className="size-3.5" strokeWidth="2" />
 									<span>{$i18n.t('settings.personal.general.title')}</span>
+								</button>
+							{:else if tabId === 'interface'}
+								<button role="tab" aria-controls="tab-interface" aria-selected={selectedTab === 'interface'} class={tabButtonClass(selectedTab === 'interface')} on:click={() => selectTab('interface')}>
+									<AdjustmentsHorizontalOutline className="size-3.5" strokeWidth="2" />
+									<span>{$i18n.t('settings.personal.interface.title')}</span>
 								</button>
 							{:else if tabId === 'notifications'}
 								<button
@@ -943,6 +962,7 @@
 							{/if}
 						{/each}
 					</div>
+					{/if}
 				{/if}
 
 				{#if $user?.role === 'admin' && filteredAdminSettings.length > 0}
@@ -950,8 +970,12 @@
 						class="hidden md:block shrink-0 self-stretch h-px mx-2 my-2 bg-base-100/40 dark:bg-base-0/[0.025]"
 					></div>
 
-					<div role="group" aria-label={$i18n.t('Admin')} class="contents">
-						<span class="shrink-0 px-2 py-1 text-xs font-semibold text-base-900 dark:text-base-100">{$i18n.t('Admin')}</span>
+					<div role="group" aria-label={$i18n.t('Admin')} class="flex flex-col gap-px min-w-0">
+						<button type="button" class="flex shrink-0 items-center gap-1 px-2 py-1 text-xs font-semibold text-start" aria-expanded={adminScopeOpen || !!search} on:click={() => (adminScopeOpen = !adminScopeOpen)}>
+							<ChevronRight className="size-3 {adminScopeOpen || search ? 'rotate-90' : ''}" />
+							<span>{$i18n.t('Admin')}</span>
+						</button>
+						{#if adminScopeOpen || search}
 						{#each adminTabGroups as group, groupIndex (group.tabIds[0])}
 							{#if !group.legacy || groupIndex === 0 || settingGroupTitle(group.tabIds[0]) !== settingGroupTitle(adminTabGroups[groupIndex - 1].tabIds[0])}
 								<span
@@ -967,7 +991,7 @@
 									id="settings-admin-legacy"
 									type="button"
 									aria-expanded={legacyTabsOpen}
-									class="flex items-center gap-1.5 h-7 px-2 md:ps-8 md:w-full shrink-0 rounded-lg text-xs text-start text-base-500 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors duration-75"
+									class="flex items-center gap-1.5 h-7 px-2 ps-8 md:w-full shrink-0 rounded-lg text-xs text-start text-base-500 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors duration-75"
 									on:click={() => {
 										showLegacyTabs = !showLegacyTabs;
 									}}
@@ -1000,7 +1024,7 @@
 												aria-controls={adminTabPanelId(tab.id)}
 												aria-selected={selectedTab === tab.id}
 												class="{tabButtonClass(selectedTab === tab.id)} {group.legacy
-													? 'md:ps-11'
+													? 'ps-11'
 													: ''}"
 												on:click={() => {
 													selectTab(tab.id);
@@ -1018,6 +1042,7 @@
 								</div>
 							{/if}
 						{/each}
+						{/if}
 					</div>
 				{/if}
 
@@ -1131,6 +1156,10 @@
 							toast.success($i18n.t('Settings saved successfully!'));
 						}}
 					/>
+				{/await}
+			{:else if selectedTab === 'interface'}
+				{#await import('./Settings/Interface.svelte') then { default: PersonalInterface }}
+					<PersonalInterface {saveSettings} personalSettingsValue={personalUiSettings} />
 				{/await}
 			{:else if selectedTab === 'notifications'}
 				{#await import('./Settings/Notifications.svelte') then { default: Notifications }}
