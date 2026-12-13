@@ -40,3 +40,9 @@ Mandates must be enforced at runtime wherever possible: authorization checks at 
 ### Manufacturing dependency maintenance (2026-12-12)
 
 Build 3 passed, but its artifact upload 4.6.2 and download 5.0.0 actions declared Node 20 and were forced onto Node 24. Replace only these actions with upload 6.0.0 and download 7.0.0. Their official action.yml files declare node24 and retain the inputs used by our workflow; minimum runner 2.327.1 is below the observed 2.338.2. Application Node 22.23.3 and operational dependencies remain unchanged. Verify artifact transfer and release publication in the next remote build. Address inherited diagnostics incrementally with the affected implementation, not by suppressing warnings or indiscriminately upgrading dependencies.
+
+## BaoJack graphical interface framework and licensing
+
+ The [Framework and Dependency Licensing Report](avaloniaLicensing/README.md) establishes the controlled Avalonia development baseline, mandatory telemetry opt-out, exclusion of commercial components, independent replacement policy and complete-license documentation requirements. Its [original license appendix](avaloniaLicensing/licenseAppendix.md) forms part of this manual. Development clearance is distinct from release clearance.
+
+ Write human-facing documentation in explanatory prose with first-line indentation, subordinate hierarchy and underlined table headings. State established mandates in the present tense using **must**; distinguish explanations, proposals, verified implementation and outstanding verification. Preserve original legal texts verbatim.
