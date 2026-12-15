@@ -3,8 +3,8 @@
 # Creator(s): Baobob Miller & ChatGPT
 # ==============================================================================
 # gen1-build.yml                         .github/workflows
-# (Rev. v0.1.2-alpha)
-# Creation: (2026-12-12)                 Last Revision: (2026-12-12)
+# (Rev. v0.1.3-alpha)
+# Creation: (2026-12-12)                 Last Revision: (2026-12-15)
 # By: Baobob Miller & ChatGPT             By: Baobob Miller & ChatGPT
 #
 # Description:
@@ -61,6 +61,19 @@ jobs:
       - name: Identify development package
         run: |
           node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json")); p.version += "+gen1." + process.env.GITHUB_RUN_NUMBER + ".g" + process.env.GITHUB_SHA.slice(0,12); fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
+      - name: Include cumulative GEN 1 release notes
+        run: |
+          python - <<'PY'
+          import datetime, json, pathlib
+          version = json.loads(pathlib.Path('package.json').read_text())['version']
+          notes = pathlib.Path('docs/gen1/releaseNotes.md').read_text(encoding='utf-8')
+          body = notes[notes.index('### Changed'):].strip()
+          changelog = pathlib.Path('CHANGELOG.md')
+          upstream = changelog.read_text(encoding='utf-8')
+          first_release = upstream.index('## [')
+          entry = f"## [{version}] - {datetime.date.today().isoformat()}\n\n{body}\n\n"
+          changelog.write_text(upstream[:first_release] + entry + upstream[first_release:], encoding='utf-8')
+          PY
       - name: Compile frontend
         run: |
           set -o pipefail
@@ -84,10 +97,17 @@ jobs:
               required = {
                   'open_webui/frontend/index.html',
                   'open_webui/main.py',
+                  'open_webui/CHANGELOG.md',
+                  'open_webui/manuals/gen1/releaseNotes.md',
                   'open_webui/manuals/gen1/developmentStandards/README.md',
                   'open_webui/manuals/gen1/educationalManual/settingsNavigation--page1.md',
               }
               assert required <= names, required - names
+              notes = archive.read('open_webui/CHANGELOG.md').decode('utf-8')
+              version = json.loads(pathlib.Path('package.json').read_text())['version']
+              assert f'## [{version}] - ' in notes
+              assert 'Settings navigation.' in notes and 'Model parameter display.' in notes
+              assert '## [0.14.0] - ' in notes
           with wheel.open('rb') as stream:
               digest = hashlib.file_digest(stream, 'sha256').hexdigest()
           pathlib.Path('dist/SHA256SUMS').write_text(f'{digest}  {wheel.name}\n')

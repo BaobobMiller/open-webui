@@ -466,12 +466,6 @@
 		};
 		setupKeyboardShortcuts();
 
-		// Startup may request an unseen release, but must never cancel a manual request.
-		if ($user?.role === 'admin' && ($settings?.showChangelog ?? true) &&
-			$config?.version && $settings?.version !== $config.version) {
-			showChangelog.set(true);
-		}
-
 		// Check for version updates
 		if (
 			WEBUI_BUILD_CHANNEL === 'main' &&
@@ -500,6 +494,13 @@
 		await tick();
 
 		loaded = true;
+		// Mount the application before displaying its startup dialog; never cancel
+		// an already-open manual request. Dismissal is exclusively user-driven.
+		await tick();
+		if ($user?.role === 'admin' && ($settings?.showChangelog ?? true) &&
+			$config?.version && $settings?.version !== $config.version && !$showChangelog) {
+			showChangelog.set(true);
+		}
 
 		await lists;
 		// selectedTerminalId is the former key.
