@@ -1,3 +1,19 @@
+<script context="module" lang="ts">
+	// All instances share a scroll lock, including nested dialogs closed out of order.
+	const activeModals = new Set<HTMLDivElement>();
+	let originalBodyOverflow = '';
+	const acquireModal = (element: HTMLDivElement) => {
+		if (activeModals.size === 0) originalBodyOverflow = document.body.style.overflow;
+		activeModals.add(element);
+		document.body.style.overflow = 'hidden';
+	};
+	const releaseModal = (element: HTMLDivElement) => {
+		if (activeModals.delete(element) && activeModals.size === 0) {
+			document.body.style.overflow = originalBodyOverflow;
+		}
+	};
+</script>
+
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { fade } from 'svelte/transition';
@@ -16,7 +32,6 @@
 
 	let modalElement: HTMLDivElement | null = null;
 	let activeModalElement: HTMLDivElement | null = null;
-	let previousOverflow: string | null = null;
 	// Create focus trap to trap user tabs inside modal
 	// https://www.w3.org/WAI/WCAG21/Understanding/focus-order.html
 	// https://www.w3.org/WAI/WCAG21/Understanding/keyboard.html
@@ -95,13 +110,15 @@
 		if (handleModalFocusIn) activeModalElement?.removeEventListener('focusin', handleModalFocusIn);
 		window.removeEventListener('focusin', handleFocusOutside, true);
 		window.removeEventListener('keydown', handleKeyDown);
-		activeModalElement?.remove();
-		activeModalElement = null;
-		if (previousOverflow !== null) {
-			document.body.style.overflow = document.querySelector('.modal') ? 'hidden' : previousOverflow;
-			previousOverflow = null;
+		if (activeModalElement) {
+			const element = activeModalElement;
+			activeModalElement = null;
+			element.remove();
+			releaseModal(element);
 		}
 		trap?.deactivate();
+		handleOutsideInteraction = undefined;
+		handleModalFocusIn = undefined;
 	};
 
 	$: if (show && modalElement) {
@@ -115,8 +132,10 @@
 		if (activeModalElement) release();
 		activeModalElement = element;
 		document.body.appendChild(element);
+		acquireModal(element);
 		returnFocusTarget = null;
-		focusTrap = FocusTrap.createFocusTrap(modalElement, {
+		focusTrap = FocusTrap.createFocusTrap(element, {
+			fallbackFocus: element,
 			escapeDeactivates: false,
 			setReturnFocus: getReturnFocus,
 			allowOutsideClick: (e) => {
@@ -162,12 +181,10 @@
 		};
 		document.addEventListener('pointerdown', handleOutsideInteraction, true);
 		window.addEventListener('focusin', handleOutsideInteraction, true);
-		modalElement.addEventListener('focusin', handleModalFocusIn);
+		element.addEventListener('focusin', handleModalFocusIn);
 		window.addEventListener('focusin', handleFocusOutside, true);
 
 		window.addEventListener('keydown', handleKeyDown);
-		previousOverflow = document.body.style.overflow;
-		document.body.style.overflow = 'hidden';
 	};
 
 	onDestroy(release);

@@ -37,7 +37,10 @@
 		loading = true;
 		try {
 			changelog = await getChangelog();
-			if (!changelog || !Object.keys(changelog).length) error = true;
+			if (!changelog || !Object.keys(changelog).length) {
+				changelog = null;
+				error = true;
+			}
 		} catch (cause) {
 			error = true;
 			console.error('Could not load release notes:', cause);
@@ -54,6 +57,7 @@
 		// Close immediately, regardless of storage or network availability.
 		show = false;
 		if (!version || !accountId || !token || $settings?.version === version) return;
+		const previousVersion = $settings?.version;
 		settings.update((current) => ({ ...current, version }));
 		try {
 			await updateUserSettings(token, { ui: { version } });
@@ -63,7 +67,7 @@
 			if ($user?.id === accountId && $settings?.version === version) {
 				settings.update((current) => {
 					const { version: _, ...remaining } = current;
-					return remaining;
+					return previousVersion === undefined ? remaining : { ...remaining, version: previousVersion };
 				});
 			}
 			toast.error($i18n.t('Could not save release notes acknowledgment.'));
