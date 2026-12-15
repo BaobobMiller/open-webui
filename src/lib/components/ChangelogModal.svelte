@@ -1,21 +1,24 @@
 <script lang="ts">
 	import DOMPurify from 'dompurify';
 
-	import { getContext } from 'svelte';
+	import { getContext, tick } from 'svelte';
 
-	import { WEBUI_NAME, config, settings, user } from '$lib/stores';
+	import { WEBUI_NAME, config, settings, user, showChangelog } from '$lib/stores';
+	import { activeNativeDialog } from '$lib/utils/modalPresentation';
+	import { matchKeybinding, Shortcut } from '$lib/shortcuts';
+	import { flyAndScale } from '$lib/utils/transitions';
 	import { toast } from 'svelte-sonner';
 
 	import { WEBUI_VERSION } from '$lib/constants';
 	import { getChangelog } from '$lib/apis';
 
-	import Modal from './common/Modal.svelte';
 	import { updateUserSettings } from '$lib/apis/users';
 	import XMark from '$lib/components/icons/XMark.svelte';
 
 	const i18n = getContext('i18n');
 
-	export let show = false;
+	// The global request store is the sole owner of visibility. No nested show binding.
+	let closing = false;
 
 	type ChangelogEntry = {
 		raw?: string;
@@ -50,17 +53,20 @@
 	};
 
 	const closeModal = async () => {
-		if (!show) return;
+		if (!$showChangelog || closing) return;
+		closing = true;
 		const version = $config?.version;
 		const accountId = $user?.id;
 		const token = localStorage.token;
 		// Close immediately, regardless of storage or network availability.
-		show = false;
+		showChangelog.set(false);
 		if (!version || !accountId || !token || $settings?.version === version) return;
 		const previousVersion = $settings?.version;
 		settings.update((current) => ({ ...current, version }));
 		try {
-			await updateUserSettings(token, { ui: { version } });
+			const saved = await updateUserSettings(token, { ui: { version } });
+			if (!saved) throw new Error('No acknowledgment returned by server');
+			try { localStorage.version = version; } catch (cause) { console.warn('Could not update browser version marker:', cause); }
 		} catch (cause) {
 			console.error('Could not save release notes acknowledgment:', cause);
 			// Roll back only our optimistic marker, and only for the same account/version.
@@ -74,9 +80,56 @@
 		}
 	};
 
-	$: if (show) {
-		init();
+	$: if ($showChangelog) {
+		closing = false;
+		error = false;
+		void init();
 	}
+
+	// Browser top-layer dialogs do not compete with body-portaled settings
+	// overlays or their CSS stacking order. Mount once per open request.
+	const presentReleaseNotes = (node: HTMLDialogElement) => {
+		let disposed = false;
+		void tick().then(() => {
+			if (disposed || !$showChangelog || !node.isConnected) return;
+			activeNativeDialog.set(node);
+			try {
+				node.showModal();
+			} catch (cause) {
+				activeNativeDialog.set(null);
+				console.error('Could not present release notes:', cause);
+				toast.error($i18n.t('Could not load release notes.'));
+				showChangelog.set(false);
+			}
+		});
+		return {
+			destroy() {
+				disposed = true;
+				if (node.open) node.close();
+				activeNativeDialog.update((active) => active === node ? null : active);
+			}
+		};
+	};
+
+	const dismissOnKeyboard = (event: KeyboardEvent) => {
+		if (event.isComposing || event.keyCode === 229) return;
+		if (event.key === 'Escape' ||
+			($settings?.keyboardShortcuts !== false && matchKeybinding(event) === Shortcut.CLOSE_MODAL)) {
+			event.preventDefault();
+			event.stopPropagation();
+			void closeModal();
+		}
+	};
+
+	const dismissOnBackdrop = (event: MouseEvent) => {
+		const node = event.currentTarget as HTMLDialogElement;
+		if (event.target !== node) return;
+		const bounds = node.getBoundingClientRect();
+		if (event.clientX < bounds.left || event.clientX > bounds.right ||
+			event.clientY < bounds.top || event.clientY > bounds.bottom) {
+			void closeModal();
+		}
+	};
 
 	const formatDate = (date: string) => {
 		if (!date) {
@@ -111,15 +164,19 @@
 	};
 </script>
 
-<Modal
-	ariaLabel={`${$i18n.t("What's New in")} ${$WEBUI_NAME}`}
-	bind:show
-	onRequestClose={closeModal}
-	size="xl"
-	className="bg-base-0 dark:bg-base-900 rounded-3xl overflow-hidden"
-	containerClassName="p-3"
->
-	<div class="flex max-h-[80vh] flex-col">
+{#if $showChangelog}
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
+	<dialog
+		use:presentReleaseNotes
+		data-bao-release-notes
+		aria-label={`${$i18n.t("What's New in")} ${$WEBUI_NAME}`}
+		aria-modal="true"
+		class="bao-release-notes-dialog bg-base-0 dark:bg-base-900 rounded-3xl overflow-hidden border border-base-0 dark:border-base-850 shadow-3xl"
+		on:cancel={(event) => { event.preventDefault(); void closeModal(); }}
+		on:keydown={dismissOnKeyboard}
+		on:click={dismissOnBackdrop}
+	>
+	<div class="flex max-h-[80vh] flex-col" in:flyAndScale>
 		<div
 			class="flex shrink-0 items-start justify-between gap-4 px-4 pb-2.5 pt-3 dark:text-base-0 text-base-1000"
 		>
@@ -236,4 +293,27 @@
 			</button>
 		</div>
 	</div>
-</Modal>
+	</dialog>
+{/if}
+
+<style>
+	.bao-release-notes-dialog {
+		position: fixed;
+		inset: 0;
+		margin: auto;
+		padding: 0;
+		width: min(70rem, calc(100% - 1.5rem));
+		max-width: calc(100% - 1.5rem);
+		max-height: calc(100dvh - 1.5rem);
+		color: inherit;
+	}
+	.bao-release-notes-dialog::backdrop {
+		background: rgb(0 0 0 / 45%);
+	}
+	:global(.dark) .bao-release-notes-dialog::backdrop {
+		background: rgb(0 0 0 / 60%);
+	}
+	:global(html:has(dialog[data-bao-release-notes][open])) {
+		overflow: hidden;
+	}
+</style>

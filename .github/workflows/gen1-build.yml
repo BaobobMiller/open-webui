@@ -3,7 +3,7 @@
 # Creator(s): Baobob Miller & ChatGPT
 # ==============================================================================
 # gen1-build.yml                         .github/workflows
-# (Rev. v0.1.3-alpha)
+# (Rev. v0.1.4-alpha)
 # Creation: (2026-12-12)                 Last Revision: (2026-12-15)
 # By: Baobob Miller & ChatGPT             By: Baobob Miller & ChatGPT
 #
@@ -58,6 +58,18 @@ jobs:
           echo "$status" > gen1-telemetry/frontend-check.exit
       - name: Frontend unit tests
         run: npm run test:frontend
+      - name: Browser regression - release notes
+        run: |
+          set -euo pipefail
+          npm exec -- vite --config tests/gen1/changelog/vite.config.ts > gen1-telemetry/changelog-browser-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4177/tests/gen1/changelog/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4177/tests/gen1/changelog/index.html >/dev/null
+          npm exec -- cypress run --browser chrome --config-file tests/gen1/changelog/cypress.config.cjs 2>&1 | tee gen1-telemetry/changelog-browser-test.log
       - name: Identify development package
         run: |
           node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json")); p.version += "+gen1." + process.env.GITHUB_RUN_NUMBER + ".g" + process.env.GITHUB_SHA.slice(0,12); fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'

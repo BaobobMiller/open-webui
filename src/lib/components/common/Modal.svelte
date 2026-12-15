@@ -16,6 +16,8 @@
 
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import { get } from 'svelte/store';
+	import { activeNativeDialog } from '$lib/utils/modalPresentation';
 	import { fade } from 'svelte/transition';
 
 	import { flyAndScale } from '$lib/utils/transitions';
@@ -93,9 +95,10 @@
 
 	const isTopModal = () => {
 		const modals = document.getElementsByClassName('modal');
-		return modals.length > 0 && modals[modals.length - 1] === activeModalElement;
+		return !get(activeNativeDialog) && modals.length > 0 && modals[modals.length - 1] === activeModalElement;
 	};
 
+	let unsubscribeNativeDialog: (() => void) | undefined;
 	let handleOutsideInteraction: ((event: Event) => void) | undefined;
 	let handleModalFocusIn: (() => void) | undefined;
 	const release = () => {
@@ -103,6 +106,8 @@
 		// Remove handlers before deactivation can restore focus to the underlying dialog.
 		const trap = focusTrap;
 		focusTrap = null;
+		unsubscribeNativeDialog?.();
+		unsubscribeNativeDialog = undefined;
 		if (handleOutsideInteraction) {
 			document.removeEventListener('pointerdown', handleOutsideInteraction, true);
 			window.removeEventListener('focusin', handleOutsideInteraction, true);
@@ -147,6 +152,12 @@
 			}
 		});
 		focusTrap.activate();
+		// A browser-native modal is above every ordinary CSS overlay. Suspend
+		// our focus trap until that top-layer dialog is dismissed.
+		unsubscribeNativeDialog = activeNativeDialog.subscribe((nativeDialog) => {
+			if (nativeDialog) focusTrap?.pause();
+			else if (isTopModal()) focusTrap?.unpause();
+		});
 
 		// Portaled menus need keyboard focus as well as pointer interaction.
 		handleOutsideInteraction = (e) => {

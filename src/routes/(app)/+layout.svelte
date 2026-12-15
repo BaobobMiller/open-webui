@@ -540,7 +540,7 @@
 {#if settingsRequested}
 	<SettingsModal bind:show={$showSettings} onTabChange={syncSettingsUrl} />
 {/if}
-<ChangelogModal bind:show={$showChangelog} />
+<ChangelogModal />
 <UserProfileModal bind:userId={profileUserId} />
 
 {#if WEBUI_BUILD_CHANNEL === 'main' && version && compareVersion(version.latest, version.current) && ($settings?.showUpdateToast ?? true)}
