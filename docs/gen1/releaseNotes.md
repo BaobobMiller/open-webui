@@ -11,6 +11,8 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 
 ### Fixed
 
+- **Tool execution failure classification.** Explicit negative success flags and MCP error flags are recognized even without explanatory text. Exceptions without a message retain their type, and native streaming and resumed approvals retain a recorded failure during result formatting. Completed execution does not certify objective achievement. Runtime acceptance pending.
+
 - **Local Office document extraction — upstream backport.** Use the upstream DOCX and PPTX XML extraction implementations from dev revision b8a52ca31e5f, retaining the existing LangChain Document interface and file dispatch. Preserve other local loaders, external extraction options and existing dependencies. Manufacturing and document-level runtime verification are pending.
 
 - **Tool reliability — upstream backports.** Retain the last browser session identifier during reconnection so native built-in registration is not lost, and recover interactive callbacks through a currently connected tab for the same user and saved chat. Preserve OpenAPI query/path schema types, constraints, enum values and resolved references. Recover a single accidentally nested dispatcher call without relaxing the target allowlist. Release the database session before saving and resuming a tool approval. These are targeted upstream corrections; broader tool-discovery and description improvements remain pending.

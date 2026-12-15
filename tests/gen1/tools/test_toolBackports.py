@@ -3,7 +3,7 @@
 #     Creator(s): Baobob Miller & ChatGPT                                                         #
 # ============================================================================================== #
 # test_toolBackports.py                           tests/gen1/tools                               #
-# (Rev. v1.0.0-alpha)                                                                             #
+# (Rev. v1.0.1-alpha)                                                                             #
 # Creation: (2026-12-15)                          Last Revision: (2026-12-15)                     #
 # By: Baobob Miller & ChatGPT                     By: Baobob Miller & ChatGPT                     #
 #                                                                                                #
@@ -91,8 +91,22 @@ class ToolBackportTests(unittest.TestCase):
             self.assertIsNotNone(resolve(call(wrap("call_tool", wrap(name, {}))), tools))
         self.assertIsNotNone(resolve(call(wrap("call_tool", wrap("call_tool", wrap("allowed", {})))), tools))
 
+    def test_explicit_tool_failure_without_message(self):
+        ns = source_functions(
+            BACKEND / "utils/middleware.py", {"_is_tool_result_error"},
+            {"Any": object, "JSONCodec": json},
+        )
+        failed = ns["_is_tool_result_error"]
+        for value in [{"success": False}, {"ok": False}, {"isError": True},
+                      {"error": "failure"}, {"status": "failed"}]:
+            self.assertTrue(failed(value))
+            self.assertTrue(failed(json.dumps(value)))
+        for value in [{"success": True}, {"ok": True}, {"isError": False},
+                      {"count": 0}, [], "", None]:
+            self.assertFalse(failed(value))
+
     def test_touched_backend_modules_compile(self):
-        for relative in ["main.py", "socket/main.py", "utils/tools.py", "utils/tool_search.py", "utils/tool_approval.py"]:
+        for relative in ["main.py", "socket/main.py", "utils/tools.py", "utils/tool_search.py", "utils/tool_approval.py", "utils/middleware.py"]:
             path = BACKEND / relative
             compile(path.read_text(encoding="utf-8"), str(path), "exec")
 

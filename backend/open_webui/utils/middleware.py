@@ -243,11 +243,8 @@ def _is_tool_result_error(value: Any) -> bool:
     if isinstance(status, str) and status.strip().lower() in {'error', 'failed'}:
         return True
 
-    if parsed.get('success') is False or parsed.get('ok') is False:
-        message = parsed.get('message')
-        return has_error or (
-            bool(message.strip()) if isinstance(message, str) else isinstance(message, (dict, list)) and bool(message)
-        )
+    if parsed.get('success') is False or parsed.get('ok') is False or parsed.get('isError') is True:
+        return True
 
     return False
 
@@ -3584,7 +3581,7 @@ async def execute_tool_call(form_data, metadata, event_caller, tool_call, histor
             tool_call['ended_at'] = time.time()
             tool_call['duration'] = time.perf_counter() - started
     except Exception as e:
-        result = {'error': str(e)}
+        result = {'error': str(e) or type(e).__name__, 'success': False}
     tool_call['status'] = 'failed' if _is_tool_result_error(result) else 'completed'
     return params, result, tool, tool_type
 
@@ -3698,7 +3695,9 @@ async def resume_tool_calls(request, form_data, user, model, metadata, message) 
                 event_emitter,
             )
             output_parts = [{'type': 'input_text', 'text': content}]
-            item['status'] = 'failed' if _is_tool_result_error(content) else 'completed'
+            item['status'] = (
+                'failed' if item.get('status') == 'failed' or _is_tool_result_error(content) else 'completed'
+            )
             display_files = []
             for file_item in files:
                 if file_item.get('type') == 'image' and file_item.get('url', '').startswith('data:'):
@@ -6493,10 +6492,14 @@ async def streaming_chat_response_handler(response, ctx):
                         )
 
                     result_status_by_call_id = {}
+                    execution_status_by_call_id = {call['call_id']: call.get('status') for call in response_tool_calls}
                     for result in results:
                         output_parts = [{'type': 'input_text', 'text': result.get('content', '')}]
                         local_output_status = (
-                            'failed' if _is_tool_result_error(result.get('content', '')) else 'completed'
+                            'failed'
+                            if execution_status_by_call_id.get(result.get('tool_call_id')) == 'failed'
+                            or _is_tool_result_error(result.get('content', ''))
+                            else 'completed'
                         )
                         result_status_by_call_id[result.get('tool_call_id', '')] = local_output_status
 
