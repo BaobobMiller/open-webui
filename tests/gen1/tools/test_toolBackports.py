@@ -3,7 +3,7 @@
 #     Creator(s): Baobob Miller & ChatGPT                                                         #
 # ============================================================================================== #
 # test_toolBackports.py                           tests/gen1/tools                               #
-# (Rev. v1.0.4-alpha)                                                                             #
+# (Rev. v1.0.5-alpha)                                                                             #
 # Creation: (2026-12-15)                          Last Revision: (2026-12-15)                     #
 # By: Baobob Miller & ChatGPT                     By: Baobob Miller & ChatGPT                     #
 #                                                                                                #
@@ -17,6 +17,8 @@ import json
 import runpy
 import re
 import inspect
+import asyncio
+import math
 import unittest
 from pathlib import Path
 
@@ -29,7 +31,7 @@ def source_functions(path, names, namespace):
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     functions = [
         node for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name in names
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in names
     ]
     if {node.name for node in functions} != set(names):
         raise AssertionError("Missing production function")
@@ -169,6 +171,28 @@ class ToolBackportTests(unittest.TestCase):
             "q": {"description": "Search historical weather observations"},
         }}})
         self.assertIn("historical weather observations", text)
+
+    def test_exact_discovery_does_not_rank_alternatives(self):
+        # No Config or ranking engines are provided: an exact lookup must not invoke them.
+        ns = source_functions(
+            BACKEND / "utils/tool_search.py", {"rank_deferred_tools"},
+            {"DEFAULT_SEARCH_COUNT": 5},
+        )
+        rank = ns["rank_deferred_tools"]
+        candidates = {"search_web_custom": {}, "fetch_url": {}}
+        self.assertEqual(asyncio.run(rank("search_web", candidates, exact_name=True)), [])
+        self.assertEqual(asyncio.run(rank("search_web_custom", candidates, exact_name=True)), ["search_web_custom"])
+        self.assertEqual(asyncio.run(rank("SEARCH_WEB_CUSTOM", candidates, exact_name=True)), [])
+        self.assertEqual(asyncio.run(rank("fetch_url", candidates)), ["fetch_url"])
+
+    def test_embedding_ranking_excludes_invalid_and_nonpositive_scores(self):
+        ns = source_functions(
+            BACKEND / "utils/tool_search.py", {"rank_embedding_scores"}, {"math": math},
+        )
+        rank = ns["rank_embedding_scores"]
+        self.assertEqual(rank(["a", "b", "c"], [-0.2, 0.0, float("nan")], 5), [])
+        self.assertEqual(rank(["b", "a", "x", "c", "y"], [0.5, 0.5, float("inf"), 0.8, -0.1], 2), ["c", "a"])
+        self.assertEqual(rank(["a"], [0.01], 5), ["a"])
 
     def test_touched_backend_modules_compile(self):
         for relative in ["main.py", "socket/main.py", "utils/tools.py", "utils/tool_search.py", "utils/tool_approval.py", "utils/middleware.py", "tools/builtin.py"]:
