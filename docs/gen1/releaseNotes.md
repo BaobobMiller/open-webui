@@ -11,8 +11,6 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 
 ### Fixed
 
-- **Tool discovery ranking.** Add optional exact-name deferred-tool lookup without semantic fallback; clarify no-match results and exclude nonfinite or nonpositive embedding similarity scores. Existing keyword, embedding and semantic engines remain available. Positive similarity is not proof of relevance; runtime and model-level acceptance pending.
-
 - **Tool documentation and discovery.** Preserve authored tool descriptions, recognize reST, Google and NumPy parameter documentation, remove internal required parameters from public schemas, index parameter descriptions during keyword discovery, and clarify built-in web search and page retrieval guidance. Runtime acceptance pending.
 
 - **Request-local tool discovery.** Clear previous deferred-tool manifests and metadata before resolving tools, replace the server-resolved registry even when empty, and exclude absent tools from deferred discovery. Discovery instructions discourage repeated calls to unavailable names. Explicit caller-supplied tool schemas remain unchanged. Runtime acceptance pending.

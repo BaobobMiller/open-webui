@@ -3872,21 +3872,17 @@ async def search_tools(
     __metadata__: dict = None,
     __request__: Request = None,
     __user__: dict = None,
-    exact_name: bool = False,
 ) -> str:
     """
     Discover available tools by capability and return their full definitions.
-    Set exact_name=true when checking a known deferred tool identifier. A missing exact name
-    is not evidence that no alternative capability exists. Use a focused capability query
-    to discover alternatives, and inspect returned definitions before invoking them.
+    Pass the exact tool name when you already know it.
     Invoke results with call_tool(calls=[{"tool_name": "exact_name", "params": "{}"}, ...]).
     Each params value is a JSON-encoded object matching that tool's parameters.
     Batch independent calls together. Do not call deferred tools directly by name.
 
     :param query: Keywords describing the capability you need (e.g. "jira create issue"), or an exact tool name
-    :param count: Maximum number of results to return (default: 5, max: 20).
-    :param exact_name: If true, match only the exact case-sensitive deferred tool name; do not rank alternatives.
-    :return: JSON with candidate tool definitions, an explicit no-match message, or a search error.
+    :param count: Maximum number of results to return (default: 5, max: 20)
+    :return: JSON with the definitions of the matching tools, which can then be invoked through call_tool
     """
     from open_webui.utils.tool_search import ToolSearchError, rank_deferred_tools
 
@@ -3906,16 +3902,13 @@ async def search_tools(
             count,
             request=__request__,
             user=UserModel(**__user__) if __user__ else None,
-            exact_name=exact_name,
         )
     except ToolSearchError as error:
         return JSONCodec.dumps({'error': str(error)})
     if not matches:
-        if exact_name:
-            message = 'No deferred tool matches that exact name in this request. Already loaded tools do not require discovery.'
-        else:
-            message = 'No matching deferred tools found. Refine the capability query if appropriate.'
-        return JSONCodec.dumps({'tools': [], 'message': message})
+        return JSONCodec.dumps(
+            {'tools': [], 'message': 'No matching tools found. Try different keywords or the exact tool name.'}
+        )
     return JSONCodec.dumps({'tools': [candidates[name] for name in matches]})
 
 

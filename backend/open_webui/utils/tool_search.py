@@ -124,7 +124,6 @@ async def apply_tool_search(
         '<available_tools>\n'
         f'Use `{SEARCH_TOOL_NAME}` to discover available capabilities with a short keyword query or an exact '
         'tool name and get the full definitions of matching tools. '
-        'Set exact_name=true to check a known deferred tool identifier without ranking alternatives. '
         f'Then use `{CALL_TOOL_NAME}` with a `calls` array of one or more objects, each with `tool_name` '
         'set to the exact tool name and `params` set to a JSON-encoded object containing its arguments. '
         'Batch independent calls together; wait for results before calling tools that depend on them. '
@@ -534,13 +533,6 @@ def validate_embedding_vectors(vectors, count: int, dimensions: int | None = Non
         raise ToolSearchError('Embedding search received invalid vectors.') from None
 
 
-def rank_embedding_scores(names: list[str], scores, count: int) -> list[str]:
-    """Return only finite, positively aligned candidates; rank is not proof of suitability."""
-    ranked = [(name, float(score)) for name, score in zip(names, scores, strict=True)]
-    ranked = [(name, score) for name, score in ranked if math.isfinite(score) and score > 0.0]
-    return [name for name, _ in sorted(ranked, key=lambda item: (-item[1], item[0]))][:count]
-
-
 async def search_tools_with_embeddings(query: str, candidates: dict[str, dict], count: int, request, user) -> list[str]:
     from open_webui.retrieval.utils import cosine_similarity
 
@@ -584,20 +576,19 @@ async def search_tools_with_embeddings(query: str, candidates: dict[str, dict], 
                 cache.popitem(last=False)
     documents = validate_embedding_vectors([vectors[name] for name in names], len(names), query_vector.shape[1])
     scores = cosine_similarity(query_vector[0], documents)
-    return rank_embedding_scores(names, scores, count)
+    return [name for name, _ in sorted(zip(names, scores, strict=True), key=lambda item: (-float(item[1]), item[0]))][
+        :count
+    ]
 
 
 async def rank_deferred_tools(
-    query: str, candidates: dict[str, dict], count: int = DEFAULT_SEARCH_COUNT, *, request=None, user=None,
-    exact_name: bool = False,
+    query: str, candidates: dict[str, dict], count: int = DEFAULT_SEARCH_COUNT, *, request=None, user=None
 ) -> list[str]:
     query = (query or '').strip()
     if not query or not candidates:
         return []
     if query in candidates:
         return [query]
-    if exact_name:
-        return []
     count = max(1, min(count, MAX_SEARCH_COUNT))
     engine = await Config.get('chat.tool_search.engine', 'bm25')
     if engine == 'bm25':
