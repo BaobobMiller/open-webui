@@ -1692,6 +1692,8 @@
 
 	let joinedChatId = '';
 	let roomJoined = false;
+	// The socket has no id while it reconnects.
+	let sessionId: string | undefined = $socket?.id;
 	// Per streaming message: its chat, the last event number applied, and events waiting to be applied.
 	let messageStreams: Record<string, { chatId: string; sequence?: number; queue: any[] }> = {};
 
@@ -2437,6 +2439,7 @@
 		);
 
 	const handleSocketConnect = async () => {
+		sessionId = $socket?.id;
 		clearTyping();
 		if (!$chatId || !$socket?.id) return;
 		if (isTemporaryChatId($chatId)) {
@@ -4182,7 +4185,7 @@
 			})),
 			...(event ? { event: event } : {}),
 			chat_id: _chatId,
-			session_id: $socket?.id,
+			session_id: sessionId,
 			id: responseMessageId
 		}).catch((error) => {
 			toast.error(`${error}`);
@@ -5649,7 +5652,7 @@
 				},
 				...(useChatVariablesFallback ? { chat_variables: chatVariables } : {}),
 
-				session_id: $socket?.id,
+				session_id: sessionId,
 				chat_id: _chatId || undefined,
 				folder_id:
 					$selectedFolder?.id ?? ($temporaryChat && draftFolderId ? draftFolderId : undefined),
