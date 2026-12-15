@@ -5569,5 +5569,12 @@
 	"YouTube": "",
 	"YouTube video player": "",
 	"Zoom in": "",
-	"Zoom out": ""
+	"Zoom out": "",
+	"Parameter display": "",
+	"All parameters": "",
+	"Show only changes": "",
+	"Default leaves the parameter unset. Changing the display does not change parameter values.": "",
+	"Custom Parameters": "",
+	"Add provider-specific parameters by name. Support depends on the model and provider.": "",
+	"Parameter already exists": ""
 }

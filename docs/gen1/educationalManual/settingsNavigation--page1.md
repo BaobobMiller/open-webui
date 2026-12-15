@@ -39,3 +39,7 @@ Each setting or shortcut and its explanation form one item. Its description appe
 ### Application information and hyperlinks
 
 The General and About pages use the same version entry with build information beneath the label and the changelog action aligned at the right. The community links are centered and use the global link appearance. Third-party notices expand to display dependency credits; the creator credit is subordinate to that entry and the copyright is a separate inline footer. Link colors and weight are centrally defined in this revision; end-user master appearance controls are not yet available.
+
+### Model parameters
+
+Open the model's advanced parameters. All parameters is the initial display: select Default beside an unset parameter to enable its editable override; select Custom beside a configured built-in parameter to remove the override and return to the applicable default. Show only changes displays explicitly configured values (including zero and false); select Add parameter to activate another built-in parameter, or return to All parameters. Changing views does not modify model settings. Where authorized, Custom Parameters remains visible even without existing entries. Enter the provider's parameter name and choose Add Custom Parameter, then enter its value and save the model/settings using the existing save operation. Remove a custom entry with its remove control. Availability in this list does not establish support by the selected model or provider.
