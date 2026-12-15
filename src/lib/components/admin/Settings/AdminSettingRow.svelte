@@ -9,24 +9,26 @@
 	const labelId = `admin-setting-${uuidv4()}`;
 </script>
 
-<div
-	class="group/setting-row has-[button[id$=-control]:enabled]:[&_label]:cursor-pointer has-[button[id$=-control]:disabled]:[&_label]:cursor-not-allowed flex min-h-7 items-center justify-between gap-4 {className}"
->
-	<label
-		for={`${labelId}-control`}
-		id={labelId}
-		class="min-w-0 text-xs text-base-800 transition-colors duration-150 group-hover/setting-row:text-base-900 group-focus-within/setting-row:text-base-900 dark:text-base-200 dark:group-hover/setting-row:text-white dark:group-focus-within/setting-row:text-white {labelClassName}"
+<div class="bao-setting-item">
+	<div
+		class="bao-setting-item-row group/setting-row has-[button[id$=-control]:enabled]:[&_label]:cursor-pointer has-[button[id$=-control]:disabled]:[&_label]:cursor-not-allowed flex min-h-7 items-center justify-between gap-4 {className}"
 	>
-		<slot name="label">{label}</slot>
-	</label>
-
-	<div class="min-w-0">
-		<slot {labelId} />
+		<label
+			for={`${labelId}-control`}
+			id={labelId}
+			class="min-w-0 text-xs text-base-800 transition-colors duration-150 group-hover/setting-row:text-base-900 group-focus-within/setting-row:text-base-900 dark:text-base-200 dark:group-hover/setting-row:text-white dark:group-focus-within/setting-row:text-white {labelClassName}"
+		>
+			<slot name="label">{label}</slot>
+		</label>
+	
+		<div class="min-w-0">
+			<slot {labelId} />
+		</div>
 	</div>
+	
+	{#if description}
+		<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
+			{description}
+		</p>
+	{/if}
 </div>
-
-{#if description}
-	<p class="bao-setting-description -mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
-		{description}
-	</p>
-{/if}

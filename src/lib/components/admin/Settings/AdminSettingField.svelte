@@ -5,19 +5,19 @@
 	export let className = '';
 </script>
 
-<div class={className}>
+<div class="bao-setting-item {className}">
 	{#if label}
 		<label class="text-xs text-base-800 dark:text-base-200" for={forId || undefined}>
 			{label}
 		</label>
 	{/if}
 
-	<div class={label ? 'bao-nested mt-1' : ''}>
+	<div class={label ? 'bao-nested' : ''}>
 		<slot />
 	</div>
 
 	{#if description}
-		<p class="bao-setting-description mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+		<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
 			{description}
 		</p>
 	{/if}

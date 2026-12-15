@@ -31,3 +31,7 @@ The account and Admin navigation containers can be expanded or collapsed. Search
 ### Structural nesting
 
 Settings sections, fields and their descriptions use a shared indentation standard. Subordinate content is offset from the heading or label that introduces it. Paragraph first-line indentation is independent of the block offset. Narrow screens use a reduced provisional nesting distance. These initial defaults do not yet expose user-editable typography controls.
+
+### Descriptions
+
+Each setting or shortcut and its explanation form one item. Its description appears immediately below the label and control, one level indented, with wrapped lines aligned to that subordinate margin. Spacing separates successive items rather than the label from its explanation.

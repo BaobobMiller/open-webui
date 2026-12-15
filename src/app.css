@@ -19,6 +19,8 @@
 	--bao-nesting-indent: 0.75rem;
 	--bao-paragraph-first-line: 1em;
 	--bao-list-marker-space: 1.25em;
+	--bao-description-gap: 0;
+	--bao-sibling-gap: 0.5rem;
 }
 
 html {
@@ -1245,10 +1247,28 @@ html.high-contrast:not(.dark) .shimmer::after {
 	margin-inline-start: var(--bao-nesting-indent);
 	min-inline-size: 0;
 }
+/* The item owns its description; only sibling items receive inter-item spacing.
+ * Wrapped description lines align with one another, not with the parent label. */
+.bao-setting-item {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+	row-gap: var(--bao-description-gap);
+}
+.bao-setting-item-list {
+	display: flex;
+	flex-direction: column;
+	row-gap: var(--bao-sibling-gap);
+}
 .bao-setting-description {
-	margin-inline-start: var(--bao-nesting-indent);
-	text-indent: var(--bao-paragraph-first-line);
+	margin-block: var(--bao-description-gap) 0;
+	margin-inline: var(--bao-nesting-indent) 0;
+	text-indent: 0;
 	overflow-wrap: anywhere;
+}
+.bao-setting-item:has(> .bao-setting-description) > .bao-setting-item-row,
+:has(> .bao-setting-description) > .bao-setting-item-row {
+	min-block-size: 0;
 }
 .bao-settings-group-heading {
 	padding-inline-start: calc(0.5rem + var(--bao-nesting-indent));
