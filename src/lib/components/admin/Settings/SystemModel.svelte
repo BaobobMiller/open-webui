@@ -214,16 +214,16 @@
 		<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 			<AdminSettingSection title={$i18n.t('Model')} first>
 				<div>
-					<div class="mb-2">
+					<div class="bao-setting-item">
 						<div class="text-xs text-base-800 dark:text-base-200">
 							{$i18n.t('settings.admin.interface.systemModel.label')}
 						</div>
-						<div class="mt-1.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+						<div class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
 							{$i18n.t('settings.admin.interface.systemModel.description')}
 						</div>
 					</div>
 
-					<div class="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+					<div class="bao-nested grid grid-cols-1 gap-2.5 sm:grid-cols-2">
 						<AdminSettingField
 							label={$i18n.t('settings.admin.interface.localSystemModel.label')}
 							forId="task-model"
@@ -275,7 +275,7 @@
 						</AdminSettingField>
 					</div>
 
-					<div class="mt-2.5">
+					<div class="bao-nested mt-2.5">
 						<button
 							class="flex w-full items-center justify-between gap-4 py-0.5 text-start"
 							type="button"
@@ -292,7 +292,7 @@
 						</button>
 
 						{#if showTaskParameters}
-							<div class="max-h-[24rem] overflow-y-auto pb-2 pe-1 scrollbar-hover">
+							<div class="bao-nested max-h-[24rem] overflow-y-auto pb-2 pe-1 scrollbar-hover">
 								<AdvancedParams
 									admin={true}
 									custom={true}
@@ -316,20 +316,22 @@
 					/>
 				</AdminSettingRow>
 				{#if systemModelConfig.ENABLE_TITLE_GENERATION}
-					{@render taskModelField('TITLE_GENERATION_MODEL')}
-					<AdminSettingField
-						label={$i18n.t('settings.admin.interface.titleGenerationPrompt.label')}
-						description={$i18n.t('settings.admin.interface.titleGenerationPrompt.description')}
-					>
-						<Textarea
-							className={textareaClass}
-							bind:value={systemModelConfig.TITLE_GENERATION_PROMPT_TEMPLATE}
-							maxSize={300}
-							placeholder={$i18n.t(
-								'Leave empty to use the default prompt, or enter a custom prompt'
-							)}
-						/>
-					</AdminSettingField>
+					<div class="bao-setting-children">
+						{@render taskModelField('TITLE_GENERATION_MODEL')}
+						<AdminSettingField
+							label={$i18n.t('settings.admin.interface.titleGenerationPrompt.label')}
+							description={$i18n.t('settings.admin.interface.titleGenerationPrompt.description')}
+						>
+							<Textarea
+								className={textareaClass}
+								bind:value={systemModelConfig.TITLE_GENERATION_PROMPT_TEMPLATE}
+								maxSize={300}
+								placeholder={$i18n.t(
+									'Leave empty to use the default prompt, or enter a custom prompt'
+								)}
+							/>
+						</AdminSettingField>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.interface.followUpGeneration.label')}
@@ -342,20 +344,22 @@
 					/>
 				</AdminSettingRow>
 				{#if systemModelConfig.ENABLE_FOLLOW_UP_GENERATION}
-					{@render taskModelField('FOLLOW_UP_GENERATION_MODEL')}
-					<AdminSettingField
-						label={$i18n.t('settings.admin.interface.followUpGenerationPrompt.label')}
-						description={$i18n.t('settings.admin.interface.followUpGenerationPrompt.description')}
-					>
-						<Textarea
-							className={textareaClass}
-							bind:value={systemModelConfig.FOLLOW_UP_GENERATION_PROMPT_TEMPLATE}
-							maxSize={300}
-							placeholder={$i18n.t(
-								'Leave empty to use the default prompt, or enter a custom prompt'
-							)}
-						/>
-					</AdminSettingField>
+					<div class="bao-setting-children">
+						{@render taskModelField('FOLLOW_UP_GENERATION_MODEL')}
+						<AdminSettingField
+							label={$i18n.t('settings.admin.interface.followUpGenerationPrompt.label')}
+							description={$i18n.t('settings.admin.interface.followUpGenerationPrompt.description')}
+						>
+							<Textarea
+								className={textareaClass}
+								bind:value={systemModelConfig.FOLLOW_UP_GENERATION_PROMPT_TEMPLATE}
+								maxSize={300}
+								placeholder={$i18n.t(
+									'Leave empty to use the default prompt, or enter a custom prompt'
+								)}
+							/>
+						</AdminSettingField>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.interface.tagsGeneration.label')}
@@ -368,20 +372,22 @@
 					/>
 				</AdminSettingRow>
 				{#if systemModelConfig.ENABLE_TAGS_GENERATION}
-					{@render taskModelField('TAGS_GENERATION_MODEL')}
-					<AdminSettingField
-						label={$i18n.t('settings.admin.interface.tagsGenerationPrompt.label')}
-						description={$i18n.t('settings.admin.interface.tagsGenerationPrompt.description')}
-					>
-						<Textarea
-							className={textareaClass}
-							bind:value={systemModelConfig.TAGS_GENERATION_PROMPT_TEMPLATE}
-							maxSize={300}
-							placeholder={$i18n.t(
-								'Leave empty to use the default prompt, or enter a custom prompt'
-							)}
-						/>
-					</AdminSettingField>
+					<div class="bao-setting-children">
+						{@render taskModelField('TAGS_GENERATION_MODEL')}
+						<AdminSettingField
+							label={$i18n.t('settings.admin.interface.tagsGenerationPrompt.label')}
+							description={$i18n.t('settings.admin.interface.tagsGenerationPrompt.description')}
+						>
+							<Textarea
+								className={textareaClass}
+								bind:value={systemModelConfig.TAGS_GENERATION_PROMPT_TEMPLATE}
+								maxSize={300}
+								placeholder={$i18n.t(
+									'Leave empty to use the default prompt, or enter a custom prompt'
+								)}
+							/>
+						</AdminSettingField>
+					</div>
 				{/if}
 			</AdminSettingSection>
 
@@ -434,40 +440,42 @@
 					/>
 				</AdminSettingRow>
 				{#if systemModelConfig.ENABLE_AUTOCOMPLETE_GENERATION}
-					{@render taskModelField('AUTOCOMPLETE_GENERATION_MODEL')}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.autocompleteGenerationInputMaxLength.label')}
-						description={$i18n.t(
-							'settings.admin.interface.autocompleteGenerationInputMaxLength.description'
-						)}
-						let:labelId
-					>
-						<input
-							id={`${labelId}-control`}
-							type="number"
-							min="-1"
-							step="1"
-							class="{inputClass} w-28!"
-							bind:value={systemModelConfig.AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH}
-							placeholder={$i18n.t('-1 for no limit, or a positive integer for a specific limit')}
-						/>
-					</AdminSettingRow>
-
-					<AdminSettingField
-						label={$i18n.t('settings.admin.interface.autocompleteGenerationPrompt.label')}
-						description={$i18n.t(
-							'settings.admin.interface.autocompleteGenerationPrompt.description'
-						)}
-					>
-						<Textarea
-							className={textareaClass}
-							bind:value={systemModelConfig.AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE}
-							maxSize={300}
-							placeholder={$i18n.t(
-								'Leave empty to use the default prompt, or enter a custom prompt'
+					<div class="bao-setting-children">
+						{@render taskModelField('AUTOCOMPLETE_GENERATION_MODEL')}
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.interface.autocompleteGenerationInputMaxLength.label')}
+							description={$i18n.t(
+								'settings.admin.interface.autocompleteGenerationInputMaxLength.description'
 							)}
-						/>
-					</AdminSettingField>
+							let:labelId
+						>
+							<input
+								id={`${labelId}-control`}
+								type="number"
+								min="-1"
+								step="1"
+								class="{inputClass} w-28!"
+								bind:value={systemModelConfig.AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH}
+								placeholder={$i18n.t('-1 for no limit, or a positive integer for a specific limit')}
+							/>
+						</AdminSettingRow>
+
+						<AdminSettingField
+							label={$i18n.t('settings.admin.interface.autocompleteGenerationPrompt.label')}
+							description={$i18n.t(
+								'settings.admin.interface.autocompleteGenerationPrompt.description'
+							)}
+						>
+							<Textarea
+								className={textareaClass}
+								bind:value={systemModelConfig.AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE}
+								maxSize={300}
+								placeholder={$i18n.t(
+									'Leave empty to use the default prompt, or enter a custom prompt'
+								)}
+							/>
+						</AdminSettingField>
+					</div>
 				{/if}
 			</AdminSettingSection>
 
@@ -494,19 +502,21 @@
 					/>
 				</AdminSettingRow>
 				{#if systemModelConfig.ENABLE_VOICE_MODE_PROMPT}
-					<AdminSettingField
-						label={$i18n.t('settings.admin.interface.promptTemplate.label')}
-						description={$i18n.t('settings.admin.interface.promptTemplate.description')}
-					>
-						<Textarea
-							className={textareaClass}
-							bind:value={systemModelConfig.VOICE_MODE_PROMPT_TEMPLATE}
-							maxSize={300}
-							placeholder={$i18n.t(
-								'Leave empty to use the default prompt, or enter a custom prompt'
-							)}
-						/>
-					</AdminSettingField>
+					<div class="bao-setting-children">
+						<AdminSettingField
+							label={$i18n.t('settings.admin.interface.promptTemplate.label')}
+							description={$i18n.t('settings.admin.interface.promptTemplate.description')}
+						>
+							<Textarea
+								className={textareaClass}
+								bind:value={systemModelConfig.VOICE_MODE_PROMPT_TEMPLATE}
+								maxSize={300}
+								placeholder={$i18n.t(
+									'Leave empty to use the default prompt, or enter a custom prompt'
+								)}
+							/>
+						</AdminSettingField>
+					</div>
 				{/if}
 				<AdminSettingField
 					label={$i18n.t('settings.admin.interface.toolsFunctionCallingPrompt.label')}

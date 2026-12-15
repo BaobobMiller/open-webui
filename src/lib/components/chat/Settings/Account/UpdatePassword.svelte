@@ -50,12 +50,12 @@
 </script>
 
 <form
-	class="flex flex-col text-sm"
+	class="bao-setting-item text-sm"
 	on:submit|preventDefault={() => {
 		updatePasswordHandler();
 	}}
 >
-	<UserSettingRow let:labelId>
+	<UserSettingRow let:labelId description={$i18n.t('settings.personal.account.changePassword.description')}>
 		<span slot="label">
 			{$i18n.t('settings.personal.account.changePassword.label')}
 		</span>
@@ -68,68 +68,67 @@
 			}}>{show ? $i18n.t('Hide') : $i18n.t('Show')}</button
 		>
 	</UserSettingRow>
-	<p class="mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
-		{$i18n.t('settings.personal.account.changePassword.description')}
-	</p>
 
 	{#if show}
-		<div class="py-2.5 space-y-2.5">
-			<div class="flex flex-col w-full">
-				<div class="mb-1 text-xs text-base-800 dark:text-base-200">
-					{$i18n.t('settings.personal.account.currentPassword.label')}
+		<div class="bao-setting-children">
+			<div class="bao-setting-item-list">
+				<div class="flex flex-col w-full">
+					<div class="mb-1 text-xs text-base-800 dark:text-base-200">
+						{$i18n.t('settings.personal.account.currentPassword.label')}
+					</div>
+
+					<div class="bao-nested">
+						<SensitiveInput
+							variant="settings"
+							type="password"
+							bind:value={currentPassword}
+							placeholder={$i18n.t('Enter your current password')}
+							autocomplete="current-password"
+							required
+						/>
+					</div>
 				</div>
 
-				<div class="flex-1">
-					<SensitiveInput
-						variant="settings"
-						type="password"
-						bind:value={currentPassword}
-						placeholder={$i18n.t('Enter your current password')}
-						autocomplete="current-password"
-						required
-					/>
+				<div class="flex flex-col w-full">
+					<div class="mb-1 text-xs text-base-800 dark:text-base-200">
+						{$i18n.t('settings.personal.account.newPassword.label')}
+					</div>
+
+					<div class="bao-nested">
+						<SensitiveInput
+							variant="settings"
+							type="password"
+							bind:value={newPassword}
+							placeholder={$i18n.t('Enter your new password')}
+							autocomplete="new-password"
+							required
+						/>
+					</div>
+				</div>
+
+				<div class="flex flex-col w-full">
+					<div class="mb-1 text-xs text-base-800 dark:text-base-200">
+						{$i18n.t('settings.personal.account.confirmPassword.label')}
+					</div>
+
+					<div class="bao-nested">
+						<SensitiveInput
+							variant="settings"
+							type="password"
+							bind:value={newPasswordConfirm}
+							placeholder={$i18n.t('Confirm your new password')}
+							autocomplete="new-password"
+							required
+						/>
+					</div>
 				</div>
 			</div>
 
-			<div class="flex flex-col w-full">
-				<div class="mb-1 text-xs text-base-800 dark:text-base-200">
-					{$i18n.t('settings.personal.account.newPassword.label')}
-				</div>
-
-				<div class="flex-1">
-					<SensitiveInput
-						variant="settings"
-						type="password"
-						bind:value={newPassword}
-						placeholder={$i18n.t('Enter your new password')}
-						autocomplete="new-password"
-						required
-					/>
-				</div>
+			<div class="flex justify-end">
+				<button class={actionButtonClass}>
+					{$i18n.t('settings.personal.account.updatePassword.label')}
+				</button>
 			</div>
-
-			<div class="flex flex-col w-full">
-				<div class="mb-1 text-xs text-base-800 dark:text-base-200">
-					{$i18n.t('settings.personal.account.confirmPassword.label')}
-				</div>
-
-				<div class="flex-1">
-					<SensitiveInput
-						variant="settings"
-						type="password"
-						bind:value={newPasswordConfirm}
-						placeholder={$i18n.t('Confirm your new password')}
-						autocomplete="new-password"
-						required
-					/>
-				</div>
-			</div>
-		</div>
-
-		<div class="flex justify-end">
-			<button class={actionButtonClass}>
-				{$i18n.t('settings.personal.account.updatePassword.label')}
-			</button>
 		</div>
 	{/if}
 </form>

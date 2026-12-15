@@ -584,7 +584,7 @@
 				</UserSettingRow>
 
 				{#if showAPIKeys}
-					<div class="flex flex-col gap-2">
+					<div class="bao-setting-children">
 						{#if $user?.role === 'admin'}
 							<UserSettingField
 								label={$i18n.t('settings.personal.account.jwtToken.label')}

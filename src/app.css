@@ -1255,6 +1255,13 @@ html.high-contrast:not(.dark) .shimmer::after {
 	min-inline-size: 0;
 	row-gap: var(--bao-description-gap);
 }
+.bao-setting-children {
+	margin-inline-start: var(--bao-nesting-indent);
+	min-inline-size: 0;
+	display: flex;
+	flex-direction: column;
+	row-gap: var(--bao-sibling-gap);
+}
 .bao-setting-item-list {
 	display: flex;
 	flex-direction: column;

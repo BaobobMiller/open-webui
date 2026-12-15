@@ -105,7 +105,7 @@
 						<div class="text-base-800 dark:text-base-200">
 							{$i18n.t('settings.admin.general.version.label')}
 						</div>
-						<div class="mt-1 flex flex-wrap gap-x-1 text-base-700 dark:text-base-200">
+						<div class="bao-nested flex flex-wrap gap-x-1 text-base-700 dark:text-base-200">
 							<BuildVersion />
 
 							{#if WEBUI_BUILD_CHANNEL === 'main' && $config?.features?.enable_version_update_check}
@@ -130,7 +130,7 @@
 						</div>
 
 						<button
-							class="mt-0.5 text-xs text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+							class="bao-nested text-xs text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 							type="button"
 							on:click={() => {
 								showChangelog.set(true);
@@ -159,7 +159,7 @@
 							<div class="text-base-800 dark:text-base-200">
 								{$i18n.t('settings.admin.general.help.label')}
 							</div>
-							<div class="mt-0.5 text-base-500 dark:text-base-400">
+							<div class="bao-setting-description text-base-500 dark:text-base-400">
 								<!-- LICENSE covers this Open WebUI wordmark.
 								Do not alter, remove, obscure, or replace it except as LICENSE permits:
 								https://docs.openwebui.com/license. -->
@@ -176,7 +176,7 @@
 						</a>
 					</div>
 
-					<div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-base-500 dark:text-base-400">
+					<div class="bao-nested flex flex-wrap gap-x-3 gap-y-1 text-base-500 dark:text-base-400">
 						<a
 							class="hover:text-base-700 dark:hover:text-base-300"
 							href="https://discord.gg/5rJgQTnV4s"
@@ -207,7 +207,7 @@
 						<a
 							href="https://docs.openwebui.com/enterprise"
 							target="_blank"
-							class="mt-0.5 block text-base-500"
+							class="bao-nested block text-base-500"
 						>
 							<span class="capitalize text-base-1000 dark:text-base-0"
 								>{$config?.license_metadata?.type} license</span
@@ -222,13 +222,13 @@
 							>
 						</a>
 						{#if $config?.license_metadata?.html}
-							<div class="mt-0.5 text-base-500">
+							<div class="bao-setting-description text-base-500">
 								{@html DOMPurify.sanitize($config?.license_metadata?.html)}
 							</div>
 						{/if}
 					{:else}
 						<a
-							class="mt-0.5 block text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+							class="bao-nested block text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 							href="https://docs.openwebui.com/enterprise"
 							target="_blank"
 						>

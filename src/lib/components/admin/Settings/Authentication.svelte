@@ -298,41 +298,45 @@
 				</AdminSettingRow>
 
 				{#if adminConfig?.ENABLE_API_KEYS}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.authentication.apiKeyEndpointRestrictions.label')}
-						description={$i18n.t(
-							'settings.admin.authentication.apiKeyEndpointRestrictions.description'
-						)}
-						let:labelId
-					>
-						<Switch
-							bind:state={adminConfig.ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS}
-							ariaLabelledbyId={labelId}
-						/>
-					</AdminSettingRow>
-
-					{#if adminConfig?.ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS}
-						<AdminSettingField
-							label={$i18n.t('settings.admin.authentication.allowedEndpoints.label')}
-							description={$i18n.t('settings.admin.authentication.allowedEndpoints.description')}
-							forId="api-keys-allowed-endpoints"
+					<div class="bao-setting-children">
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.authentication.apiKeyEndpointRestrictions.label')}
+							description={$i18n.t(
+								'settings.admin.authentication.apiKeyEndpointRestrictions.description'
+							)}
+							let:labelId
 						>
-							<input
-								id="api-keys-allowed-endpoints"
-								class={inputClass}
-								type="text"
-								placeholder={`e.g.) /api/v1/messages, /api/v1/channels`}
-								bind:value={adminConfig.API_KEYS_ALLOWED_ENDPOINTS}
+							<Switch
+								bind:state={adminConfig.ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS}
+								ariaLabelledbyId={labelId}
 							/>
-							<a
-								href="https://docs.openwebui.com/reference/api-endpoints"
-								target="_blank"
-								class="mt-1 block text-[0.6875rem] text-base-400 underline hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
-							>
-								{$i18n.t('To learn more about available endpoints, visit our documentation.')}
-							</a>
-						</AdminSettingField>
-					{/if}
+						</AdminSettingRow>
+
+						{#if adminConfig?.ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS}
+							<div class="bao-setting-children">
+								<AdminSettingField
+									label={$i18n.t('settings.admin.authentication.allowedEndpoints.label')}
+									description={$i18n.t('settings.admin.authentication.allowedEndpoints.description')}
+									forId="api-keys-allowed-endpoints"
+								>
+									<input
+										id="api-keys-allowed-endpoints"
+										class={inputClass}
+										type="text"
+										placeholder={`e.g.) /api/v1/messages, /api/v1/channels`}
+										bind:value={adminConfig.API_KEYS_ALLOWED_ENDPOINTS}
+									/>
+									<a
+										href="https://docs.openwebui.com/reference/api-endpoints"
+										target="_blank"
+										class="mt-1 block text-[0.6875rem] text-base-400 underline hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+									>
+										{$i18n.t('To learn more about available endpoints, visit our documentation.')}
+									</a>
+								</AdminSettingField>
+							</div>
+						{/if}
+					</div>
 				{/if}
 
 				<AdminSettingField
@@ -361,35 +365,34 @@
 			</AdminSettingSection>
 
 			<AdminSettingSection title={$i18n.t('Multi-factor authentication')}>
-				<AdminSettingRow let:labelId label={$i18n.t('Require an authenticator for all users')}>
+				<AdminSettingRow let:labelId label={$i18n.t('Require an authenticator for all users')} description={$i18n.t('Changes sign out all devices. Users enroll on their next sign-in.')}>
 					<Switch
 						ariaLabelledbyId={labelId}
 						bind:state={adminConfig.ENABLE_MFA}
 						ariaLabel={$i18n.t('Require an authenticator for all users')}
 					/>
 				</AdminSettingRow>
-				<p class="-mt-0.5 text-[0.6875rem] leading-4 text-base-500 dark:text-base-400">
-					{$i18n.t('Changes sign out all devices. Users enroll on their next sign-in.')}
-				</p>
 				{#if adminConfig.ENABLE_MFA}
-					<AdminSettingRow
-						let:labelId
-						label={$i18n.t('Allow OAuth sign-in without an authenticator')}
-						><Switch
-							ariaLabelledbyId={labelId}
-							bind:state={adminConfig.MFA_ALLOW_OAUTH_BYPASS}
-							ariaLabel={$i18n.t('Allow OAuth sign-in without an authenticator')}
-						/></AdminSettingRow
-					>
-					<AdminSettingRow
-						let:labelId
-						label={$i18n.t('Allow trusted-header sign-in without an authenticator')}
-						><Switch
-							ariaLabelledbyId={labelId}
-							bind:state={adminConfig.MFA_ALLOW_TRUSTED_HEADER_BYPASS}
-							ariaLabel={$i18n.t('Allow trusted-header sign-in without an authenticator')}
-						/></AdminSettingRow
-					>
+					<div class="bao-setting-children">
+						<AdminSettingRow
+							let:labelId
+							label={$i18n.t('Allow OAuth sign-in without an authenticator')}
+							><Switch
+								ariaLabelledbyId={labelId}
+								bind:state={adminConfig.MFA_ALLOW_OAUTH_BYPASS}
+								ariaLabel={$i18n.t('Allow OAuth sign-in without an authenticator')}
+							/></AdminSettingRow
+						>
+						<AdminSettingRow
+							let:labelId
+							label={$i18n.t('Allow trusted-header sign-in without an authenticator')}
+							><Switch
+								ariaLabelledbyId={labelId}
+								bind:state={adminConfig.MFA_ALLOW_TRUSTED_HEADER_BYPASS}
+								ariaLabel={$i18n.t('Allow trusted-header sign-in without an authenticator')}
+							/></AdminSettingRow
+						>
+					</div>
 				{/if}
 			</AdminSettingSection>
 
@@ -405,19 +408,21 @@
 				</AdminSettingRow>
 
 				{#if adminConfig.SHOW_ADMIN_DETAILS}
-					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.adminContactEmail.label')}
-						description={$i18n.t('settings.admin.authentication.adminContactEmail.description')}
-						forId="admin-contact-email"
-					>
-						<input
-							id="admin-contact-email"
-							class={inputClass}
-							type="email"
-							placeholder={$i18n.t('Leave empty to use first admin user')}
-							bind:value={adminConfig.ADMIN_EMAIL}
-						/>
-					</AdminSettingField>
+					<div class="bao-setting-children">
+						<AdminSettingField
+							label={$i18n.t('settings.admin.authentication.adminContactEmail.label')}
+							description={$i18n.t('settings.admin.authentication.adminContactEmail.description')}
+							forId="admin-contact-email"
+						>
+							<input
+								id="admin-contact-email"
+								class={inputClass}
+								type="email"
+								placeholder={$i18n.t('Leave empty to use first admin user')}
+								bind:value={adminConfig.ADMIN_EMAIL}
+							/>
+						</AdminSettingField>
+					</div>
 				{/if}
 
 				<AdminSettingField
@@ -462,264 +467,270 @@
 			</AdminSettingRow>
 
 			{#if ENABLE_LDAP}
-				<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.label.label')}
-						description={$i18n.t('settings.admin.authentication.label.description')}
-						forId="ldap-label"
-					>
-						<input
-							id="ldap-label"
-							class={inputClass}
-							required
-							placeholder={$i18n.t('Enter server label')}
-							bind:value={LDAP_SERVER.label}
-						/>
-					</AdminSettingField>
-				</div>
-
-				<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.host.label')}
-						description={$i18n.t('settings.admin.authentication.host.description')}
-						forId="ldap-host"
-					>
-						<input
-							id="ldap-host"
-							class={inputClass}
-							required
-							placeholder={$i18n.t('Enter server host')}
-							bind:value={LDAP_SERVER.host}
-						/>
-					</AdminSettingField>
-
-					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.port.label')}
-						description={$i18n.t('settings.admin.authentication.port.description')}
-						forId="port"
-					>
-						<Tooltip
-							placement="top-start"
-							content={$i18n.t('Default to 389 or 636 if TLS is enabled')}
-							className="w-full"
+				<div class="bao-setting-children">
+					<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+						<AdminSettingField
+							label={$i18n.t('settings.admin.authentication.label.label')}
+							description={$i18n.t('settings.admin.authentication.label.description')}
+							forId="ldap-label"
 						>
 							<input
-								id="port"
-								class={inputClass}
-								type="number"
-								placeholder={$i18n.t('Enter server port')}
-								bind:value={LDAP_SERVER.port}
-							/>
-						</Tooltip>
-					</AdminSettingField>
-				</div>
-
-				<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.applicationDn.label')}
-						description={$i18n.t('settings.admin.authentication.applicationDn.description')}
-						forId="ldap-application-dn"
-					>
-						<Tooltip
-							content={$i18n.t('The Application Account DN you bind with for search')}
-							placement="top-start"
-						>
-							<input
-								id="ldap-application-dn"
-								class={inputClass}
-								placeholder={$i18n.t('Enter Application DN')}
-								bind:value={LDAP_SERVER.app_dn}
-							/>
-						</Tooltip>
-					</AdminSettingField>
-
-					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.applicationDnPassword.label')}
-						description={$i18n.t('settings.admin.authentication.applicationDnPassword.description')}
-					>
-						<SensitiveInput
-							variant="settings"
-							placeholder={$i18n.t('Enter Application DN Password')}
-							required={false}
-							bind:value={LDAP_SERVER.app_dn_password}
-						/>
-					</AdminSettingField>
-				</div>
-
-				<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.attributeForMail.label')}
-						description={$i18n.t('settings.admin.authentication.attributeForMail.description')}
-						forId="ldap-attribute-for-mail"
-					>
-						<Tooltip
-							content={$i18n.t(
-								'The LDAP attribute that maps to the mail that users use to sign in.'
-							)}
-							placement="top-start"
-						>
-							<input
-								id="ldap-attribute-for-mail"
+								id="ldap-label"
 								class={inputClass}
 								required
-								placeholder={$i18n.t('Example: mail')}
-								bind:value={LDAP_SERVER.attribute_for_mail}
+								placeholder={$i18n.t('Enter server label')}
+								bind:value={LDAP_SERVER.label}
 							/>
-						</Tooltip>
-					</AdminSettingField>
+						</AdminSettingField>
+					</div>
 
-					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.attributeForUsername.label')}
-						description={$i18n.t('settings.admin.authentication.attributeForUsername.description')}
-						forId="ldap-attribute-for-username"
-					>
-						<Tooltip
-							content={$i18n.t(
-								'The LDAP attribute that maps to the username that users use to sign in.'
-							)}
-							placement="top-start"
+					<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+						<AdminSettingField
+							label={$i18n.t('settings.admin.authentication.host.label')}
+							description={$i18n.t('settings.admin.authentication.host.description')}
+							forId="ldap-host"
 						>
 							<input
-								id="ldap-attribute-for-username"
+								id="ldap-host"
 								class={inputClass}
 								required
-								placeholder={$i18n.t('Example: sAMAccountName or uid or userPrincipalName')}
-								bind:value={LDAP_SERVER.attribute_for_username}
+								placeholder={$i18n.t('Enter server host')}
+								bind:value={LDAP_SERVER.host}
+							/>
+						</AdminSettingField>
+
+						<AdminSettingField
+							label={$i18n.t('settings.admin.authentication.port.label')}
+							description={$i18n.t('settings.admin.authentication.port.description')}
+							forId="port"
+						>
+							<Tooltip
+								placement="top-start"
+								content={$i18n.t('Default to 389 or 636 if TLS is enabled')}
+								className="w-full"
+							>
+								<input
+									id="port"
+									class={inputClass}
+									type="number"
+									placeholder={$i18n.t('Enter server port')}
+									bind:value={LDAP_SERVER.port}
+								/>
+							</Tooltip>
+						</AdminSettingField>
+					</div>
+
+					<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+						<AdminSettingField
+							label={$i18n.t('settings.admin.authentication.applicationDn.label')}
+							description={$i18n.t('settings.admin.authentication.applicationDn.description')}
+							forId="ldap-application-dn"
+						>
+							<Tooltip
+								content={$i18n.t('The Application Account DN you bind with for search')}
+								placement="top-start"
+							>
+								<input
+									id="ldap-application-dn"
+									class={inputClass}
+									placeholder={$i18n.t('Enter Application DN')}
+									bind:value={LDAP_SERVER.app_dn}
+								/>
+							</Tooltip>
+						</AdminSettingField>
+
+						<AdminSettingField
+							label={$i18n.t('settings.admin.authentication.applicationDnPassword.label')}
+							description={$i18n.t('settings.admin.authentication.applicationDnPassword.description')}
+						>
+							<SensitiveInput
+								variant="settings"
+								placeholder={$i18n.t('Enter Application DN Password')}
+								required={false}
+								bind:value={LDAP_SERVER.app_dn_password}
+							/>
+						</AdminSettingField>
+					</div>
+
+					<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+						<AdminSettingField
+							label={$i18n.t('settings.admin.authentication.attributeForMail.label')}
+							description={$i18n.t('settings.admin.authentication.attributeForMail.description')}
+							forId="ldap-attribute-for-mail"
+						>
+							<Tooltip
+								content={$i18n.t(
+									'The LDAP attribute that maps to the mail that users use to sign in.'
+								)}
+								placement="top-start"
+							>
+								<input
+									id="ldap-attribute-for-mail"
+									class={inputClass}
+									required
+									placeholder={$i18n.t('Example: mail')}
+									bind:value={LDAP_SERVER.attribute_for_mail}
+								/>
+							</Tooltip>
+						</AdminSettingField>
+
+						<AdminSettingField
+							label={$i18n.t('settings.admin.authentication.attributeForUsername.label')}
+							description={$i18n.t('settings.admin.authentication.attributeForUsername.description')}
+							forId="ldap-attribute-for-username"
+						>
+							<Tooltip
+								content={$i18n.t(
+									'The LDAP attribute that maps to the username that users use to sign in.'
+								)}
+								placement="top-start"
+							>
+								<input
+									id="ldap-attribute-for-username"
+									class={inputClass}
+									required
+									placeholder={$i18n.t('Example: sAMAccountName or uid or userPrincipalName')}
+									bind:value={LDAP_SERVER.attribute_for_username}
+								/>
+							</Tooltip>
+						</AdminSettingField>
+					</div>
+
+					<AdminSettingField
+						label={$i18n.t('settings.admin.authentication.defaultEmailDomain.label')}
+						description={$i18n.t('settings.admin.authentication.defaultEmailDomain.description')}
+						forId="ldap-default-email-domain"
+					>
+						<input
+							id="ldap-default-email-domain"
+							class={inputClass}
+							placeholder="example.com"
+							bind:value={LDAP_SERVER.default_email_domain}
+						/>
+					</AdminSettingField>
+
+					<AdminSettingField
+						label={$i18n.t('settings.admin.authentication.searchBase.label')}
+						description={$i18n.t('settings.admin.authentication.searchBase.description')}
+						forId="ldap-search-base"
+					>
+						<Tooltip content={$i18n.t('The base to search for users')} placement="top-start">
+							<input
+								id="ldap-search-base"
+								class={inputClass}
+								required
+								placeholder={$i18n.t('Example: ou=users,dc=foo,dc=example')}
+								bind:value={LDAP_SERVER.search_base}
 							/>
 						</Tooltip>
 					</AdminSettingField>
-				</div>
 
-				<AdminSettingField
-					label={$i18n.t('settings.admin.authentication.defaultEmailDomain.label')}
-					description={$i18n.t('settings.admin.authentication.defaultEmailDomain.description')}
-					forId="ldap-default-email-domain"
-				>
-					<input
-						id="ldap-default-email-domain"
-						class={inputClass}
-						placeholder="example.com"
-						bind:value={LDAP_SERVER.default_email_domain}
-					/>
-				</AdminSettingField>
-
-				<AdminSettingField
-					label={$i18n.t('settings.admin.authentication.searchBase.label')}
-					description={$i18n.t('settings.admin.authentication.searchBase.description')}
-					forId="ldap-search-base"
-				>
-					<Tooltip content={$i18n.t('The base to search for users')} placement="top-start">
-						<input
-							id="ldap-search-base"
-							class={inputClass}
-							required
-							placeholder={$i18n.t('Example: ou=users,dc=foo,dc=example')}
-							bind:value={LDAP_SERVER.search_base}
-						/>
-					</Tooltip>
-				</AdminSettingField>
-
-				<AdminSettingField
-					label={$i18n.t('settings.admin.authentication.searchFilters.label')}
-					description={$i18n.t('settings.admin.authentication.searchFilters.description')}
-					forId="ldap-search-filters"
-				>
-					<input
-						id="ldap-search-filters"
-						class={inputClass}
-						placeholder={$i18n.t('Example: (&(objectClass=inetOrgPerson)(uid=%s))')}
-						bind:value={LDAP_SERVER.search_filters}
-					/>
-					<a
-						class="mt-1 block text-[0.6875rem] text-base-400 underline hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
-						href="https://ldap.com/ldap-filters/"
-						target="_blank"
-					>
-						{$i18n.t('Click here for filter guides.')}
-					</a>
-				</AdminSettingField>
-
-				<AdminSettingRow
-					label={$i18n.t('settings.admin.authentication.tls.label')}
-					description={$i18n.t('settings.admin.authentication.tls.description')}
-					let:labelId
-				>
-					<Switch bind:state={LDAP_SERVER.use_tls} ariaLabelledbyId={labelId} />
-				</AdminSettingRow>
-
-				{#if LDAP_SERVER.use_tls}
 					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.certificatePath.label')}
-						description={$i18n.t('settings.admin.authentication.certificatePath.description')}
-						forId="ldap-certificate-path"
+						label={$i18n.t('settings.admin.authentication.searchFilters.label')}
+						description={$i18n.t('settings.admin.authentication.searchFilters.description')}
+						forId="ldap-search-filters"
 					>
 						<input
-							id="ldap-certificate-path"
+							id="ldap-search-filters"
 							class={inputClass}
-							placeholder={$i18n.t('Enter certificate path')}
-							bind:value={LDAP_SERVER.certificate_path}
+							placeholder={$i18n.t('Example: (&(objectClass=inetOrgPerson)(uid=%s))')}
+							bind:value={LDAP_SERVER.search_filters}
 						/>
+						<a
+							class="mt-1 block text-[0.6875rem] text-base-400 underline hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+							href="https://ldap.com/ldap-filters/"
+							target="_blank"
+						>
+							{$i18n.t('Click here for filter guides.')}
+						</a>
 					</AdminSettingField>
 
 					<AdminSettingRow
-						label={$i18n.t('settings.admin.authentication.validateCertificate.label')}
-						description={$i18n.t('settings.admin.authentication.validateCertificate.description')}
+						label={$i18n.t('settings.admin.authentication.tls.label')}
+						description={$i18n.t('settings.admin.authentication.tls.description')}
 						let:labelId
 					>
-						<Switch bind:state={LDAP_SERVER.validate_cert} ariaLabelledbyId={labelId} />
+						<Switch bind:state={LDAP_SERVER.use_tls} ariaLabelledbyId={labelId} />
 					</AdminSettingRow>
 
-					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.ciphers.label')}
-						description={$i18n.t('settings.admin.authentication.ciphers.description')}
-						forId="ldap-ciphers"
-					>
-						<Tooltip content={$i18n.t('Default to ALL')} placement="top-start">
-							<input
-								id="ldap-ciphers"
-								class={inputClass}
-								placeholder={$i18n.t('Example: ALL')}
-								bind:value={LDAP_SERVER.ciphers}
-							/>
-						</Tooltip>
-					</AdminSettingField>
-				{/if}
+					{#if LDAP_SERVER.use_tls}
+						<div class="bao-setting-children">
+							<AdminSettingField
+								label={$i18n.t('settings.admin.authentication.certificatePath.label')}
+								description={$i18n.t('settings.admin.authentication.certificatePath.description')}
+								forId="ldap-certificate-path"
+							>
+								<input
+									id="ldap-certificate-path"
+									class={inputClass}
+									placeholder={$i18n.t('Enter certificate path')}
+									bind:value={LDAP_SERVER.certificate_path}
+								/>
+							</AdminSettingField>
 
-				<!-- LICENSE covers this Open WebUI wordmark.
-					Do not alter, remove, obscure, or replace it except as LICENSE permits:
-					https://docs.openwebui.com/license. -->
-				<AdminSettingRow
-					label={$i18n.t('settings.admin.authentication.enableGroupManagement.label')}
-					description={$i18n.t('settings.admin.authentication.enableGroupManagement.description')}
-					let:labelId
-				>
-					<Switch bind:state={LDAP_SERVER.enable_group_management} ariaLabelledbyId={labelId} />
-				</AdminSettingRow>
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.authentication.validateCertificate.label')}
+								description={$i18n.t('settings.admin.authentication.validateCertificate.description')}
+								let:labelId
+							>
+								<Switch bind:state={LDAP_SERVER.validate_cert} ariaLabelledbyId={labelId} />
+							</AdminSettingRow>
 
-				{#if LDAP_SERVER.enable_group_management}
+							<AdminSettingField
+								label={$i18n.t('settings.admin.authentication.ciphers.label')}
+								description={$i18n.t('settings.admin.authentication.ciphers.description')}
+								forId="ldap-ciphers"
+							>
+								<Tooltip content={$i18n.t('Default to ALL')} placement="top-start">
+									<input
+										id="ldap-ciphers"
+										class={inputClass}
+										placeholder={$i18n.t('Example: ALL')}
+										bind:value={LDAP_SERVER.ciphers}
+									/>
+								</Tooltip>
+							</AdminSettingField>
+						</div>
+					{/if}
+
+					<!-- LICENSE covers this Open WebUI wordmark.
+						Do not alter, remove, obscure, or replace it except as LICENSE permits:
+						https://docs.openwebui.com/license. -->
 					<AdminSettingRow
-						label={$i18n.t('settings.admin.authentication.enableGroupCreation.label')}
-						description={$i18n.t('settings.admin.authentication.enableGroupCreation.description')}
+						label={$i18n.t('settings.admin.authentication.enableGroupManagement.label')}
+						description={$i18n.t('settings.admin.authentication.enableGroupManagement.description')}
 						let:labelId
 					>
-						<Switch bind:state={LDAP_SERVER.enable_group_creation} ariaLabelledbyId={labelId} />
+						<Switch bind:state={LDAP_SERVER.enable_group_management} ariaLabelledbyId={labelId} />
 					</AdminSettingRow>
 
-					<AdminSettingField
-						label={$i18n.t('settings.admin.authentication.groupAttribute.label')}
-						description={$i18n.t('settings.admin.authentication.groupAttribute.description')}
-						forId="ldap-group-attribute"
-					>
-						<Tooltip content={$i18n.t('Default to memberOf')} placement="top-start">
-							<input
-								id="ldap-group-attribute"
-								class={inputClass}
-								placeholder="memberOf"
-								bind:value={LDAP_SERVER.attribute_for_groups}
-							/>
-						</Tooltip>
-					</AdminSettingField>
-				{/if}
+					{#if LDAP_SERVER.enable_group_management}
+						<div class="bao-setting-children">
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.authentication.enableGroupCreation.label')}
+								description={$i18n.t('settings.admin.authentication.enableGroupCreation.description')}
+								let:labelId
+							>
+								<Switch bind:state={LDAP_SERVER.enable_group_creation} ariaLabelledbyId={labelId} />
+							</AdminSettingRow>
+
+							<AdminSettingField
+								label={$i18n.t('settings.admin.authentication.groupAttribute.label')}
+								description={$i18n.t('settings.admin.authentication.groupAttribute.description')}
+								forId="ldap-group-attribute"
+							>
+								<Tooltip content={$i18n.t('Default to memberOf')} placement="top-start">
+									<input
+										id="ldap-group-attribute"
+										class={inputClass}
+										placeholder="memberOf"
+										bind:value={LDAP_SERVER.attribute_for_groups}
+									/>
+								</Tooltip>
+							</AdminSettingField>
+						</div>
+					{/if}
+				</div>
 			{/if}
 		</AdminSettingSection>
 
@@ -751,340 +762,346 @@
 					</AdminSettingRow>
 
 					{#if oauthConfig.ENABLE_OAUTH}
-						<p class="text-xs text-base-500 dark:text-base-400">
-							{$i18n.t(
-								'Restart all Open WebUI instances to apply changes to the provider connection settings.'
-							)}
-						</p>
-						<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.providerName.label')}
-								description={$i18n.t('settings.admin.authentication.providerName.description')}
-								forId="oauth-provider-name"
-							>
-								<input
-									id="oauth-provider-name"
-									class={inputClass}
-									placeholder="SSO"
-									bind:value={oauthConfig.OAUTH_PROVIDER_NAME}
-								/>
-							</AdminSettingField>
-
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.providerUrl.label')}
-								description={$i18n.t('settings.admin.authentication.providerUrl.description')}
-								forId="oauth-provider-url"
-							>
-								<input
-									id="oauth-provider-url"
-									class={inputClass}
-									placeholder="https://accounts.google.com/.well-known/openid-configuration"
-									bind:value={oauthConfig.OPENID_PROVIDER_URL}
-								/>
-							</AdminSettingField>
-						</div>
-
-						<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.clientId.label')}
-								description={$i18n.t('settings.admin.authentication.clientId.description')}
-								forId="oauth-client-id"
-							>
-								<input
-									id="oauth-client-id"
-									class={inputClass}
-									placeholder={$i18n.t('Enter Client ID')}
-									bind:value={oauthConfig.OAUTH_CLIENT_ID}
-								/>
-							</AdminSettingField>
-
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.clientSecret.label')}
-								description={$i18n.t('settings.admin.authentication.clientSecret.description')}
-							>
-								<SensitiveInput
-									variant="settings"
-									placeholder={$i18n.t('Enter Client Secret')}
-									required={false}
-									bind:value={oauthConfig.OAUTH_CLIENT_SECRET}
-								/>
-							</AdminSettingField>
-						</div>
-
-						<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.redirectUri.label')}
-								description={$i18n.t('settings.admin.authentication.redirectUri.description')}
-								forId="oauth-redirect-uri"
-							>
-								<input
-									id="oauth-redirect-uri"
-									class={inputClass}
-									placeholder={$i18n.t('Enter Redirect URI')}
-									bind:value={oauthConfig.OPENID_REDIRECT_URI}
-								/>
-							</AdminSettingField>
-
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.scopes.label')}
-								description={$i18n.t('settings.admin.authentication.scopes.description')}
-								forId="oauth-scopes"
-							>
-								<input
-									id="oauth-scopes"
-									class={inputClass}
-									placeholder="openid email profile"
-									bind:value={oauthConfig.OAUTH_SCOPES}
-								/>
-							</AdminSettingField>
-						</div>
-
-						<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.emailClaim.label')}
-								description={$i18n.t('settings.admin.authentication.emailClaim.description')}
-								forId="oauth-email-claim"
-							>
-								<input
-									id="oauth-email-claim"
-									class={inputClass}
-									placeholder="email"
-									bind:value={oauthConfig.OAUTH_EMAIL_CLAIM}
-								/>
-							</AdminSettingField>
-
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.usernameClaim.label')}
-								description={$i18n.t('settings.admin.authentication.usernameClaim.description')}
-								forId="oauth-username-claim"
-							>
-								<input
-									id="oauth-username-claim"
-									class={inputClass}
-									placeholder="name"
-									bind:value={oauthConfig.OAUTH_USERNAME_CLAIM}
-								/>
-							</AdminSettingField>
-						</div>
-
-						<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.pictureClaim.label')}
-								description={$i18n.t('settings.admin.authentication.pictureClaim.description')}
-								forId="oauth-picture-claim"
-							>
-								<input
-									id="oauth-picture-claim"
-									class={inputClass}
-									placeholder="picture"
-									bind:value={oauthConfig.OAUTH_PICTURE_CLAIM}
-								/>
-							</AdminSettingField>
-
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.subClaim.label')}
-								description={$i18n.t('settings.admin.authentication.subClaim.description')}
-								forId="oauth-sub-claim"
-							>
-								<input
-									id="oauth-sub-claim"
-									class={inputClass}
-									placeholder="sub"
-									bind:value={oauthConfig.OAUTH_SUB_CLAIM}
-								/>
-							</AdminSettingField>
-						</div>
-
-						<AdminSettingRow
-							label={$i18n.t('settings.admin.authentication.oauthSignup.label')}
-							description={$i18n.t('settings.admin.authentication.oauthSignup.description')}
-							let:labelId
-						>
-							<Switch bind:state={oauthConfig.ENABLE_OAUTH_SIGNUP} ariaLabelledbyId={labelId} />
-						</AdminSettingRow>
-
-						<AdminSettingRow
-							label={$i18n.t('settings.admin.authentication.mergeAccountsByEmail.label')}
-							description={$i18n.t(
-								'settings.admin.authentication.mergeAccountsByEmail.description'
-							)}
-							let:labelId
-						>
-							<Switch
-								bind:state={oauthConfig.OAUTH_MERGE_ACCOUNTS_BY_EMAIL}
-								ariaLabelledbyId={labelId}
-							/>
-						</AdminSettingRow>
-
-						<AdminSettingRow
-							label={$i18n.t('settings.admin.authentication.autoRedirect.label')}
-							description={$i18n.t('settings.admin.authentication.autoRedirect.description')}
-							let:labelId
-						>
-							<Switch bind:state={oauthConfig.OAUTH_AUTO_REDIRECT} ariaLabelledbyId={labelId} />
-						</AdminSettingRow>
-
-						<AdminSettingField
-							label={$i18n.t('settings.admin.authentication.allowedDomains.label')}
-							description={$i18n.t('settings.admin.authentication.allowedDomains.description')}
-							forId="oauth-allowed-domains"
-						>
-							<input
-								id="oauth-allowed-domains"
-								class={inputClass}
-								placeholder={$i18n.t('* (all domains)')}
-								bind:value={oauthConfig.OAUTH_ALLOWED_DOMAINS}
-							/>
-						</AdminSettingField>
-
-						<!-- LICENSE covers this Open WebUI wordmark.
-						Do not alter, remove, obscure, or replace it except as LICENSE permits:
-						https://docs.openwebui.com/license. -->
-						<AdminSettingRow
-							label={$i18n.t('settings.admin.authentication.roleMapping.label')}
-							description={$i18n.t('settings.admin.authentication.roleMapping.description')}
-							let:labelId
-						>
-							<Switch
-								bind:state={oauthConfig.ENABLE_OAUTH_ROLE_MANAGEMENT}
-								ariaLabelledbyId={labelId}
-							/>
-						</AdminSettingRow>
-
-						{#if oauthConfig.ENABLE_OAUTH_ROLE_MANAGEMENT}
+						<div class="bao-setting-children">
+							<p class="text-xs text-base-500 dark:text-base-400">
+								{$i18n.t(
+									'Restart all Open WebUI instances to apply changes to the provider connection settings.'
+								)}
+							</p>
 							<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
 								<AdminSettingField
-									label={$i18n.t('settings.admin.authentication.rolesClaim.label')}
-									description={$i18n.t('settings.admin.authentication.rolesClaim.description')}
-									forId="oauth-roles-claim"
+									label={$i18n.t('settings.admin.authentication.providerName.label')}
+									description={$i18n.t('settings.admin.authentication.providerName.description')}
+									forId="oauth-provider-name"
 								>
 									<input
-										id="oauth-roles-claim"
+										id="oauth-provider-name"
 										class={inputClass}
-										placeholder="roles"
-										bind:value={oauthConfig.OAUTH_ROLES_CLAIM}
+										placeholder="SSO"
+										bind:value={oauthConfig.OAUTH_PROVIDER_NAME}
 									/>
 								</AdminSettingField>
 
 								<AdminSettingField
-									label={$i18n.t('settings.admin.authentication.adminRoles.label')}
-									description={$i18n.t('settings.admin.authentication.adminRoles.description')}
-									forId="oauth-admin-roles"
+									label={$i18n.t('settings.admin.authentication.providerUrl.label')}
+									description={$i18n.t('settings.admin.authentication.providerUrl.description')}
+									forId="oauth-provider-url"
 								>
 									<input
-										id="oauth-admin-roles"
+										id="oauth-provider-url"
 										class={inputClass}
-										placeholder="admin"
-										bind:value={oauthConfig.OAUTH_ADMIN_ROLES}
+										placeholder="https://accounts.google.com/.well-known/openid-configuration"
+										bind:value={oauthConfig.OPENID_PROVIDER_URL}
 									/>
 								</AdminSettingField>
 							</div>
 
-							<AdminSettingField
-								label={$i18n.t('settings.admin.authentication.allowedRoles.label')}
-								description={$i18n.t('settings.admin.authentication.allowedRoles.description')}
-								forId="oauth-allowed-roles"
-							>
-								<input
-									id="oauth-allowed-roles"
-									class={inputClass}
-									placeholder="*"
-									bind:value={oauthConfig.OAUTH_ALLOWED_ROLES}
-								/>
-							</AdminSettingField>
-						{/if}
+							<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+								<AdminSettingField
+									label={$i18n.t('settings.admin.authentication.clientId.label')}
+									description={$i18n.t('settings.admin.authentication.clientId.description')}
+									forId="oauth-client-id"
+								>
+									<input
+										id="oauth-client-id"
+										class={inputClass}
+										placeholder={$i18n.t('Enter Client ID')}
+										bind:value={oauthConfig.OAUTH_CLIENT_ID}
+									/>
+								</AdminSettingField>
 
-						<!-- LICENSE covers this Open WebUI wordmark.
-						Do not alter, remove, obscure, or replace it except as LICENSE permits:
-						https://docs.openwebui.com/license. -->
-						<AdminSettingRow
-							label={$i18n.t('settings.admin.authentication.enableOauthGroupManagement.label')}
-							description={$i18n.t(
-								'settings.admin.authentication.enableOauthGroupManagement.description'
-							)}
-							let:labelId
-						>
-							<Switch
-								bind:state={oauthConfig.ENABLE_OAUTH_GROUP_MANAGEMENT}
-								ariaLabelledbyId={labelId}
-							/>
-						</AdminSettingRow>
+								<AdminSettingField
+									label={$i18n.t('settings.admin.authentication.clientSecret.label')}
+									description={$i18n.t('settings.admin.authentication.clientSecret.description')}
+								>
+									<SensitiveInput
+										variant="settings"
+										placeholder={$i18n.t('Enter Client Secret')}
+										required={false}
+										bind:value={oauthConfig.OAUTH_CLIENT_SECRET}
+									/>
+								</AdminSettingField>
+							</div>
 
-						{#if oauthConfig.ENABLE_OAUTH_GROUP_MANAGEMENT}
+							<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+								<AdminSettingField
+									label={$i18n.t('settings.admin.authentication.redirectUri.label')}
+									description={$i18n.t('settings.admin.authentication.redirectUri.description')}
+									forId="oauth-redirect-uri"
+								>
+									<input
+										id="oauth-redirect-uri"
+										class={inputClass}
+										placeholder={$i18n.t('Enter Redirect URI')}
+										bind:value={oauthConfig.OPENID_REDIRECT_URI}
+									/>
+								</AdminSettingField>
+
+								<AdminSettingField
+									label={$i18n.t('settings.admin.authentication.scopes.label')}
+									description={$i18n.t('settings.admin.authentication.scopes.description')}
+									forId="oauth-scopes"
+								>
+									<input
+										id="oauth-scopes"
+										class={inputClass}
+										placeholder="openid email profile"
+										bind:value={oauthConfig.OAUTH_SCOPES}
+									/>
+								</AdminSettingField>
+							</div>
+
+							<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+								<AdminSettingField
+									label={$i18n.t('settings.admin.authentication.emailClaim.label')}
+									description={$i18n.t('settings.admin.authentication.emailClaim.description')}
+									forId="oauth-email-claim"
+								>
+									<input
+										id="oauth-email-claim"
+										class={inputClass}
+										placeholder="email"
+										bind:value={oauthConfig.OAUTH_EMAIL_CLAIM}
+									/>
+								</AdminSettingField>
+
+								<AdminSettingField
+									label={$i18n.t('settings.admin.authentication.usernameClaim.label')}
+									description={$i18n.t('settings.admin.authentication.usernameClaim.description')}
+									forId="oauth-username-claim"
+								>
+									<input
+										id="oauth-username-claim"
+										class={inputClass}
+										placeholder="name"
+										bind:value={oauthConfig.OAUTH_USERNAME_CLAIM}
+									/>
+								</AdminSettingField>
+							</div>
+
+							<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+								<AdminSettingField
+									label={$i18n.t('settings.admin.authentication.pictureClaim.label')}
+									description={$i18n.t('settings.admin.authentication.pictureClaim.description')}
+									forId="oauth-picture-claim"
+								>
+									<input
+										id="oauth-picture-claim"
+										class={inputClass}
+										placeholder="picture"
+										bind:value={oauthConfig.OAUTH_PICTURE_CLAIM}
+									/>
+								</AdminSettingField>
+
+								<AdminSettingField
+									label={$i18n.t('settings.admin.authentication.subClaim.label')}
+									description={$i18n.t('settings.admin.authentication.subClaim.description')}
+									forId="oauth-sub-claim"
+								>
+									<input
+										id="oauth-sub-claim"
+										class={inputClass}
+										placeholder="sub"
+										bind:value={oauthConfig.OAUTH_SUB_CLAIM}
+									/>
+								</AdminSettingField>
+							</div>
+
 							<AdminSettingRow
-								label={$i18n.t('settings.admin.authentication.enableOauthGroupCreation.label')}
+								label={$i18n.t('settings.admin.authentication.oauthSignup.label')}
+								description={$i18n.t('settings.admin.authentication.oauthSignup.description')}
+								let:labelId
+							>
+								<Switch bind:state={oauthConfig.ENABLE_OAUTH_SIGNUP} ariaLabelledbyId={labelId} />
+							</AdminSettingRow>
+
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.authentication.mergeAccountsByEmail.label')}
 								description={$i18n.t(
-									'settings.admin.authentication.enableOauthGroupCreation.description'
+									'settings.admin.authentication.mergeAccountsByEmail.description'
 								)}
 								let:labelId
 							>
 								<Switch
-									bind:state={oauthConfig.ENABLE_OAUTH_GROUP_CREATION}
+									bind:state={oauthConfig.OAUTH_MERGE_ACCOUNTS_BY_EMAIL}
 									ariaLabelledbyId={labelId}
 								/>
 							</AdminSettingRow>
 
-							<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-								<AdminSettingField
-									label={$i18n.t('settings.admin.authentication.groupClaim.label')}
-									description={$i18n.t('settings.admin.authentication.groupClaim.description')}
-									forId="oauth-group-claim"
-								>
-									<input
-										id="oauth-group-claim"
-										class={inputClass}
-										placeholder="groups"
-										bind:value={oauthConfig.OAUTH_GROUP_CLAIM}
-									/>
-								</AdminSettingField>
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.authentication.autoRedirect.label')}
+								description={$i18n.t('settings.admin.authentication.autoRedirect.description')}
+								let:labelId
+							>
+								<Switch bind:state={oauthConfig.OAUTH_AUTO_REDIRECT} ariaLabelledbyId={labelId} />
+							</AdminSettingRow>
 
-								<AdminSettingField
-									label={$i18n.t('settings.admin.authentication.blockedGroups.label')}
-									description={$i18n.t('settings.admin.authentication.blockedGroups.description')}
-									forId="oauth-blocked-groups"
-								>
-									<input
-										id="oauth-blocked-groups"
-										class={inputClass}
-										placeholder={$i18n.t('Comma-separated group names')}
-										bind:value={oauthConfig.OAUTH_BLOCKED_GROUPS}
-									/>
-								</AdminSettingField>
-							</div>
-						{/if}
+							<AdminSettingField
+								label={$i18n.t('settings.admin.authentication.allowedDomains.label')}
+								description={$i18n.t('settings.admin.authentication.allowedDomains.description')}
+								forId="oauth-allowed-domains"
+							>
+								<input
+									id="oauth-allowed-domains"
+									class={inputClass}
+									placeholder={$i18n.t('* (all domains)')}
+									bind:value={oauthConfig.OAUTH_ALLOWED_DOMAINS}
+								/>
+							</AdminSettingField>
 
-						<AdminSettingRow
-							label={$i18n.t('settings.admin.authentication.updateEmail.label')}
-							description={$i18n.t('settings.admin.authentication.updateEmail.description')}
-							let:labelId
-						>
-							<Switch
-								bind:state={oauthConfig.OAUTH_UPDATE_EMAIL_ON_LOGIN}
-								ariaLabelledbyId={labelId}
-							/>
-						</AdminSettingRow>
+							<!-- LICENSE covers this Open WebUI wordmark.
+							Do not alter, remove, obscure, or replace it except as LICENSE permits:
+							https://docs.openwebui.com/license. -->
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.authentication.roleMapping.label')}
+								description={$i18n.t('settings.admin.authentication.roleMapping.description')}
+								let:labelId
+							>
+								<Switch
+									bind:state={oauthConfig.ENABLE_OAUTH_ROLE_MANAGEMENT}
+									ariaLabelledbyId={labelId}
+								/>
+							</AdminSettingRow>
 
-						<AdminSettingRow
-							label={$i18n.t('settings.admin.authentication.updateName.label')}
-							description={$i18n.t('settings.admin.authentication.updateName.description')}
-							let:labelId
-						>
-							<Switch
-								bind:state={oauthConfig.OAUTH_UPDATE_NAME_ON_LOGIN}
-								ariaLabelledbyId={labelId}
-							/>
-						</AdminSettingRow>
+							{#if oauthConfig.ENABLE_OAUTH_ROLE_MANAGEMENT}
+								<div class="bao-setting-children">
+									<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+										<AdminSettingField
+											label={$i18n.t('settings.admin.authentication.rolesClaim.label')}
+											description={$i18n.t('settings.admin.authentication.rolesClaim.description')}
+											forId="oauth-roles-claim"
+										>
+											<input
+												id="oauth-roles-claim"
+												class={inputClass}
+												placeholder="roles"
+												bind:value={oauthConfig.OAUTH_ROLES_CLAIM}
+											/>
+										</AdminSettingField>
 
-						<AdminSettingRow
-							label={$i18n.t('settings.admin.authentication.updatePicture.label')}
-							description={$i18n.t('settings.admin.authentication.updatePicture.description')}
-							let:labelId
-						>
-							<Switch
-								bind:state={oauthConfig.OAUTH_UPDATE_PICTURE_ON_LOGIN}
-								ariaLabelledbyId={labelId}
-							/>
-						</AdminSettingRow>
+										<AdminSettingField
+											label={$i18n.t('settings.admin.authentication.adminRoles.label')}
+											description={$i18n.t('settings.admin.authentication.adminRoles.description')}
+											forId="oauth-admin-roles"
+										>
+											<input
+												id="oauth-admin-roles"
+												class={inputClass}
+												placeholder="admin"
+												bind:value={oauthConfig.OAUTH_ADMIN_ROLES}
+											/>
+										</AdminSettingField>
+									</div>
+
+									<AdminSettingField
+										label={$i18n.t('settings.admin.authentication.allowedRoles.label')}
+										description={$i18n.t('settings.admin.authentication.allowedRoles.description')}
+										forId="oauth-allowed-roles"
+									>
+										<input
+											id="oauth-allowed-roles"
+											class={inputClass}
+											placeholder="*"
+											bind:value={oauthConfig.OAUTH_ALLOWED_ROLES}
+										/>
+									</AdminSettingField>
+								</div>
+							{/if}
+
+							<!-- LICENSE covers this Open WebUI wordmark.
+							Do not alter, remove, obscure, or replace it except as LICENSE permits:
+							https://docs.openwebui.com/license. -->
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.authentication.enableOauthGroupManagement.label')}
+								description={$i18n.t(
+									'settings.admin.authentication.enableOauthGroupManagement.description'
+								)}
+								let:labelId
+							>
+								<Switch
+									bind:state={oauthConfig.ENABLE_OAUTH_GROUP_MANAGEMENT}
+									ariaLabelledbyId={labelId}
+								/>
+							</AdminSettingRow>
+
+							{#if oauthConfig.ENABLE_OAUTH_GROUP_MANAGEMENT}
+								<div class="bao-setting-children">
+									<AdminSettingRow
+										label={$i18n.t('settings.admin.authentication.enableOauthGroupCreation.label')}
+										description={$i18n.t(
+											'settings.admin.authentication.enableOauthGroupCreation.description'
+										)}
+										let:labelId
+									>
+										<Switch
+											bind:state={oauthConfig.ENABLE_OAUTH_GROUP_CREATION}
+											ariaLabelledbyId={labelId}
+										/>
+									</AdminSettingRow>
+
+									<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+										<AdminSettingField
+											label={$i18n.t('settings.admin.authentication.groupClaim.label')}
+											description={$i18n.t('settings.admin.authentication.groupClaim.description')}
+											forId="oauth-group-claim"
+										>
+											<input
+												id="oauth-group-claim"
+												class={inputClass}
+												placeholder="groups"
+												bind:value={oauthConfig.OAUTH_GROUP_CLAIM}
+											/>
+										</AdminSettingField>
+
+										<AdminSettingField
+											label={$i18n.t('settings.admin.authentication.blockedGroups.label')}
+											description={$i18n.t('settings.admin.authentication.blockedGroups.description')}
+											forId="oauth-blocked-groups"
+										>
+											<input
+												id="oauth-blocked-groups"
+												class={inputClass}
+												placeholder={$i18n.t('Comma-separated group names')}
+												bind:value={oauthConfig.OAUTH_BLOCKED_GROUPS}
+											/>
+										</AdminSettingField>
+									</div>
+								</div>
+							{/if}
+
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.authentication.updateEmail.label')}
+								description={$i18n.t('settings.admin.authentication.updateEmail.description')}
+								let:labelId
+							>
+								<Switch
+									bind:state={oauthConfig.OAUTH_UPDATE_EMAIL_ON_LOGIN}
+									ariaLabelledbyId={labelId}
+								/>
+							</AdminSettingRow>
+
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.authentication.updateName.label')}
+								description={$i18n.t('settings.admin.authentication.updateName.description')}
+								let:labelId
+							>
+								<Switch
+									bind:state={oauthConfig.OAUTH_UPDATE_NAME_ON_LOGIN}
+									ariaLabelledbyId={labelId}
+								/>
+							</AdminSettingRow>
+
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.authentication.updatePicture.label')}
+								description={$i18n.t('settings.admin.authentication.updatePicture.description')}
+								let:labelId
+							>
+								<Switch
+									bind:state={oauthConfig.OAUTH_UPDATE_PICTURE_ON_LOGIN}
+									ariaLabelledbyId={labelId}
+								/>
+							</AdminSettingRow>
+						</div>
 					{/if}
 				</fieldset>
 			</AdminSettingSection>

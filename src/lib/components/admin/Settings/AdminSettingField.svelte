@@ -12,13 +12,13 @@
 		</label>
 	{/if}
 
-	<div class={label ? 'bao-nested' : ''}>
-		<slot />
-	</div>
-
 	{#if description}
 		<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
 			{description}
 		</p>
 	{/if}
+
+	<div class={label ? 'bao-nested' : ''}>
+		<slot />
+	</div>
 </div>
