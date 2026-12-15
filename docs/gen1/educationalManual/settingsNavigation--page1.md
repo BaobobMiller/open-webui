@@ -43,3 +43,7 @@ The General and About pages use the same version entry with build information be
 ### Model parameters
 
 Open the model's advanced parameters. All parameters is the initial display: select Default beside an unset parameter to enable its editable override; select Custom beside a configured built-in parameter to remove the override and return to the applicable default. Show only changes displays explicitly configured values (including zero and false); select Add parameter to activate another built-in parameter, or return to All parameters. Changing views does not modify model settings. Where authorized, Custom Parameters remains visible even without existing entries. Enter the provider's parameter name and choose Add Custom Parameter, then enter its value and save the model/settings using the existing save operation. Remove a custom entry with its remove control. Availability in this list does not establish support by the selected model or provider.
+
+### Collapsing settings navigation and adding custom parameters
+
+Select the right-hand arrow on the account or Admin heading, or on a Personal, Data, System, AI or Capabilities group, to expand or collapse it. Searching reveals matching pages without changing the stored disclosure choices. In Show only changes, open Add parameter and choose Add Custom Parameter; enter the name, add it, then edit its value and save as usual. Cancel returns to the ordinary picker. The full list retains its separate Custom Parameters section.

@@ -167,8 +167,28 @@
 	$: settingGroupTitle = (tabId: string) =>
 		(isAdminTab(tabId) ? adminSettingGroups[tabId] : personalSettingGroups[tabId]) ??
 		$i18n.t('General');
-	const shouldShowSettingGroup = (tabIds: string[], index: number) =>
-		index === 0 || settingGroupTitle(tabIds[index]) !== settingGroupTitle(tabIds[index - 1]);
+	// Navigation disclosure state is independent of page selection and unsaved settings.
+	let collapsedSettingGroups: Record<string, boolean> = {};
+	const settingGroupKey = (scope: 'personal' | 'admin', title: string) => `${scope}:${title}`;
+	const toggleSettingGroup = (key: string) => {
+		collapsedSettingGroups = { ...collapsedSettingGroups, [key]: !collapsedSettingGroups[key] };
+	};
+	$: personalTabGroups = listedPersonalSettings.reduce(
+		(groups: { title: string; tabIds: string[] }[], tabId) => {
+			const title = settingGroupTitle(tabId);
+			const last = groups[groups.length - 1];
+			if (last?.title === title) last.tabIds.push(tabId);
+			else groups.push({ title, tabIds: [tabId] });
+			return groups;
+		},
+		[]
+	);
+	// A selected page reached by search or another entry point reveals its group.
+	$: revealSelectedGroup(selectedTab, settingGroupTitle);
+	const revealSelectedGroup = (tabId: string, groupTitle: (id: string) => string) => {
+		const key = settingGroupKey(isAdminTab(tabId) ? 'admin' : 'personal', groupTitle(tabId));
+		collapsedSettingGroups = { ...collapsedSettingGroups, [key]: false };
+	};
 	// Code Execution and Pipelines are kept for existing setups, so they sit behind a closed
 	// "Legacy" row at the end of Tools. It opens on click, when one of them gets selected, or
 	// while searching.
@@ -195,7 +215,7 @@
 		[]
 	);
 	const settingGroupHeadingClass = (first: boolean) =>
-		`block shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 bao-settings-group-heading ${
+		`flex w-full items-center justify-between gap-2 shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 text-start bao-settings-group-heading ${
 			first ? 'mt-0.5' : 'mt-2'
 		} mb-0.5`;
 
@@ -811,18 +831,22 @@
 				class="tabs scrollbar-none max-h-[35dvh] md:max-h-none flex min-w-0 flex-1 min-h-0 overflow-x-hidden overflow-y-auto flex-col p-1 ps-0 md:px-2 gap-px"
 			>
 				{#if listedPersonalSettings.length > 0}
-					<button type="button" class="flex shrink-0 items-center gap-1 px-2 py-1 text-xs font-semibold text-start" aria-expanded={personalScopeOpen || !!search} on:click={() => (personalScopeOpen = !personalScopeOpen)}>
-						<ChevronRight className="size-3 {personalScopeOpen || search ? 'rotate-90' : ''}" />
-						<span class="truncate">{accountSettingsName}</span>
+					<button type="button" class="flex w-full shrink-0 items-center justify-between gap-2 px-2 py-1 text-xs font-semibold text-start" aria-expanded={personalScopeOpen || !!search} on:click={() => (personalScopeOpen = !personalScopeOpen)}>
+						<span class="min-w-0 break-words">{accountSettingsName}</span>
+						<ChevronRight className="size-3 shrink-0 {personalScopeOpen || search ? 'rotate-90' : ''}" />
 					</button>
 					{#if personalScopeOpen || search}
-					<div role="tablist" aria-label={accountSettingsName} class="flex flex-col gap-px min-w-0">
-						{#each listedPersonalSettings as tabId, index (tabId)}
-							{#if shouldShowSettingGroup(listedPersonalSettings, index)}
-								<span class={settingGroupHeadingClass(index === 0)}>
-									{settingGroupTitle(tabId)}
-								</span>
-							{/if}
+					<div class="flex flex-col gap-px min-w-0">
+						{#each personalTabGroups as group, index (group.title)}
+							{@const key = settingGroupKey('personal', group.title)}
+							{@const open = !collapsedSettingGroups[key] || !!search}
+							<button type="button" class={settingGroupHeadingClass(index === 0)} aria-expanded={open} on:click={() => toggleSettingGroup(key)}>
+								<span>{group.title}</span>
+								<ChevronRight className="size-3 shrink-0 {open ? 'rotate-90' : ''}" />
+							</button>
+							{#if open}
+							<div role="tablist" aria-label={group.title} class="flex flex-col gap-px min-w-0">
+							{#each group.tabIds as tabId (tabId)}
 
 							{#if tabId === 'general'}
 								<button
@@ -960,6 +984,9 @@
 									<span>{$i18n.t('settings.personal.about.title')}</span>
 								</button>
 							{/if}
+							{/each}
+							</div>
+							{/if}
 						{/each}
 					</div>
 					{/if}
@@ -971,21 +998,22 @@
 					></div>
 
 					<div role="group" aria-label={$i18n.t('Admin')} class="flex flex-col gap-px min-w-0">
-						<button type="button" class="flex shrink-0 items-center gap-1 px-2 py-1 text-xs font-semibold text-start" aria-expanded={adminScopeOpen || !!search} on:click={() => (adminScopeOpen = !adminScopeOpen)}>
-							<ChevronRight className="size-3 {adminScopeOpen || search ? 'rotate-90' : ''}" />
+						<button type="button" class="flex w-full shrink-0 items-center justify-between gap-2 px-2 py-1 text-xs font-semibold text-start" aria-expanded={adminScopeOpen || !!search} on:click={() => (adminScopeOpen = !adminScopeOpen)}>
 							<span>{$i18n.t('Admin')}</span>
+							<ChevronRight className="size-3 shrink-0 {adminScopeOpen || search ? 'rotate-90' : ''}" />
 						</button>
 						{#if adminScopeOpen || search}
 						{#each adminTabGroups as group, groupIndex (group.tabIds[0])}
-							{#if !group.legacy || groupIndex === 0 || settingGroupTitle(group.tabIds[0]) !== settingGroupTitle(adminTabGroups[groupIndex - 1].tabIds[0])}
-								<span
-									id="settings-admin-group-{groupIndex}"
-									class={settingGroupHeadingClass(groupIndex === 0)}
-								>
-									{settingGroupTitle(group.tabIds[0])}
-								</span>
+							{@const title = settingGroupTitle(group.tabIds[0])}
+							{@const key = settingGroupKey('admin', title)}
+							{@const open = !collapsedSettingGroups[key] || !!search}
+							{#if groupIndex === 0 || title !== settingGroupTitle(adminTabGroups[groupIndex - 1].tabIds[0])}
+								<button type="button" class={settingGroupHeadingClass(groupIndex === 0)} aria-expanded={open} on:click={() => toggleSettingGroup(key)}>
+									<span>{title}</span>
+									<ChevronRight className="size-3 shrink-0 {open ? 'rotate-90' : ''}" />
+								</button>
 							{/if}
-
+							{#if open}
 							{#if group.legacy}
 								<button
 									id="settings-admin-legacy"
@@ -996,8 +1024,8 @@
 										showLegacyTabs = !showLegacyTabs;
 									}}
 								>
-									<!-- Small chevron in an icon-sized slot, so the label lines up with the tabs. -->
-									<span class="flex size-3.5 shrink-0 items-center justify-center">
+									<span>{$i18n.t('Legacy')}</span>
+									<span class="ms-auto flex size-3.5 shrink-0 items-center justify-center">
 										<ChevronRight
 											className="size-2.5 transition-transform duration-75 {legacyTabsOpen
 												? 'rotate-90'
@@ -1005,15 +1033,12 @@
 											strokeWidth="2.5"
 										/>
 									</span>
-									<span>{$i18n.t('Legacy')}</span>
 								</button>
 							{/if}
 							{#if !group.legacy || legacyTabsOpen}
 								<div
 									role="tablist"
-									aria-labelledby={group.legacy
-										? 'settings-admin-legacy'
-										: `settings-admin-group-${groupIndex}`}
+									aria-label={group.legacy ? $i18n.t('Legacy') : title}
 									class="contents"
 								>
 									{#each group.tabIds as tabId (tabId)}
@@ -1040,6 +1065,7 @@
 										{/if}
 									{/each}
 								</div>
+							{/if}
 							{/if}
 						{/each}
 						{/if}

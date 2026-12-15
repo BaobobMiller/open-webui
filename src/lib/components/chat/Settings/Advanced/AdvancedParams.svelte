@@ -414,9 +414,12 @@
 		{ key: 'function_calling', label: $i18n.t('settings.personal.general.parameters.functionCalling.label'), initial: 'native' },
 		{ key: 'reasoning_tags', label: $i18n.t('settings.personal.general.parameters.reasoningTags.label'), initial: ['', ''] }
 	];
+	const customParameterOption = '__bao_add_custom_parameter__';
+	let addingCustomFromPicker = false;
 	$: nameOptions = [
 		...coreParams.filter((param) => !isParameterConfigured(params, param.key)).map((param) => ({ id: param.key, name: param.label, description: '' })),
-		...available.filter((param) => !isParameterConfigured(params, param.key)).map((param) => ({ id: param.key, name: labelOf(param), description: param.tip }))
+		...available.filter((param) => !isParameterConfigured(params, param.key)).map((param) => ({ id: param.key, name: labelOf(param), description: param.tip })),
+		...(custom && admin ? [{ id: customParameterOption, name: $i18n.t('Add Custom Parameter'), description: '' }] : [])
 	];
 	$: reservedNames = new Set([...modelParams.map((param) => param.key), 'stream_response', 'stream_delta_chunk_size', 'compact_token_threshold', 'function_calling', 'reasoning_tags', 'custom_params']);
 	$: customNameOptions = custom && admin
@@ -457,6 +460,13 @@
 	// Accept a typed display name ("Temperature") as well as the key.
 	let newName = '';
 	const addParam = (name: string) => {
+		if (custom && admin && (name === customParameterOption || name.trim() === $i18n.t('Add Custom Parameter'))) {
+			newName = '';
+			newCustomName = '';
+			customNameError = '';
+			addingCustomFromPicker = true;
+			return;
+		}
 		const normalized = name.trim().toLowerCase();
 		const param = available.find((item) => item.key === normalized || labelOf(item).toLowerCase() === normalized)
 			?? coreParams.find((item) => item.key === normalized || item.label.toLowerCase() === normalized);
@@ -471,13 +481,14 @@
 		if (!custom || !admin) return;
 		const name = raw.trim();
 		if (!name) return;
-		if (reservedNames.has(name) || Object.hasOwn(params?.custom_params ?? {}, name)) {
+		if (name === customParameterOption || reservedNames.has(name) || Object.hasOwn(params?.custom_params ?? {}, name)) {
 			customNameError = $i18n.t('Parameter already exists');
 			return;
 		}
 		customNameError = '';
 		newCustomName = '';
 		setCustom({ ...(params?.custom_params ?? {}), [name]: '' });
+		addingCustomFromPicker = false;
 	};
 
 	const customText = (name: string) => {
@@ -554,16 +565,95 @@
 	</Tooltip>
 {/snippet}
 
+{#snippet customParameterRows()}
+	{#each customParams as name (name)}
+		{@const options = customSuggestions[name] ?? []}
+		<div>
+			{@render removableRow(name, '', true, () => {
+				const { [name]: _, ...rest } = params.custom_params;
+				setCustom(rest);
+			})}
+			{#if options.length === 2 && options.includes('true') && options.includes('false')}
+				<!-- Saved as text, as the old free-text field did. -->
+				<UserSettingRow let:labelId className="mt-1">
+					<span slot="label">
+						{`${params.custom_params[name]}` === 'true' ? $i18n.t('Enabled') : $i18n.t('Disabled')}
+					</span>
+					<div class=" pe-2">
+						<Switch
+							ariaLabelledbyId={labelId}
+							state={`${params.custom_params[name]}` === 'true'}
+							on:change={(event) =>
+								setCustom({ ...params.custom_params, [name]: event.detail ? 'true' : 'false' })}
+							ariaLabel={name}
+						/>
+					</div>
+				</UserSettingRow>
+			{:else if options.length}
+				<div
+					class="flex mt-0.5 text-sm"
+					on:focusout={(event) =>
+						setCustom({
+							...params.custom_params,
+							[name]: (event.target as HTMLInputElement).value
+						})}
+				>
+					<TTSVoiceInput
+						limit={null}
+						showDescription
+						popupClassName="max-w-[calc(100vw-1rem)] max-h-64 rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850"
+						id={`${pickerId}-custom-${name}`}
+						value={customText(name)}
+						voices={suggestionItems(options)}
+						on:select={(event) => setCustom({ ...params.custom_params, [name]: event.detail.id })}
+						placeholder={$i18n.t('Custom Parameter Value')}
+					/>
+				</div>
+			{:else}
+				<div class="flex mt-0.5 space-x-2">
+					<input
+						class={inputClass}
+						type="text"
+						autocomplete="off"
+						placeholder={$i18n.t('Custom Parameter Value')}
+						aria-label={name}
+						value={customText(name)}
+						on:change={(event) =>
+							setCustom({ ...params.custom_params, [name]: event.currentTarget.value })}
+					/>
+				</div>
+			{/if}
+		</div>
+	{/each}
+{/snippet}
+
+{#snippet customParameterPicker()}
+	<div class="flex items-center gap-2 py-0.5">
+		<TTSVoiceInput
+			limit={null}
+			showDescription
+			popupClassName="max-w-[calc(100vw-1rem)] max-h-64 rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850"
+			id={`${pickerId}-add-custom`}
+			bind:value={newCustomName}
+			voices={customNameOptions}
+			placeholder={$i18n.t('Custom Parameter Name')}
+			on:select={(event) => addCustomParam(event.detail.id)}
+		/>
+		<button type="button" class="bao-link-action shrink-0 text-xs" disabled={!newCustomName.trim()} on:click={() => addCustomParam(newCustomName)}>{$i18n.t('Add Custom Parameter')}</button>
+	</div>
+	{#if customNameError}<p role="alert" class="text-xs text-red-600 dark:text-red-400">{customNameError}</p>{/if}
+{/snippet}
+
 <div class="bao-setting-item-list">
 	<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 		<span class="text-base-800 dark:text-base-200">{$i18n.t('Parameter display')}</span>
 		<div class="flex flex-wrap items-center gap-1" role="group" aria-label={$i18n.t('Parameter display')}>
 			<button type="button" aria-pressed={!showOnlyChanges}
 				class="rounded-md px-2 py-1 {!showOnlyChanges ? 'bg-base-200 dark:bg-base-700 font-medium' : 'text-base-500 dark:text-base-400'}"
-				on:click={() => (showOnlyChanges = false)}>{$i18n.t('All parameters')}</button>
+				on:click={() => { showOnlyChanges = false; addingCustomFromPicker = false; customNameError = ''; }}>{$i18n.t('All parameters')}</button>
 			<button type="button" aria-pressed={showOnlyChanges}
 				class="rounded-md px-2 py-1 {showOnlyChanges ? 'bg-base-200 dark:bg-base-700 font-medium' : 'text-base-500 dark:text-base-400'}"
-				on:click={() => (showOnlyChanges = true)}>{$i18n.t('Show only changes')}</button>
+				on:click={() => { showOnlyChanges = true; newCustomName = ''; customNameError = ''; }}>{$i18n.t('Show only changes')}</button>
 		</div>
 	</div>
 	<div class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
@@ -805,91 +895,27 @@
 			{/if}
 		</div>
 	{/each}
+	{#if showOnlyChanges && custom && admin}
+		{@render customParameterRows()}
+	{/if}
 </div>
-
-	{#if custom && admin}
-	<section class="bao-setting-item">
-		<h3 class="text-xs font-medium text-base-800 dark:text-base-200">{$i18n.t('Custom Parameters')}</h3>
-		<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">{$i18n.t('Add provider-specific parameters by name. Support depends on the model and provider.')}</p>
-		<div class="bao-setting-children">
-	{#each customParams as name (name)}
-		{@const options = customSuggestions[name] ?? []}
-		<div>
-			{@render removableRow(name, '', true, () => {
-				const { [name]: _, ...rest } = params.custom_params;
-				setCustom(rest);
-			})}
-			{#if options.length === 2 && options.includes('true') && options.includes('false')}
-				<!-- Saved as text, as the old free-text field did. -->
-				<UserSettingRow let:labelId className="mt-1">
-					<span slot="label">
-						{`${params.custom_params[name]}` === 'true' ? $i18n.t('Enabled') : $i18n.t('Disabled')}
-					</span>
-					<div class=" pe-2">
-						<Switch
-							ariaLabelledbyId={labelId}
-							state={`${params.custom_params[name]}` === 'true'}
-							on:change={(event) =>
-								setCustom({ ...params.custom_params, [name]: event.detail ? 'true' : 'false' })}
-							ariaLabel={name}
-						/>
-					</div>
-				</UserSettingRow>
-			{:else if options.length}
-				<div
-					class="flex mt-0.5 text-sm"
-					on:focusout={(event) =>
-						setCustom({
-							...params.custom_params,
-							[name]: (event.target as HTMLInputElement).value
-						})}
-				>
-					<TTSVoiceInput
-						limit={null}
-						showDescription
-						popupClassName="max-w-[calc(100vw-1rem)] max-h-64 rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850"
-						id={`${pickerId}-custom-${name}`}
-						value={customText(name)}
-						voices={suggestionItems(options)}
-						on:select={(event) => setCustom({ ...params.custom_params, [name]: event.detail.id })}
-						placeholder={$i18n.t('Custom Parameter Value')}
-					/>
-				</div>
-			{:else}
-				<div class="flex mt-0.5 space-x-2">
-					<input
-						class={inputClass}
-						type="text"
-						autocomplete="off"
-						placeholder={$i18n.t('Custom Parameter Value')}
-						aria-label={name}
-						value={customText(name)}
-						on:change={(event) =>
-							setCustom({ ...params.custom_params, [name]: event.currentTarget.value })}
-					/>
-				</div>
-			{/if}
-		</div>
-	{/each}
-
-	<div class="flex items-center gap-2 py-0.5">
-		<TTSVoiceInput
-			limit={null}
-			showDescription
-			popupClassName="max-w-[calc(100vw-1rem)] max-h-64 rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850"
-			id={`${pickerId}-add-custom`}
-			bind:value={newCustomName}
-			voices={customNameOptions}
-			placeholder={$i18n.t('Custom Parameter Name')}
-			on:select={(event) => addCustomParam(event.detail.id)}
-		/>
-		<button type="button" class="bao-link-action shrink-0 text-xs" disabled={!newCustomName.trim()} on:click={() => addCustomParam(newCustomName)}>{$i18n.t('Add Custom Parameter')}</button>
-	</div>
-	{#if customNameError}<p role="alert" class="text-xs text-red-600 dark:text-red-400">{customNameError}</p>{/if}
-		</div>
-	</section>
+	{#if !showOnlyChanges && custom && admin}
+		<section class="bao-setting-item">
+			<h3 class="text-xs font-medium text-base-800 dark:text-base-200">{$i18n.t('Custom Parameters')}</h3>
+			<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">{$i18n.t('Add provider-specific parameters by name. Support depends on the model and provider.')}</p>
+			<div class="bao-setting-children">
+				{@render customParameterRows()}
+				{@render customParameterPicker()}
+			</div>
+		</section>
 	{/if}
 	{#if showOnlyChanges}
+		{#if addingCustomFromPicker && custom && admin}
+			<div class="bao-setting-item">
+				{@render customParameterPicker()}
+				<button type="button" class="self-end text-xs text-base-500 dark:text-base-400" on:click={() => { addingCustomFromPicker = false; newCustomName = ''; customNameError = ''; }} >{$i18n.t('Cancel')}</button>
+			</div>
+		{:else}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="flex items-center gap-2 py-0.5"
@@ -921,5 +947,6 @@
 			<Plus className="size-3" strokeWidth="2" />
 		</button>
 	</div>
+		{/if}
 	{/if}
 </div>
