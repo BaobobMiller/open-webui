@@ -1313,3 +1313,79 @@ html.high-contrast:not(.dark) .shimmer::after {
 @media (max-width: 480px) {
 	:root { --bao-nesting-indent: 0.5rem; }
 }
+
+/* GEN 1 master hyperlink presentation. Provisional palette; change these tokens once,
+ * not each link. Native anchors are styled automatically, including rendered Markdown.
+ * Explicit structural navigation and button-like controls keep their control presentation. */
+:root {
+	--bao-link-color: #1559a6;
+	--bao-link-hover-color: #0c4388;
+	--bao-link-visited-color: var(--bao-link-color);
+	--bao-link-weight: 700;
+	--bao-link-decoration: underline;
+	--bao-link-underline-offset: 0.14em;
+	--bao-link-focus-color: var(--bao-link-color);
+}
+html.dark {
+	--bao-link-color: #8bbcff;
+	--bao-link-hover-color: #bad8ff;
+}
+html.high-contrast:not(.dark) {
+	--bao-link-color: #08458c;
+	--bao-link-hover-color: #062e64;
+}
+html.high-contrast.dark {
+	--bao-link-color: #b5d7ff;
+	--bao-link-hover-color: #e3efff;
+}
+a:any-link:not(:where([role='button'], [role='tab'], [role='menuitem'], [data-bao-link-variant='control'], #sidebar a, .app-dropdown-menu a, nav a)),
+.bao-link-action {
+	color: var(--bao-link-color);
+	font-weight: var(--bao-link-weight);
+	text-decoration-line: var(--bao-link-decoration);
+	text-underline-offset: var(--bao-link-underline-offset);
+}
+a:visited:not(:where([role='button'], [role='tab'], [role='menuitem'], [data-bao-link-variant='control'], #sidebar a, .app-dropdown-menu a, nav a)) {
+	color: var(--bao-link-visited-color);
+}
+a:any-link:not(:where([role='button'], [role='tab'], [role='menuitem'], [data-bao-link-variant='control'], #sidebar a, .app-dropdown-menu a, nav a)):hover,
+.bao-link-action:hover {
+	color: var(--bao-link-hover-color);
+}
+a:any-link:not(:where([role='button'], [role='tab'], [role='menuitem'], [data-bao-link-variant='control'], #sidebar a, .app-dropdown-menu a, nav a)):focus-visible,
+.bao-link-action:focus-visible {
+	outline: 2px solid var(--bao-link-focus-color);
+	outline-offset: 2px;
+}
+.bao-link-action { cursor: pointer; }
+.bao-link-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	column-gap: 0.75rem;
+	row-gap: 0.25rem;
+	text-align: center;
+}
+.bao-version-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+	min-inline-size: 0;
+}
+.bao-version-action {
+	margin-inline-start: auto;
+	flex-shrink: 0;
+	text-align: end;
+	white-space: nowrap;
+}
+.bao-inline-footer {
+	margin-block-start: var(--bao-sibling-gap);
+	text-align: center;
+	font-weight: normal;
+}
+@media (max-width: 480px) {
+	.bao-version-row { flex-wrap: wrap; }
+	.bao-version-action { max-inline-size: 100%; white-space: normal; }
+}

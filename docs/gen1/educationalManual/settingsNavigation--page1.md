@@ -35,3 +35,7 @@ Settings sections, fields and their descriptions use a shared indentation standa
 ### Descriptions
 
 Each setting or shortcut and its explanation form one item. Its description appears immediately below the label and control, one level indented, with wrapped lines aligned to that subordinate margin. Spacing separates successive items rather than the label from its explanation.
+
+### Application information and hyperlinks
+
+The General and About pages use the same version entry with build information beneath the label and the changelog action aligned at the right. The community links are centered and use the global link appearance. Third-party notices expand to display dependency credits; the creator credit is subordinate to that entry and the copyright is a separate inline footer. Link colors and weight are centrally defined in this revision; end-user master appearance controls are not yet available.
