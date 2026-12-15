@@ -3880,8 +3880,15 @@ async def search_tools(
     """
     from open_webui.utils.tool_search import ToolSearchError, rank_deferred_tools
 
-    tools = __metadata__['tools']
-    candidates = {name: tools[name]['spec'] for name in __metadata__['deferred_tools']}
+    metadata = __metadata__ or {}
+    tools = metadata.get('tools') or {}
+    candidates = {
+        name: tools[name]['spec']
+        for name in metadata.get('deferred_tools', [])
+        if name in tools and tools[name].get('spec')
+    }
+    if not candidates:
+        return JSONCodec.dumps({'tools': [], 'message': 'No deferred tools are available for this request.'})
     try:
         matches = await rank_deferred_tools(
             query,

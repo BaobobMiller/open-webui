@@ -3,7 +3,7 @@
 #     Creator(s): Baobob Miller & ChatGPT                                                         #
 # ============================================================================================== #
 # test_toolBackports.py                           tests/gen1/tools                               #
-# (Rev. v1.0.2-alpha)                                                                             #
+# (Rev. v1.0.3-alpha)                                                                             #
 # Creation: (2026-12-15)                          Last Revision: (2026-12-15)                     #
 # By: Baobob Miller & ChatGPT                     By: Baobob Miller & ChatGPT                     #
 #                                                                                                #
@@ -15,6 +15,7 @@ import ast
 import copy
 import json
 import runpy
+import re
 import unittest
 from pathlib import Path
 
@@ -114,8 +115,29 @@ class ToolBackportTests(unittest.TestCase):
         self.assertTrue(failed("Error: tool execution failed (result truncated).\n" + '{"error":'))
         self.assertFalse(failed("A normal truncated result"))
 
+    def test_discovery_reset_preserves_unrelated_messages(self):
+        ns = source_functions(
+            BACKEND / "utils/tool_search.py",
+            {"strip_deferred_tools_manifest", "reset_tool_discovery"},
+            {"_MANIFEST_RE": re.compile(r'\n?<available_tools>\n.*?</available_tools>', re.DOTALL)},
+        )
+        manifest = "<available_tools>\n- search_web\n</available_tools>"
+        form = {"messages": [
+            {"role": "system", "content": "Keep this instruction.\n" + manifest},
+            {"role": "system", "content": [{"type": "text", "text": manifest + "\nOther instruction"}]},
+            {"role": "user", "content": manifest},
+        ]}
+        metadata = {"deferred_tools": ["search_web"], "other": True}
+        ns["reset_tool_discovery"](form, metadata)
+        self.assertEqual(metadata, {"other": True})
+        self.assertEqual(form["messages"][0]["content"], "Keep this instruction.")
+        self.assertEqual(form["messages"][1]["content"][0]["text"], "\nOther instruction")
+        self.assertEqual(form["messages"][2]["content"], manifest)
+        ns["reset_tool_discovery"](form, metadata)
+        self.assertEqual(form["messages"][0]["content"], "Keep this instruction.")
+
     def test_touched_backend_modules_compile(self):
-        for relative in ["main.py", "socket/main.py", "utils/tools.py", "utils/tool_search.py", "utils/tool_approval.py", "utils/middleware.py"]:
+        for relative in ["main.py", "socket/main.py", "utils/tools.py", "utils/tool_search.py", "utils/tool_approval.py", "utils/middleware.py", "tools/builtin.py"]:
             path = BACKEND / relative
             compile(path.read_text(encoding="utf-8"), str(path), "exec")
 

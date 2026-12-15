@@ -11,6 +11,8 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 
 ### Fixed
 
+- **Request-local tool discovery.** Clear previous deferred-tool manifests and metadata before resolving tools, replace the server-resolved registry even when empty, and exclude absent tools from deferred discovery. Discovery instructions discourage repeated calls to unavailable names. Explicit caller-supplied tool schemas remain unchanged. Runtime acceptance pending.
+
 - **Tool failure evidence.** Preserve HTTP errors in non-inline HTML responses, retain a recognizable failure marker when structured error output is truncated, exclude failed tool results from citation generation, and communicate unavailable legacy tool requests as not executed. Runtime acceptance pending.
 
 - **Tool execution failure classification.** Explicit negative success flags and MCP error flags are recognized even without explanatory text. Exceptions without a message retain their type, and native streaming and resumed approvals retain a recorded failure during result formatting. Completed execution does not certify objective achievement. Runtime acceptance pending.

@@ -192,7 +192,7 @@ from open_webui.utils.tool_calling import (
     split_tool_calls,
     tool_repetition_error,
 )
-from open_webui.utils.tool_search import apply_tool_search, resolve_tool_call, split_tool_call_batches
+from open_webui.utils.tool_search import apply_tool_search, reset_tool_discovery, resolve_tool_call, split_tool_call_batches
 from open_webui.utils.tools import (
     connect_mcp_server,
     display_file,
@@ -2994,6 +2994,8 @@ async def process_chat_payload(request, form_data, user, metadata, model):
     )
     form_data['metadata'] = metadata
 
+    reset_tool_discovery(form_data, metadata)
+
     # When the caller provides an explicit `tools` key in the request body,
     # skip all server-side tool resolution and pass the caller's tools through
     # unchanged.  Sending `tools: []` explicitly opts out of builtin injection.
@@ -3207,10 +3209,9 @@ async def process_chat_payload(request, form_data, user, metadata, model):
             name = f'{name[:55]}_{hashlib.sha256(name.encode()).hexdigest()[:8]}'
             tools_dict[name] = {**tool, 'spec': {**tool['spec'], 'name': name}}
 
+        # Replace the request-local registry even when empty; never retain a previous tool set.
+        metadata['tools'] = tools_dict
         if tools_dict:
-            # Always store resolved tools in metadata so downstream consumers
-            # (e.g. pipe functions) can access all tools including MCP and builtins.
-            metadata['tools'] = tools_dict
 
             if metadata.get('params', {}).get('function_calling') != 'legacy':
                 deferred = await apply_tool_search(
