@@ -466,8 +466,10 @@
 		};
 		setupKeyboardShortcuts();
 
-		if ($user?.role === 'admin' && ($settings?.showChangelog ?? true)) {
-			showChangelog.set($settings?.version !== $config.version);
+		// Startup may request an unseen release, but must never cancel a manual request.
+		if ($user?.role === 'admin' && ($settings?.showChangelog ?? true) &&
+			$config?.version && $settings?.version !== $config.version) {
+			showChangelog.set(true);
 		}
 
 		// Check for version updates

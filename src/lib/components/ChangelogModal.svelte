@@ -3,7 +3,8 @@
 
 	import { getContext } from 'svelte';
 
-	import { WEBUI_NAME, config, settings } from '$lib/stores';
+	import { WEBUI_NAME, config, settings, user } from '$lib/stores';
+	import { toast } from 'svelte-sonner';
 
 	import { WEBUI_VERSION } from '$lib/constants';
 	import { getChangelog } from '$lib/apis';
@@ -26,23 +27,47 @@
 
 	let changelog: Record<string, ChangelogVersion> | null = null;
 	let error = false;
+	let loading = false;
 
 	const init = async () => {
-		if (changelog || error) {
+		if (changelog || loading || error) {
 			return;
 		}
 
-		changelog = await getChangelog().catch(() => {
+		loading = true;
+		try {
+			changelog = await getChangelog();
+			if (!changelog || !Object.keys(changelog).length) error = true;
+		} catch (cause) {
 			error = true;
-			return null;
-		});
+			console.error('Could not load release notes:', cause);
+		} finally {
+			loading = false;
+		}
 	};
 
 	const closeModal = async () => {
-		localStorage.version = $config.version;
-		await settings.set({ ...$settings, ...{ version: $config.version } });
-		await updateUserSettings(localStorage.token, { ui: { version: $config.version } });
+		if (!show) return;
+		const version = $config?.version;
+		const accountId = $user?.id;
+		const token = localStorage.token;
+		// Close immediately, regardless of storage or network availability.
 		show = false;
+		if (!version || !accountId || !token || $settings?.version === version) return;
+		settings.update((current) => ({ ...current, version }));
+		try {
+			await updateUserSettings(token, { ui: { version } });
+		} catch (cause) {
+			console.error('Could not save release notes acknowledgment:', cause);
+			// Roll back only our optimistic marker, and only for the same account/version.
+			if ($user?.id === accountId && $settings?.version === version) {
+				settings.update((current) => {
+					const { version: _, ...remaining } = current;
+					return remaining;
+				});
+			}
+			toast.error($i18n.t('Could not save release notes acknowledgment.'));
+		}
 	};
 
 	$: if (show) {
@@ -85,6 +110,7 @@
 <Modal
 	ariaLabel={`${$i18n.t("What's New in")} ${$WEBUI_NAME}`}
 	bind:show
+	onRequestClose={closeModal}
 	size="xl"
 	className="bg-base-0 dark:bg-base-900 rounded-3xl overflow-hidden"
 	containerClassName="p-3"
@@ -110,6 +136,7 @@
 
 			<button
 				class="flex h-8 shrink-0 items-center justify-center rounded-xl text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-200 px-0"
+				type="button"
 				on:click={closeModal}
 				aria-label={$i18n.t('Close')}
 			>
@@ -176,6 +203,7 @@
 						{$i18n.t('Could not load release notes.')}
 					</p>
 					<button
+						type="button"
 						on:click={() => {
 							error = false;
 							init();
@@ -196,6 +224,7 @@
 
 		<div class="flex shrink-0 justify-end px-4 pb-3.5 pt-1.5 text-xs">
 			<button
+				type="button"
 				on:click={closeModal}
 				class="font-normal text-base-600 transition hover:text-base-950 dark:text-base-400 dark:hover:text-base-0"
 			>

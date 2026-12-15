@@ -15,6 +15,7 @@
 	const requestClose = () => (onRequestClose ? onRequestClose() : (show = false));
 
 	let modalElement: HTMLDivElement | null = null;
+	let activeModalElement: HTMLDivElement | null = null;
 	let previousOverflow: string | null = null;
 	// Create focus trap to trap user tabs inside modal
 	// https://www.w3.org/WAI/WCAG21/Understanding/focus-order.html
@@ -63,6 +64,7 @@
 
 	const handleFocusOutside = (event: FocusEvent) => {
 		if (
+			isTopModal() &&
 			event.target instanceof HTMLElement &&
 			!modalElement?.contains(event.target) &&
 			!event.target.closest('[role="menu"], [role="listbox"], [data-dropdown]')
@@ -76,30 +78,43 @@
 
 	const isTopModal = () => {
 		const modals = document.getElementsByClassName('modal');
-		return modals.length && modals[modals.length - 1] === modalElement;
+		return modals.length > 0 && modals[modals.length - 1] === activeModalElement;
 	};
 
 	let handleOutsideInteraction: ((event: Event) => void) | undefined;
 	let handleModalFocusIn: (() => void) | undefined;
 	const release = () => {
 		if (typeof document === 'undefined') return;
-		focusTrap?.deactivate();
+		// Remove handlers before deactivation can restore focus to the underlying dialog.
+		const trap = focusTrap;
 		focusTrap = null;
 		if (handleOutsideInteraction) {
 			document.removeEventListener('pointerdown', handleOutsideInteraction, true);
 			window.removeEventListener('focusin', handleOutsideInteraction, true);
 		}
-		if (handleModalFocusIn) modalElement?.removeEventListener('focusin', handleModalFocusIn);
+		if (handleModalFocusIn) activeModalElement?.removeEventListener('focusin', handleModalFocusIn);
 		window.removeEventListener('focusin', handleFocusOutside, true);
 		window.removeEventListener('keydown', handleKeyDown);
+		activeModalElement?.remove();
+		activeModalElement = null;
 		if (previousOverflow !== null) {
-			document.body.style.overflow = previousOverflow;
+			document.body.style.overflow = document.querySelector('.modal') ? 'hidden' : previousOverflow;
 			previousOverflow = null;
 		}
+		trap?.deactivate();
 	};
 
 	$: if (show && modalElement) {
-		document.body.appendChild(modalElement);
+		activateModal(modalElement);
+	} else {
+		release();
+	}
+
+	const activateModal = (element: HTMLDivElement) => {
+		if (activeModalElement === element) return;
+		if (activeModalElement) release();
+		activeModalElement = element;
+		document.body.appendChild(element);
 		returnFocusTarget = null;
 		focusTrap = FocusTrap.createFocusTrap(modalElement, {
 			escapeDeactivates: false,
@@ -116,6 +131,8 @@
 
 		// Portaled menus need keyboard focus as well as pointer interaction.
 		handleOutsideInteraction = (e) => {
+			// An underlying dialog must not reclaim focus from a newer dialog.
+			if (!isTopModal()) return;
 			if (
 				focusTrap &&
 				modalElement &&
@@ -139,7 +156,7 @@
 			}
 		};
 		handleModalFocusIn = () => {
-			if (focusTrap) {
+			if (focusTrap && isTopModal()) {
 				focusTrap.unpause();
 			}
 		};
@@ -151,18 +168,9 @@
 		window.addEventListener('keydown', handleKeyDown);
 		previousOverflow = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
-	} else if (modalElement) {
-		release();
-		modalElement.remove();
-	}
+	};
 
-	onDestroy(() => {
-		show = false;
-		release();
-		if (modalElement && modalElement.parentNode === document.body) {
-			document.body.removeChild(modalElement);
-		}
-	});
+	onDestroy(release);
 </script>
 
 {#if show}
@@ -178,7 +186,7 @@
 		class="modal fixed top-0 end-0 start-0 bottom-0 bg-base-1000/45 dark:bg-base-1000/60 w-full h-screen max-h-[100dvh] {containerClassName}  flex justify-center z-9999 overflow-y-auto overscroll-contain"
 		style="scrollbar-gutter: stable;"
 		in:fade={{ duration: 10 }}
-		on:mousedown={requestClose}
+		on:mousedown={() => { if (isTopModal()) requestClose(); }}
 	>
 		<div
 			class="m-auto max-w-full {sizeToWidth(size)} {size !== 'full'
