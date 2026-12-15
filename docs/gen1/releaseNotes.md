@@ -11,6 +11,8 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 
 ### Fixed
 
+- **Tool documentation and discovery.** Preserve authored tool descriptions, recognize reST, Google and NumPy parameter documentation, remove internal required parameters from public schemas, index parameter descriptions during keyword discovery, and clarify built-in web search and page retrieval guidance. Runtime acceptance pending.
+
 - **Request-local tool discovery.** Clear previous deferred-tool manifests and metadata before resolving tools, replace the server-resolved registry even when empty, and exclude absent tools from deferred discovery. Discovery instructions discourage repeated calls to unavailable names. Explicit caller-supplied tool schemas remain unchanged. Runtime acceptance pending.
 
 - **Tool failure evidence.** Preserve HTTP errors in non-inline HTML responses, retain a recognizable failure marker when structured error output is truncated, exclude failed tool results from citation generation, and communicate unavailable legacy tool requests as not executed. Runtime acceptance pending.

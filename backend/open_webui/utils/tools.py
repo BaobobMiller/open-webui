@@ -482,17 +482,6 @@ async def get_tools(request: Request, tool_ids: list[str], user: UserModel, extr
                 )
 
             for spec in tool.specs:
-                # TODO: Fix hack for OpenAI API
-                # Some times breaks OpenAI but others don't. Leaving the comment
-                for val in spec.get('parameters', {}).get('properties', {}).values():
-                    if val.get('type') == 'str':
-                        val['type'] = 'string'
-
-                # Remove internal reserved parameters (e.g. __id__, __user__)
-                spec['parameters']['properties'] = {
-                    key: val for key, val in spec['parameters']['properties'].items() if not key.startswith('__')
-                }
-
                 # convert to function that takes only model params and inserts custom params
                 function_name = spec['name']
                 tool_function = getattr(module, function_name)
@@ -506,12 +495,7 @@ async def get_tools(request: Request, tool_ids: list[str], user: UserModel, extr
                 )
                 callable = guard_tool_enabled(tool_id, callable)
 
-                # TODO: Support Pydantic models as parameters
-                if callable.__doc__ and callable.__doc__.strip() != '':
-                    s = re.split(':(param|return)', callable.__doc__, 1)
-                    spec['description'] = s[0]
-                else:
-                    spec['description'] = function_name
+                spec = prepare_registered_tool_spec(spec, tool_function.__doc__, function_name)
 
                 tool_dict = {
                     'tool_id': tool_id,
@@ -1089,67 +1073,91 @@ async def get_builtin_tools(
 
 
 def parse_description(docstring: str | None) -> str:
-    """
-    Parse a function's docstring to extract the description.
-
-    Args:
-        docstring (str): The docstring to parse.
-
-    Returns:
-        str: The description.
-    """
-
-    if not docstring:
-        return ''
-
-    lines = [line.strip() for line in docstring.strip().split('\n')]
-    description_lines: list[str] = []
-
-    for line in lines:
-        if re.match(r':param', line) or re.match(r':return', line):
+    """Extract operational prose before structured argument/return sections."""
+    lines = inspect.cleandoc(docstring or '').splitlines()
+    description = []
+    for index, line in enumerate(lines):
+        text = line.strip()
+        if re.match(r'^:(param|type|return|rtype|raises?)\b', text):
             break
-
-        description_lines.append(line)
-
-    return '\n'.join(description_lines)
+        if text in {'Args:', 'Arguments:', 'Parameters:', 'Returns:', 'Yields:', 'Raises:'}:
+            break
+        if text in {'Parameters', 'Returns', 'Yields', 'Raises'} and index + 1 < len(lines) and re.fullmatch(r'-{3,}', lines[index + 1].strip()):
+            break
+        description.append(line)
+    return '\n'.join(description).strip()
 
 
 def parse_docstring(docstring):
-    """
-    Parse a function's docstring to extract parameter descriptions in reST format.
-
-    Args:
-        docstring (str): The docstring to parse.
-
-    Returns:
-        dict: A dictionary where keys are parameter names and values are descriptions.
-    """
-    if not docstring:
-        return {}
-
-    # Regex to match `:param name: description` format
-    param_pattern = re.compile(r':param (\w+):\s*(.*)')
-    param_descriptions = {}
-    current_param = None
-
-    for line in docstring.splitlines():
-        line = line.strip()
-        match = param_pattern.match(line)
+    """Extract parameter guidance from reST, Google and NumPy docstrings."""
+    descriptions = {}
+    current = None
+    section = None
+    entry_indent = None
+    lines = inspect.cleandoc(docstring or '').splitlines()
+    for index, line in enumerate(lines):
+        text = line.strip()
+        indent = len(line) - len(line.lstrip())
+        match = re.match(r'^:param\s+(?:[\w.\[\], |]+\s+)?(\w+):\s*(.*)$', text)
         if match:
-            param_name, param_description = match.groups()
-            current_param = None if param_name.startswith('__') else param_name
-            if current_param:
-                param_descriptions[current_param] = param_description
+            name, description = match.groups()
+            section, current = 'rest', None if name.startswith('__') else name
+            if current:
+                descriptions[current] = description
             continue
-
-        if line.startswith(':'):
-            current_param = None
+        if text.startswith(':'):
+            current, section = None, None
             continue
+        if text in {'Args:', 'Arguments:', 'Parameters:'}:
+            section, current, entry_indent = 'google', None, None
+            continue
+        if text == 'Parameters' and index + 1 < len(lines) and re.fullmatch(r'-{3,}', lines[index + 1].strip()):
+            section, current, entry_indent = 'numpy', None, None
+            continue
+        if text in {'Returns:', 'Yields:', 'Raises:', 'Examples:', 'Notes:'} or (
+            text in {'Returns', 'Yields', 'Raises', 'Examples', 'Notes', 'See Also'}
+            and index + 1 < len(lines) and re.fullmatch(r'-{3,}', lines[index + 1].strip())
+        ):
+            section, current = None, None
+            continue
+        if section == 'numpy' and re.fullmatch(r'-{3,}', text):
+            continue
+        if section == 'google' and text and entry_indent is not None and indent < entry_indent:
+            section, current = None, None
+        if section in {'google', 'numpy'}:
+            pattern = r'^(\w+)(?:\s+\([^)]*\))?\s*:\s*(.*)$' if section == 'google' else r'^(\w+)\s*:\s*(.*)$'
+            match = re.match(pattern, text)
+            if match and (entry_indent is None or indent <= entry_indent):
+                name, description = match.groups()
+                entry_indent = indent
+                current = None if name.startswith('__') else name
+                if current:
+                    descriptions[current] = description if section == 'google' else ''
+                continue
+        if current and text:
+            descriptions[current] = '\n'.join(filter(None, [descriptions[current], text]))
+    return descriptions
 
-        if current_param and line:
-            param_descriptions[current_param] = '\n'.join(filter(None, [param_descriptions[current_param], line]))
 
-    return param_descriptions
+def prepare_registered_tool_spec(spec: dict, docstring: str | None, function_name: str) -> dict:
+    """Preserve authored guidance and keep the public parameter schema consistent."""
+    spec = copy.deepcopy(spec)
+    parameters = spec.get('parameters') or {}
+    if isinstance(parameters.get('properties'), dict):
+        parameters['properties'] = {
+            name: value for name, value in parameters['properties'].items() if not name.startswith('__')
+        }
+        if isinstance(parameters.get('required'), list):
+            parameters['required'] = [name for name in parameters['required'] if not name.startswith('__')]
+        for value in parameters['properties'].values():
+            if isinstance(value, dict) and value.get('type') == 'str':
+                value['type'] = 'string'
+        for name, description in parse_docstring(docstring).items():
+            value = parameters['properties'].get(name)
+            if isinstance(value, dict) and description and not value.get('description'):
+                value['description'] = description
+    spec['description'] = spec.get('description') or parse_description(docstring) or function_name
+    return spec
 
 
 def convert_function_to_pydantic_model(func: Callable, function_introspection=None) -> type[BaseModel]:

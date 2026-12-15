@@ -289,7 +289,12 @@ def tokenize(text: str | None) -> list[str]:
 
 def _document_text(name: str, spec: dict) -> str:
     properties = (spec.get('parameters') or {}).get('properties') or {}
-    return ' '.join([name, str(spec.get('description') or ''), *properties.keys()])
+    parts = [name, str(spec.get('description') or '')]
+    for parameter, definition in properties.items():
+        parts.append(parameter)
+        if isinstance(definition, dict):
+            parts.append(str(definition.get('description') or ''))
+    return ' '.join(parts)
 
 
 def search_deferred_tools(query: str, candidates: dict[str, dict], count: int = DEFAULT_SEARCH_COUNT) -> list[str]:

@@ -3,7 +3,7 @@
 #     Creator(s): Baobob Miller & ChatGPT                                                         #
 # ============================================================================================== #
 # test_toolBackports.py                           tests/gen1/tools                               #
-# (Rev. v1.0.3-alpha)                                                                             #
+# (Rev. v1.0.4-alpha)                                                                             #
 # Creation: (2026-12-15)                          Last Revision: (2026-12-15)                     #
 # By: Baobob Miller & ChatGPT                     By: Baobob Miller & ChatGPT                     #
 #                                                                                                #
@@ -16,6 +16,7 @@ import copy
 import json
 import runpy
 import re
+import inspect
 import unittest
 from pathlib import Path
 
@@ -135,6 +136,39 @@ class ToolBackportTests(unittest.TestCase):
         self.assertEqual(form["messages"][2]["content"], manifest)
         ns["reset_tool_discovery"](form, metadata)
         self.assertEqual(form["messages"][0]["content"], "Keep this instruction.")
+
+    def test_tool_documentation_and_registered_schema(self):
+        ns = source_functions(
+            BACKEND / "utils/tools.py",
+            {"parse_description", "parse_docstring", "prepare_registered_tool_spec"},
+            {"re": re, "inspect": inspect, "copy": copy},
+        )
+        examples = [
+            "Find records.\n\n:param query: Search phrase\n:param __user__: Internal\n:return: Records",
+            "Find records.\n\nArgs:\n    query (str): Search phrase\n    __user__: Internal\nReturns:\n    Records",
+            "Find records.\n\nParameters\n----------\nquery : str\n    Search phrase\nReturns\n-------\nlist",
+        ]
+        for doc in examples:
+            self.assertEqual(ns["parse_description"](doc), "Find records.")
+            self.assertEqual(ns["parse_docstring"](doc), {"query": "Search phrase"})
+        spec = {"description": "Authored guidance", "parameters": {
+            "properties": {"query": {"type": "str"}, "__user__": {"type": "object"}},
+            "required": ["query", "__user__"],
+        }}
+        result = ns["prepare_registered_tool_spec"](spec, examples[0], "find")
+        self.assertEqual(result["description"], "Authored guidance")
+        self.assertEqual(result["parameters"]["required"], ["query"])
+        self.assertEqual(result["parameters"]["properties"], {
+            "query": {"type": "string", "description": "Search phrase"},
+        })
+        self.assertIn("__user__", spec["parameters"]["properties"])
+
+    def test_discovery_indexes_parameter_guidance(self):
+        ns = source_functions(BACKEND / "utils/tool_search.py", {"_document_text"}, {})
+        text = ns["_document_text"]("find", {"parameters": {"properties": {
+            "q": {"description": "Search historical weather observations"},
+        }}})
+        self.assertIn("historical weather observations", text)
 
     def test_touched_backend_modules_compile(self):
         for relative in ["main.py", "socket/main.py", "utils/tools.py", "utils/tool_search.py", "utils/tool_approval.py", "utils/middleware.py", "tools/builtin.py"]:
