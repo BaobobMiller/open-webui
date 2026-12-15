@@ -114,113 +114,115 @@
 				</AdminSettingRow>
 
 				{#if config.ENABLE_CODE_EXECUTION}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.codeExecution.codeExecutionEngine.label')}
-						description={config.CODE_EXECUTION_ENGINE === 'jupyter'
-							? $i18n.t(
-									'Warning: Jupyter execution enables arbitrary code execution, posing severe security risks\u2014proceed with extreme caution.'
-								)
-							: $i18n.t('settings.admin.codeExecution.codeExecutionEngine.description')}
-						let:labelId
-					>
-						<SettingsSelect
-							id={`${labelId}-control`}
-							bind:value={config.CODE_EXECUTION_ENGINE}
-							placeholder={$i18n.t('Select a engine')}
-							required
-						>
-							<option disabled selected value="">{$i18n.t('Select a engine')}</option>
-							{#each engines as engine}
-								<option value={engine}>{engine}{engine === 'jupyter' ? ' (Legacy)' : ''}</option>
-							{/each}
-						</SettingsSelect>
-					</AdminSettingRow>
-
-					{#if config.CODE_EXECUTION_ENGINE === 'jupyter'}
-						<AdminSettingField
-							label={$i18n.t('settings.admin.codeExecution.codeExecutionJupyterUrl.label')}
-							description={$i18n.t(
-								'settings.admin.codeExecution.codeExecutionJupyterUrl.description'
-							)}
-							forId="code-execution-jupyter-url"
-						>
-							<input
-								id="code-execution-jupyter-url"
-								class={inputClass}
-								type="text"
-								placeholder={$i18n.t('Enter Jupyter URL')}
-								bind:value={config.CODE_EXECUTION_JUPYTER_URL}
-								autocomplete="off"
-							/>
-						</AdminSettingField>
-
-						<!-- LICENSE covers this Open WebUI wordmark.
-							Do not alter, remove, obscure, or replace it except as LICENSE permits:
-							https://docs.openwebui.com/license. -->
+					<div class="bao-setting-children">
 						<AdminSettingRow
-							label={$i18n.t('settings.admin.codeExecution.codeExecutionJupyterAuth.label')}
-							description={$i18n.t(
-								'settings.admin.codeExecution.codeExecutionJupyterAuth.description'
-							)}
+							label={$i18n.t('settings.admin.codeExecution.codeExecutionEngine.label')}
+							description={config.CODE_EXECUTION_ENGINE === 'jupyter'
+								? $i18n.t(
+										'Warning: Jupyter execution enables arbitrary code execution, posing severe security risks\u2014proceed with extreme caution.'
+									)
+								: $i18n.t('settings.admin.codeExecution.codeExecutionEngine.description')}
 							let:labelId
 						>
 							<SettingsSelect
 								id={`${labelId}-control`}
-								bind:value={config.CODE_EXECUTION_JUPYTER_AUTH}
-								placeholder={$i18n.t('Select an auth method')}
+								bind:value={config.CODE_EXECUTION_ENGINE}
+								placeholder={$i18n.t('Select a engine')}
+								required
 							>
-								<option selected value="">{$i18n.t('None')}</option>
-								<option value="token">{$i18n.t('Token')}</option>
-								<option value="password">{$i18n.t('Password')}</option>
+								<option disabled selected value="">{$i18n.t('Select a engine')}</option>
+								{#each engines as engine}
+									<option value={engine}>{engine}{engine === 'jupyter' ? ' (Legacy)' : ''}</option>
+								{/each}
 							</SettingsSelect>
 						</AdminSettingRow>
 
-						{#if config.CODE_EXECUTION_JUPYTER_AUTH}
+						{#if config.CODE_EXECUTION_ENGINE === 'jupyter'}
 							<AdminSettingField
-								label={config.CODE_EXECUTION_JUPYTER_AUTH === 'password'
-									? $i18n.t('settings.admin.codeExecution.codeExecutionJupyterAuthPassword.label')
-									: $i18n.t('settings.admin.codeExecution.codeExecutionJupyterAuthToken.label')}
+								label={$i18n.t('settings.admin.codeExecution.codeExecutionJupyterUrl.label')}
 								description={$i18n.t(
-									'settings.admin.codeExecution.codeExecutionJupyterAuthPassword.description'
+									'settings.admin.codeExecution.codeExecutionJupyterUrl.description'
 								)}
+								forId="code-execution-jupyter-url"
 							>
-								{#if config.CODE_EXECUTION_JUPYTER_AUTH === 'password'}
-									<SensitiveInput
-										variant="settings"
-										type="text"
-										placeholder={$i18n.t('Enter Jupyter Password')}
-										bind:value={config.CODE_EXECUTION_JUPYTER_AUTH_PASSWORD}
-										autocomplete="off"
-									/>
-								{:else}
-									<SensitiveInput
-										variant="settings"
-										type="text"
-										placeholder={$i18n.t('Enter Jupyter Token')}
-										bind:value={config.CODE_EXECUTION_JUPYTER_AUTH_TOKEN}
-										autocomplete="off"
-									/>
-								{/if}
+								<input
+									id="code-execution-jupyter-url"
+									class={inputClass}
+									type="text"
+									placeholder={$i18n.t('Enter Jupyter URL')}
+									bind:value={config.CODE_EXECUTION_JUPYTER_URL}
+									autocomplete="off"
+								/>
 							</AdminSettingField>
-						{/if}
 
-						<AdminSettingRow
-							label={$i18n.t('settings.admin.codeExecution.codeExecutionJupyterTimeout.label')}
-							description={$i18n.t(
-								'settings.admin.codeExecution.codeExecutionJupyterTimeout.description'
-							)}
-							let:labelId
-						>
-							<input
-								id={`${labelId}-control`}
-								class="{inputClass} w-28!"
-								type="number"
-								bind:value={config.CODE_EXECUTION_JUPYTER_TIMEOUT}
-								placeholder={$i18n.t('e.g. 60')}
-								autocomplete="off"
-							/>
-						</AdminSettingRow>
-					{/if}
+							<!-- LICENSE covers this Open WebUI wordmark.
+								Do not alter, remove, obscure, or replace it except as LICENSE permits:
+								https://docs.openwebui.com/license. -->
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.codeExecution.codeExecutionJupyterAuth.label')}
+								description={$i18n.t(
+									'settings.admin.codeExecution.codeExecutionJupyterAuth.description'
+								)}
+								let:labelId
+							>
+								<SettingsSelect
+									id={`${labelId}-control`}
+									bind:value={config.CODE_EXECUTION_JUPYTER_AUTH}
+									placeholder={$i18n.t('Select an auth method')}
+								>
+									<option selected value="">{$i18n.t('None')}</option>
+									<option value="token">{$i18n.t('Token')}</option>
+									<option value="password">{$i18n.t('Password')}</option>
+								</SettingsSelect>
+							</AdminSettingRow>
+
+							{#if config.CODE_EXECUTION_JUPYTER_AUTH}
+								<AdminSettingField
+									label={config.CODE_EXECUTION_JUPYTER_AUTH === 'password'
+										? $i18n.t('settings.admin.codeExecution.codeExecutionJupyterAuthPassword.label')
+										: $i18n.t('settings.admin.codeExecution.codeExecutionJupyterAuthToken.label')}
+									description={$i18n.t(
+										'settings.admin.codeExecution.codeExecutionJupyterAuthPassword.description'
+									)}
+								>
+									{#if config.CODE_EXECUTION_JUPYTER_AUTH === 'password'}
+										<SensitiveInput
+											variant="settings"
+											type="text"
+											placeholder={$i18n.t('Enter Jupyter Password')}
+											bind:value={config.CODE_EXECUTION_JUPYTER_AUTH_PASSWORD}
+											autocomplete="off"
+										/>
+									{:else}
+										<SensitiveInput
+											variant="settings"
+											type="text"
+											placeholder={$i18n.t('Enter Jupyter Token')}
+											bind:value={config.CODE_EXECUTION_JUPYTER_AUTH_TOKEN}
+											autocomplete="off"
+										/>
+									{/if}
+								</AdminSettingField>
+							{/if}
+
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.codeExecution.codeExecutionJupyterTimeout.label')}
+								description={$i18n.t(
+									'settings.admin.codeExecution.codeExecutionJupyterTimeout.description'
+								)}
+								let:labelId
+							>
+								<input
+									id={`${labelId}-control`}
+									class="{inputClass} w-28!"
+									type="number"
+									bind:value={config.CODE_EXECUTION_JUPYTER_TIMEOUT}
+									placeholder={$i18n.t('e.g. 60')}
+									autocomplete="off"
+								/>
+							</AdminSettingRow>
+						{/if}
+					</div>
 				{/if}
 			</AdminSettingSection>
 
@@ -236,131 +238,133 @@
 				</AdminSettingRow>
 
 				{#if config.ENABLE_CODE_INTERPRETER}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.codeExecution.codeInterpreterEngine.label')}
-						description={config.CODE_INTERPRETER_ENGINE === 'jupyter'
-							? $i18n.t(
-									'Warning: Jupyter execution enables arbitrary code execution, posing severe security risks\u2014proceed with extreme caution.'
-								)
-							: $i18n.t('settings.admin.codeExecution.codeInterpreterEngine.description')}
-						let:labelId
-					>
-						<SettingsSelect
-							id={`${labelId}-control`}
-							bind:value={config.CODE_INTERPRETER_ENGINE}
-							placeholder={$i18n.t('Select a engine')}
-							required
-						>
-							<option disabled selected value="">{$i18n.t('Select a engine')}</option>
-							{#each engines as engine}
-								<option value={engine}>{engine}{engine === 'jupyter' ? ' (Legacy)' : ''}</option>
-							{/each}
-						</SettingsSelect>
-					</AdminSettingRow>
-
-					{#if config.CODE_INTERPRETER_ENGINE === 'jupyter'}
-						<AdminSettingField
-							label={$i18n.t('settings.admin.codeExecution.codeInterpreterJupyterUrl.label')}
-							description={$i18n.t(
-								'settings.admin.codeExecution.codeInterpreterJupyterUrl.description'
-							)}
-							forId="code-interpreter-jupyter-url"
-						>
-							<input
-								id="code-interpreter-jupyter-url"
-								class={inputClass}
-								type="text"
-								placeholder={$i18n.t('Enter Jupyter URL')}
-								bind:value={config.CODE_INTERPRETER_JUPYTER_URL}
-								autocomplete="off"
-							/>
-						</AdminSettingField>
-
-						<!-- LICENSE covers this Open WebUI wordmark.
-							Do not alter, remove, obscure, or replace it except as LICENSE permits:
-							https://docs.openwebui.com/license. -->
+					<div class="bao-setting-children">
 						<AdminSettingRow
-							label={$i18n.t('settings.admin.codeExecution.codeInterpreterJupyterAuth.label')}
-							description={$i18n.t(
-								'settings.admin.codeExecution.codeInterpreterJupyterAuth.description'
-							)}
+							label={$i18n.t('settings.admin.codeExecution.codeInterpreterEngine.label')}
+							description={config.CODE_INTERPRETER_ENGINE === 'jupyter'
+								? $i18n.t(
+										'Warning: Jupyter execution enables arbitrary code execution, posing severe security risks\u2014proceed with extreme caution.'
+									)
+								: $i18n.t('settings.admin.codeExecution.codeInterpreterEngine.description')}
 							let:labelId
 						>
 							<SettingsSelect
 								id={`${labelId}-control`}
-								bind:value={config.CODE_INTERPRETER_JUPYTER_AUTH}
-								placeholder={$i18n.t('Select an auth method')}
+								bind:value={config.CODE_INTERPRETER_ENGINE}
+								placeholder={$i18n.t('Select a engine')}
+								required
 							>
-								<option selected value="">{$i18n.t('None')}</option>
-								<option value="token">{$i18n.t('Token')}</option>
-								<option value="password">{$i18n.t('Password')}</option>
+								<option disabled selected value="">{$i18n.t('Select a engine')}</option>
+								{#each engines as engine}
+									<option value={engine}>{engine}{engine === 'jupyter' ? ' (Legacy)' : ''}</option>
+								{/each}
 							</SettingsSelect>
 						</AdminSettingRow>
 
-						{#if config.CODE_INTERPRETER_JUPYTER_AUTH}
+						{#if config.CODE_INTERPRETER_ENGINE === 'jupyter'}
 							<AdminSettingField
-								label={config.CODE_INTERPRETER_JUPYTER_AUTH === 'password'
-									? $i18n.t('settings.admin.codeExecution.codeInterpreterJupyterAuthPassword.label')
-									: $i18n.t('settings.admin.codeExecution.codeInterpreterJupyterAuthToken.label')}
+								label={$i18n.t('settings.admin.codeExecution.codeInterpreterJupyterUrl.label')}
 								description={$i18n.t(
-									'settings.admin.codeExecution.codeInterpreterJupyterAuthPassword.description'
+									'settings.admin.codeExecution.codeInterpreterJupyterUrl.description'
 								)}
+								forId="code-interpreter-jupyter-url"
 							>
-								{#if config.CODE_INTERPRETER_JUPYTER_AUTH === 'password'}
-									<SensitiveInput
-										variant="settings"
-										type="text"
-										placeholder={$i18n.t('Enter Jupyter Password')}
-										bind:value={config.CODE_INTERPRETER_JUPYTER_AUTH_PASSWORD}
-										autocomplete="off"
-									/>
-								{:else}
-									<SensitiveInput
-										variant="settings"
-										type="text"
-										placeholder={$i18n.t('Enter Jupyter Token')}
-										bind:value={config.CODE_INTERPRETER_JUPYTER_AUTH_TOKEN}
-										autocomplete="off"
-									/>
-								{/if}
+								<input
+									id="code-interpreter-jupyter-url"
+									class={inputClass}
+									type="text"
+									placeholder={$i18n.t('Enter Jupyter URL')}
+									bind:value={config.CODE_INTERPRETER_JUPYTER_URL}
+									autocomplete="off"
+								/>
 							</AdminSettingField>
+
+							<!-- LICENSE covers this Open WebUI wordmark.
+								Do not alter, remove, obscure, or replace it except as LICENSE permits:
+								https://docs.openwebui.com/license. -->
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.codeExecution.codeInterpreterJupyterAuth.label')}
+								description={$i18n.t(
+									'settings.admin.codeExecution.codeInterpreterJupyterAuth.description'
+								)}
+								let:labelId
+							>
+								<SettingsSelect
+									id={`${labelId}-control`}
+									bind:value={config.CODE_INTERPRETER_JUPYTER_AUTH}
+									placeholder={$i18n.t('Select an auth method')}
+								>
+									<option selected value="">{$i18n.t('None')}</option>
+									<option value="token">{$i18n.t('Token')}</option>
+									<option value="password">{$i18n.t('Password')}</option>
+								</SettingsSelect>
+							</AdminSettingRow>
+
+							{#if config.CODE_INTERPRETER_JUPYTER_AUTH}
+								<AdminSettingField
+									label={config.CODE_INTERPRETER_JUPYTER_AUTH === 'password'
+										? $i18n.t('settings.admin.codeExecution.codeInterpreterJupyterAuthPassword.label')
+										: $i18n.t('settings.admin.codeExecution.codeInterpreterJupyterAuthToken.label')}
+									description={$i18n.t(
+										'settings.admin.codeExecution.codeInterpreterJupyterAuthPassword.description'
+									)}
+								>
+									{#if config.CODE_INTERPRETER_JUPYTER_AUTH === 'password'}
+										<SensitiveInput
+											variant="settings"
+											type="text"
+											placeholder={$i18n.t('Enter Jupyter Password')}
+											bind:value={config.CODE_INTERPRETER_JUPYTER_AUTH_PASSWORD}
+											autocomplete="off"
+										/>
+									{:else}
+										<SensitiveInput
+											variant="settings"
+											type="text"
+											placeholder={$i18n.t('Enter Jupyter Token')}
+											bind:value={config.CODE_INTERPRETER_JUPYTER_AUTH_TOKEN}
+											autocomplete="off"
+										/>
+									{/if}
+								</AdminSettingField>
+							{/if}
+
+							<AdminSettingRow
+								label={$i18n.t('settings.admin.codeExecution.codeInterpreterJupyterTimeout.label')}
+								description={$i18n.t(
+									'settings.admin.codeExecution.codeInterpreterJupyterTimeout.description'
+								)}
+								let:labelId
+							>
+								<input
+									id={`${labelId}-control`}
+									class="{inputClass} w-28!"
+									type="number"
+									bind:value={config.CODE_INTERPRETER_JUPYTER_TIMEOUT}
+									placeholder={$i18n.t('e.g. 60')}
+									autocomplete="off"
+								/>
+							</AdminSettingRow>
 						{/if}
 
-						<AdminSettingRow
-							label={$i18n.t('settings.admin.codeExecution.codeInterpreterJupyterTimeout.label')}
+						<AdminSettingField
+							label={$i18n.t('settings.admin.codeExecution.codeInterpreterPromptTemplate.label')}
 							description={$i18n.t(
-								'settings.admin.codeExecution.codeInterpreterJupyterTimeout.description'
+								'settings.admin.codeExecution.codeInterpreterPromptTemplate.description'
 							)}
-							let:labelId
+							forId="code-interpreter-prompt-template"
 						>
-							<input
-								id={`${labelId}-control`}
-								class="{inputClass} w-28!"
-								type="number"
-								bind:value={config.CODE_INTERPRETER_JUPYTER_TIMEOUT}
-								placeholder={$i18n.t('e.g. 60')}
-								autocomplete="off"
+							<Textarea
+								id="code-interpreter-prompt-template"
+								className={textareaClass}
+								bind:value={config.CODE_INTERPRETER_PROMPT_TEMPLATE}
+								maxSize={300}
+								placeholder={$i18n.t(
+									'Leave empty to use the default prompt, or enter a custom prompt'
+								)}
 							/>
-						</AdminSettingRow>
-					{/if}
-
-					<AdminSettingField
-						label={$i18n.t('settings.admin.codeExecution.codeInterpreterPromptTemplate.label')}
-						description={$i18n.t(
-							'settings.admin.codeExecution.codeInterpreterPromptTemplate.description'
-						)}
-						forId="code-interpreter-prompt-template"
-					>
-						<Textarea
-							id="code-interpreter-prompt-template"
-							className={textareaClass}
-							bind:value={config.CODE_INTERPRETER_PROMPT_TEMPLATE}
-							maxSize={300}
-							placeholder={$i18n.t(
-								'Leave empty to use the default prompt, or enter a custom prompt'
-							)}
-						/>
-					</AdminSettingField>
+						</AdminSettingField>
+					</div>
 				{/if}
 			</AdminSettingSection>
 		{/if}

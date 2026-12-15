@@ -292,28 +292,30 @@
 					<Switch bind:state={adminConfig.ENABLE_CHANNELS} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_CHANNELS}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.general.encryptedChannels.label')}
-						description={$i18n.t('settings.admin.general.encryptedChannels.description')}
-						labelClassName="text-base-500 dark:text-base-400"
-						let:labelId
-					>
-						<Switch bind:state={adminConfig.ENABLE_ENCRYPTED_CHANNELS} ariaLabelledbyId={labelId} />
-					</AdminSettingRow>
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.general.modelResponseMode.label')}
-						description={$i18n.t('settings.admin.general.modelResponseMode.description')}
-						labelClassName="text-base-500 dark:text-base-400"
-						let:labelId
-					>
-						<SettingsSelect
-							id={`${labelId}-control`}
-							bind:value={adminConfig.CHANNEL_MODEL_RESPONSE_MODE}
+					<div class="bao-setting-children">
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.general.encryptedChannels.label')}
+							description={$i18n.t('settings.admin.general.encryptedChannels.description')}
+							labelClassName="text-base-500 dark:text-base-400"
+							let:labelId
 						>
-							<option value="thread">{$i18n.t('Thread')}</option>
-							<option value="channel">{$i18n.t('Channel')}</option>
-						</SettingsSelect>
-					</AdminSettingRow>
+							<Switch bind:state={adminConfig.ENABLE_ENCRYPTED_CHANNELS} ariaLabelledbyId={labelId} />
+						</AdminSettingRow>
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.general.modelResponseMode.label')}
+							description={$i18n.t('settings.admin.general.modelResponseMode.description')}
+							labelClassName="text-base-500 dark:text-base-400"
+							let:labelId
+						>
+							<SettingsSelect
+								id={`${labelId}-control`}
+								bind:value={adminConfig.CHANNEL_MODEL_RESPONSE_MODE}
+							>
+								<option value="thread">{$i18n.t('Thread')}</option>
+								<option value="channel">{$i18n.t('Channel')}</option>
+							</SettingsSelect>
+						</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.general.teams.label')}
@@ -344,33 +346,35 @@
 					<Switch bind:state={adminConfig.ENABLE_CALENDAR} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_CALENDAR}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.general.calendarSubscriptions.label')}
-						description={$i18n.t('settings.admin.general.calendarSubscriptions.description')}
-						let:labelId
-					>
-						<Switch
-							bind:state={adminConfig.ENABLE_CALENDAR_SUBSCRIPTIONS}
-							ariaLabelledbyId={labelId}
-						/>
-					</AdminSettingRow>
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.general.calendarPublishing.label')}
-						description={$i18n.t('settings.admin.general.calendarPublishing.description')}
-						let:labelId
-					>
-						<Switch
-							bind:state={adminConfig.ENABLE_CALENDAR_PUBLISHING}
-							ariaLabelledbyId={labelId}
-						/>
-					</AdminSettingRow>
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.general.calendarCaldav.label')}
-						description={$i18n.t('settings.admin.general.calendarCaldav.description')}
-						let:labelId
-					>
-						<Switch bind:state={adminConfig.ENABLE_CALENDAR_CALDAV} ariaLabelledbyId={labelId} />
-					</AdminSettingRow>
+					<div class="bao-setting-children">
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.general.calendarSubscriptions.label')}
+							description={$i18n.t('settings.admin.general.calendarSubscriptions.description')}
+							let:labelId
+						>
+							<Switch
+								bind:state={adminConfig.ENABLE_CALENDAR_SUBSCRIPTIONS}
+								ariaLabelledbyId={labelId}
+							/>
+						</AdminSettingRow>
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.general.calendarPublishing.label')}
+							description={$i18n.t('settings.admin.general.calendarPublishing.description')}
+							let:labelId
+						>
+							<Switch
+								bind:state={adminConfig.ENABLE_CALENDAR_PUBLISHING}
+								ariaLabelledbyId={labelId}
+							/>
+						</AdminSettingRow>
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.general.calendarCaldav.label')}
+							description={$i18n.t('settings.admin.general.calendarCaldav.description')}
+							let:labelId
+						>
+							<Switch bind:state={adminConfig.ENABLE_CALENDAR_CALDAV} ariaLabelledbyId={labelId} />
+						</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.general.automations.label')}
@@ -380,30 +384,32 @@
 					<Switch bind:state={adminConfig.ENABLE_AUTOMATIONS} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_AUTOMATIONS}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.general.automationWebhooks.label')}
-						description={$i18n.t('settings.admin.general.automationWebhooks.description')}
-						let:labelId
-					>
-						<Switch
-							bind:state={adminConfig.ENABLE_AUTOMATION_WEBHOOKS}
-							ariaLabelledbyId={labelId}
-						/>
-					</AdminSettingRow>
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.general.automationCodeTimeout.label')}
-						description={$i18n.t('settings.admin.general.automationCodeTimeout.description')}
-						let:labelId
-					>
-						<input
-							id={`${labelId}-control`}
-							class="{inputClass} w-28!"
-							type="number"
-							min="1"
-							step="1"
-							bind:value={adminConfig.AUTOMATION_CODE_TIMEOUT}
-						/>
-					</AdminSettingRow>
+					<div class="bao-setting-children">
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.general.automationWebhooks.label')}
+							description={$i18n.t('settings.admin.general.automationWebhooks.description')}
+							let:labelId
+						>
+							<Switch
+								bind:state={adminConfig.ENABLE_AUTOMATION_WEBHOOKS}
+								ariaLabelledbyId={labelId}
+							/>
+						</AdminSettingRow>
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.general.automationCodeTimeout.label')}
+							description={$i18n.t('settings.admin.general.automationCodeTimeout.description')}
+							let:labelId
+						>
+							<input
+								id={`${labelId}-control`}
+								class="{inputClass} w-28!"
+								type="number"
+								min="1"
+								step="1"
+								bind:value={adminConfig.AUTOMATION_CODE_TIMEOUT}
+							/>
+						</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.general.apps.label')}
@@ -423,20 +429,22 @@
 					<Switch bind:state={adminConfig.ENABLE_FOLDERS} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_FOLDERS}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.general.folderMaxFileCount.label')}
-						description={$i18n.t('settings.admin.general.folderMaxFileCount.description')}
-						let:labelId
-					>
-						<input
-							id={`${labelId}-control`}
-							class="{inputClass} w-28!"
-							type="number"
-							min="0"
-							placeholder={$i18n.t('Leave empty for unlimited')}
-							bind:value={adminConfig.FOLDER_MAX_FILE_COUNT}
-						/>
-					</AdminSettingRow>
+					<div class="bao-setting-children">
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.general.folderMaxFileCount.label')}
+							description={$i18n.t('settings.admin.general.folderMaxFileCount.description')}
+							let:labelId
+						>
+							<input
+								id={`${labelId}-control`}
+								class="{inputClass} w-28!"
+								type="number"
+								min="0"
+								placeholder={$i18n.t('Leave empty for unlimited')}
+								bind:value={adminConfig.FOLDER_MAX_FILE_COUNT}
+							/>
+						</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.general.memories.label')}
@@ -446,17 +454,19 @@
 					<Switch bind:state={adminConfig.ENABLE_MEMORIES} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_MEMORIES}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.general.memorySystemContext.label')}
-						description={$i18n.t('settings.admin.general.memorySystemContext.description')}
-						labelClassName="text-base-500 dark:text-base-400"
-						let:labelId
-					>
-						<Switch
-							bind:state={adminConfig.ENABLE_MEMORY_SYSTEM_CONTEXT}
-							ariaLabelledbyId={labelId}
-						/>
-					</AdminSettingRow>
+					<div class="bao-setting-children">
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.general.memorySystemContext.label')}
+							description={$i18n.t('settings.admin.general.memorySystemContext.description')}
+							labelClassName="text-base-500 dark:text-base-400"
+							let:labelId
+						>
+							<Switch
+								bind:state={adminConfig.ENABLE_MEMORY_SYSTEM_CONTEXT}
+								ariaLabelledbyId={labelId}
+							/>
+						</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.general.comments.label')}
@@ -516,99 +526,101 @@
 					<Switch bind:state={chatConfig.ENABLE_CONTEXT_COMPACTION} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if chatConfig.ENABLE_CONTEXT_COMPACTION}
-					<AdminSettingField
-						label={$i18n.t('settings.admin.interface.contextCompactionModel.label')}
-						description={$i18n.t('settings.admin.interface.contextCompactionModel.description')}
-						forId="context-compaction-model"
-					>
-						<SettingsSelect
-							id="context-compaction-model"
-							bind:value={chatConfig.CONTEXT_COMPACTION_MODEL}
-							className="w-full"
-							placeholder={$i18n.t('Select a model')}
-							on:change={() => {
-								chatConfig.CONTEXT_COMPACTION_MODEL = normalizeModelSelection(
-									chatConfig.CONTEXT_COMPACTION_MODEL
-								);
-							}}
+					<div class="bao-setting-children">
+						<AdminSettingField
+							label={$i18n.t('settings.admin.interface.contextCompactionModel.label')}
+							description={$i18n.t('settings.admin.interface.contextCompactionModel.description')}
+							forId="context-compaction-model"
 						>
-							<option value="" selected>{$i18n.t('Current Model')}</option>
-							{#each modelOptions as model}
-								<option value={model.id} class="bg-base-100 dark:bg-base-700">
-									{model.name}
-									{model?.connection_type === 'local' ? `(${$i18n.t('Local')})` : ''}
-								</option>
-							{/each}
-						</SettingsSelect>
-					</AdminSettingField>
+							<SettingsSelect
+								id="context-compaction-model"
+								bind:value={chatConfig.CONTEXT_COMPACTION_MODEL}
+								className="w-full"
+								placeholder={$i18n.t('Select a model')}
+								on:change={() => {
+									chatConfig.CONTEXT_COMPACTION_MODEL = normalizeModelSelection(
+										chatConfig.CONTEXT_COMPACTION_MODEL
+									);
+								}}
+							>
+								<option value="" selected>{$i18n.t('Current Model')}</option>
+								{#each modelOptions as model}
+									<option value={model.id} class="bg-base-100 dark:bg-base-700">
+										{model.name}
+										{model?.connection_type === 'local' ? `(${$i18n.t('Local')})` : ''}
+									</option>
+								{/each}
+							</SettingsSelect>
+						</AdminSettingField>
 
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.tokenThreshold.label')}
-						description={$i18n.t('settings.admin.interface.tokenThreshold.description')}
-						let:labelId
-					>
-						<input
-							id={`${labelId}-control`}
-							type="number"
-							min="1"
-							step="1"
-							class="{inputClass} w-28!"
-							bind:value={chatConfig.CONTEXT_COMPACTION_TOKEN_THRESHOLD}
-						/>
-					</AdminSettingRow>
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.interface.tokenThreshold.label')}
+							description={$i18n.t('settings.admin.interface.tokenThreshold.description')}
+							let:labelId
+						>
+							<input
+								id={`${labelId}-control`}
+								type="number"
+								min="1"
+								step="1"
+								class="{inputClass} w-28!"
+								bind:value={chatConfig.CONTEXT_COMPACTION_TOKEN_THRESHOLD}
+							/>
+						</AdminSettingRow>
 
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.tokenCap.label')}
-						description={$i18n.t('settings.admin.interface.tokenCap.description')}
-						let:labelId
-					>
-						<input
-							id={`${labelId}-control`}
-							type="number"
-							min="1"
-							step="1"
-							class="{inputClass} w-28!"
-							bind:value={chatConfig.CONTEXT_COMPACTION_TOKEN_CAP}
-						/>
-					</AdminSettingRow>
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.interface.tokenCap.label')}
+							description={$i18n.t('settings.admin.interface.tokenCap.description')}
+							let:labelId
+						>
+							<input
+								id={`${labelId}-control`}
+								type="number"
+								min="1"
+								step="1"
+								class="{inputClass} w-28!"
+								bind:value={chatConfig.CONTEXT_COMPACTION_TOKEN_CAP}
+							/>
+						</AdminSettingRow>
 
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.retainedMessages.label')}
-						description={$i18n.t('settings.admin.interface.retainedMessages.description')}
-						let:labelId
-					>
-						<input
-							id={`${labelId}-control`}
-							type="number"
-							min="10"
-							max="50"
-							step="1"
-							class="{inputClass} w-28!"
-							bind:value={chatConfig.CONTEXT_COMPACTION_RETENTION_PERCENTAGE}
-						/>
-					</AdminSettingRow>
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.interface.retainedMessages.label')}
+							description={$i18n.t('settings.admin.interface.retainedMessages.description')}
+							let:labelId
+						>
+							<input
+								id={`${labelId}-control`}
+								type="number"
+								min="10"
+								max="50"
+								step="1"
+								class="{inputClass} w-28!"
+								bind:value={chatConfig.CONTEXT_COMPACTION_RETENTION_PERCENTAGE}
+							/>
+						</AdminSettingRow>
 
-					<AdminSettingField
-						label={$i18n.t('settings.admin.interface.contextCompactionPrompt.label')}
-						description={$i18n.t('settings.admin.interface.contextCompactionPrompt.description')}
-					>
-						<Textarea
-							className={textareaClass}
-							bind:value={chatConfig.CONTEXT_COMPACTION_PROMPT_TEMPLATE}
-							maxSize={300}
-							placeholder={$i18n.t(
-								'Leave empty to use the default prompt, or enter a custom prompt'
-							)}
-						/>
-						<div class="mt-1 text-[0.6875rem] text-base-500 dark:text-base-400">
-							{$i18n.t('settings.admin.interface.availableVariables.label')}:
-							<code>{'{{PREVIOUS_SUMMARY}}'}</code>,
-							<code>{'{{COMPACTED_MESSAGES}}'}</code>,
-							<code>{'{{RECENT_MESSAGES}}'}</code>,
-							<code>{'{{MESSAGES}}'}</code>,
-							<code>{'{{CURRENT_DATE}}'}</code>
-						</div>
-					</AdminSettingField>
+						<AdminSettingField
+							label={$i18n.t('settings.admin.interface.contextCompactionPrompt.label')}
+							description={$i18n.t('settings.admin.interface.contextCompactionPrompt.description')}
+						>
+							<Textarea
+								className={textareaClass}
+								bind:value={chatConfig.CONTEXT_COMPACTION_PROMPT_TEMPLATE}
+								maxSize={300}
+								placeholder={$i18n.t(
+									'Leave empty to use the default prompt, or enter a custom prompt'
+								)}
+							/>
+							<div class="mt-1 text-[0.6875rem] text-base-500 dark:text-base-400">
+								{$i18n.t('settings.admin.interface.availableVariables.label')}:
+								<code>{'{{PREVIOUS_SUMMARY}}'}</code>,
+								<code>{'{{COMPACTED_MESSAGES}}'}</code>,
+								<code>{'{{RECENT_MESSAGES}}'}</code>,
+								<code>{'{{MESSAGES}}'}</code>,
+								<code>{'{{CURRENT_DATE}}'}</code>
+							</div>
+						</AdminSettingField>
+					</div>
 				{/if}
 			</AdminSettingSection>
 
@@ -653,16 +665,18 @@
 					<Switch bind:state={adminConfig.ENABLE_TOOL_SANDBOX} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_TOOL_SANDBOX}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.general.toolSandboxEngine.label')}
-						description={$i18n.t('settings.admin.general.toolSandboxEngine.description')}
-						labelClassName="text-base-500 dark:text-base-400"
-						let:labelId
-					>
-						<SettingsSelect id={`${labelId}-control`} bind:value={adminConfig.TOOL_SANDBOX_ENGINE}>
-							<option value="monty">Monty</option>
-						</SettingsSelect>
-					</AdminSettingRow>
+					<div class="bao-setting-children">
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.general.toolSandboxEngine.label')}
+							description={$i18n.t('settings.admin.general.toolSandboxEngine.description')}
+							labelClassName="text-base-500 dark:text-base-400"
+							let:labelId
+						>
+							<SettingsSelect id={`${labelId}-control`} bind:value={adminConfig.TOOL_SANDBOX_ENGINE}>
+								<option value="monty">Monty</option>
+							</SettingsSelect>
+						</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.interface.toolCallLabels.label')}
@@ -686,24 +700,26 @@
 					/>
 				</AdminSettingRow>
 				{#if chatConfig.ENABLE_PROGRAMMATIC_TOOL_CALLING}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.programmaticToolCallingTimeout.label')}
-						description={$i18n.t(
-							'settings.admin.interface.programmaticToolCallingTimeout.description'
-						)}
-						let:labelId
-					>
-						<div class="w-24">
-							<input
-								id={`${labelId}-control`}
-								type="number"
-								min="1"
-								step="1"
-								class={inputClass}
-								bind:value={chatConfig.PROGRAMMATIC_TOOL_CALLING_TIMEOUT}
-							/>
-						</div>
-					</AdminSettingRow>
+					<div class="bao-setting-children">
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.interface.programmaticToolCallingTimeout.label')}
+							description={$i18n.t(
+								'settings.admin.interface.programmaticToolCallingTimeout.description'
+							)}
+							let:labelId
+						>
+							<div class="w-24">
+								<input
+									id={`${labelId}-control`}
+									type="number"
+									min="1"
+									step="1"
+									class={inputClass}
+									bind:value={chatConfig.PROGRAMMATIC_TOOL_CALLING_TIMEOUT}
+								/>
+							</div>
+						</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingField
 					label={$i18n.t('settings.admin.interface.visualizationPrompt.label')}
@@ -730,108 +746,112 @@
 					<Switch bind:state={chatConfig.ENABLE_TOOL_PERMISSIONS} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if chatConfig.ENABLE_TOOL_PERMISSIONS}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.toolPermissionsAuto.label')}
-						description={$i18n.t('settings.admin.interface.toolPermissionsAuto.description')}
-						let:labelId
-					>
-						<Switch
-							bind:state={chatConfig.ENABLE_TOOL_PERMISSIONS_AUTO}
-							ariaLabelledbyId={labelId}
-						/>
-					</AdminSettingRow>
-					{#if chatConfig.ENABLE_TOOL_PERMISSIONS_AUTO}
+					<div class="bao-setting-children">
 						<AdminSettingRow
-							label={$i18n.t('settings.admin.interface.toolPermissionsAutoEngine.label')}
+							label={$i18n.t('settings.admin.interface.toolPermissionsAuto.label')}
+							description={$i18n.t('settings.admin.interface.toolPermissionsAuto.description')}
 							let:labelId
 						>
-							<SettingsSelect
-								id={`${labelId}-control`}
-								bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_ENGINE}
-							>
-								<option value="">{$i18n.t('Default')}</option>
-								<option value="decisions">Decisions API</option>
-							</SettingsSelect>
+							<Switch
+								bind:state={chatConfig.ENABLE_TOOL_PERMISSIONS_AUTO}
+								ariaLabelledbyId={labelId}
+							/>
 						</AdminSettingRow>
-						{#if chatConfig.TOOL_PERMISSIONS_AUTO_ENGINE === 'decisions'}
-							<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+						{#if chatConfig.ENABLE_TOOL_PERMISSIONS_AUTO}
+							<div class="bao-setting-children">
+								<AdminSettingRow
+									label={$i18n.t('settings.admin.interface.toolPermissionsAutoEngine.label')}
+									let:labelId
+								>
+									<SettingsSelect
+										id={`${labelId}-control`}
+										bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_ENGINE}
+									>
+										<option value="">{$i18n.t('Default')}</option>
+										<option value="decisions">Decisions API</option>
+									</SettingsSelect>
+								</AdminSettingRow>
+								{#if chatConfig.TOOL_PERMISSIONS_AUTO_ENGINE === 'decisions'}
+									<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+										<AdminSettingField
+											label={$i18n.t('settings.admin.interface.toolPermissionsDecisionsUrl.label')}
+											description={$i18n.t(
+												'settings.admin.interface.toolPermissionsDecisionsUrl.description'
+											)}
+											forId="tool-permissions-decisions-url"
+										>
+											<input
+												id="tool-permissions-decisions-url"
+												type="url"
+												class={inputClass}
+												bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL}
+												required
+											/>
+										</AdminSettingField>
+										<AdminSettingField
+											label={$i18n.t('settings.admin.interface.toolPermissionsDecisionsKey.label')}
+											forId="tool-permissions-decisions-key"
+										>
+											<SensitiveInput
+												id="tool-permissions-decisions-key"
+												type="password"
+												variant="settings"
+												bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_DECISIONS_API_KEY}
+												required={false}
+												screenReader={false}
+											/>
+										</AdminSettingField>
+										<AdminSettingField
+											label={$i18n.t('settings.admin.interface.toolPermissionsDecisionsModel.label')}
+											forId="tool-permissions-decisions-model"
+										>
+											<input
+												id="tool-permissions-decisions-model"
+												class={inputClass}
+												bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_DECISIONS_MODEL}
+												required
+											/>
+										</AdminSettingField>
+										<AdminSettingField
+											label={$i18n.t(
+												'settings.admin.interface.toolPermissionsDecisionsThreshold.label'
+											)}
+											description={$i18n.t(
+												'settings.admin.interface.toolPermissionsDecisionsThreshold.description'
+											)}
+											forId="tool-permissions-decisions-threshold"
+										>
+											<input
+												id="tool-permissions-decisions-threshold"
+												type="number"
+												min="0"
+												max="1"
+												step="0.01"
+												class={inputClass}
+												bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_DECISIONS_THRESHOLD}
+												required
+											/>
+										</AdminSettingField>
+									</div>
+								{/if}
 								<AdminSettingField
-									label={$i18n.t('settings.admin.interface.toolPermissionsDecisionsUrl.label')}
+									label={$i18n.t('settings.admin.interface.toolPermissionsAutoPrompt.label')}
 									description={$i18n.t(
-										'settings.admin.interface.toolPermissionsDecisionsUrl.description'
+										'settings.admin.interface.toolPermissionsAutoPrompt.description'
 									)}
-									forId="tool-permissions-decisions-url"
+									forId="tool-permissions-auto-prompt"
 								>
-									<input
-										id="tool-permissions-decisions-url"
-										type="url"
-										class={inputClass}
-										bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL}
-										required
-									/>
-								</AdminSettingField>
-								<AdminSettingField
-									label={$i18n.t('settings.admin.interface.toolPermissionsDecisionsKey.label')}
-									forId="tool-permissions-decisions-key"
-								>
-									<SensitiveInput
-										id="tool-permissions-decisions-key"
-										type="password"
-										variant="settings"
-										bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_DECISIONS_API_KEY}
-										required={false}
-										screenReader={false}
-									/>
-								</AdminSettingField>
-								<AdminSettingField
-									label={$i18n.t('settings.admin.interface.toolPermissionsDecisionsModel.label')}
-									forId="tool-permissions-decisions-model"
-								>
-									<input
-										id="tool-permissions-decisions-model"
-										class={inputClass}
-										bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_DECISIONS_MODEL}
-										required
-									/>
-								</AdminSettingField>
-								<AdminSettingField
-									label={$i18n.t(
-										'settings.admin.interface.toolPermissionsDecisionsThreshold.label'
-									)}
-									description={$i18n.t(
-										'settings.admin.interface.toolPermissionsDecisionsThreshold.description'
-									)}
-									forId="tool-permissions-decisions-threshold"
-								>
-									<input
-										id="tool-permissions-decisions-threshold"
-										type="number"
-										min="0"
-										max="1"
-										step="0.01"
-										class={inputClass}
-										bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_DECISIONS_THRESHOLD}
-										required
+									<Textarea
+										id="tool-permissions-auto-prompt"
+										className={textareaClass}
+										bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_PROMPT}
+										maxSize={300}
+										placeholder={defaultPermissionsPrompt}
 									/>
 								</AdminSettingField>
 							</div>
 						{/if}
-						<AdminSettingField
-							label={$i18n.t('settings.admin.interface.toolPermissionsAutoPrompt.label')}
-							description={$i18n.t(
-								'settings.admin.interface.toolPermissionsAutoPrompt.description'
-							)}
-							forId="tool-permissions-auto-prompt"
-						>
-							<Textarea
-								id="tool-permissions-auto-prompt"
-								className={textareaClass}
-								bind:value={chatConfig.TOOL_PERMISSIONS_AUTO_PROMPT}
-								maxSize={300}
-								placeholder={defaultPermissionsPrompt}
-							/>
-						</AdminSettingField>
-					{/if}
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.interface.toolSearch.label')}
@@ -845,184 +865,186 @@
 					<Switch bind:state={chatConfig.ENABLE_TOOL_SEARCH} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if chatConfig.ENABLE_TOOL_SEARCH}
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.toolSearchEngine.label')}
-						description={$i18n.t('settings.admin.interface.toolSearchEngine.description')}
-						let:labelId
-					>
-						<SettingsSelect id={`${labelId}-control`} bind:value={chatConfig.TOOL_SEARCH_ENGINE}>
-							<option value="bm25">BM25</option>
-							<option value="embeddings"
-								>{$i18n.t('settings.admin.interface.toolSearchEmbeddings.label')}</option
-							>
-							<option value="decisions">Decisions API</option>
-							<option value="structured_outputs">Structured Outputs</option>
-						</SettingsSelect>
-					</AdminSettingRow>
+					<div class="bao-setting-children">
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.interface.toolSearchEngine.label')}
+							description={$i18n.t('settings.admin.interface.toolSearchEngine.description')}
+							let:labelId
+						>
+							<SettingsSelect id={`${labelId}-control`} bind:value={chatConfig.TOOL_SEARCH_ENGINE}>
+								<option value="bm25">BM25</option>
+								<option value="embeddings"
+									>{$i18n.t('settings.admin.interface.toolSearchEmbeddings.label')}</option
+								>
+								<option value="decisions">Decisions API</option>
+								<option value="structured_outputs">Structured Outputs</option>
+							</SettingsSelect>
+						</AdminSettingRow>
 
-					{#if chatConfig.TOOL_SEARCH_ENGINE === 'embeddings'}
-						<p class="text-xs text-base-500 dark:text-base-400">
-							{$i18n.t('settings.admin.interface.toolSearchEmbeddings.description', {
-								model: toolSearchEmbeddingModel || $i18n.t('Not configured')
-							})}
-							<a class="underline" href="/settings/admin/documents">
-								{$i18n.t('settings.admin.interface.toolSearchEmbeddings.settings')}
-							</a>
-						</p>
-					{:else if chatConfig.TOOL_SEARCH_ENGINE === 'decisions' || chatConfig.TOOL_SEARCH_ENGINE === 'structured_outputs'}
-						<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-							{#if chatConfig.TOOL_SEARCH_ENGINE === 'structured_outputs'}
-								<AdminSettingField
-									label={$i18n.t('settings.admin.interface.toolSearchStructuredOutputsModel.label')}
-									description={$i18n.t(
-										'settings.admin.interface.toolSearchStructuredOutputsModel.description'
-									)}
-									forId="tool-search-structured-outputs-model"
-								>
-									<SettingsSelect
-										id="tool-search-structured-outputs-model"
-										bind:value={chatConfig.TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL}
-										className="w-full"
-										placeholder={$i18n.t('Select a model')}
+						{#if chatConfig.TOOL_SEARCH_ENGINE === 'embeddings'}
+							<p class="text-xs text-base-500 dark:text-base-400">
+								{$i18n.t('settings.admin.interface.toolSearchEmbeddings.description', {
+									model: toolSearchEmbeddingModel || $i18n.t('Not configured')
+								})}
+								<a class="underline" href="/settings/admin/documents">
+									{$i18n.t('settings.admin.interface.toolSearchEmbeddings.settings')}
+								</a>
+							</p>
+						{:else if chatConfig.TOOL_SEARCH_ENGINE === 'decisions' || chatConfig.TOOL_SEARCH_ENGINE === 'structured_outputs'}
+							<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+								{#if chatConfig.TOOL_SEARCH_ENGINE === 'structured_outputs'}
+									<AdminSettingField
+										label={$i18n.t('settings.admin.interface.toolSearchStructuredOutputsModel.label')}
+										description={$i18n.t(
+											'settings.admin.interface.toolSearchStructuredOutputsModel.description'
+										)}
+										forId="tool-search-structured-outputs-model"
 									>
-										<option value="" disabled>{$i18n.t('Select a model')}</option>
-										{#each modelOptions as model}
-											<option value={model.id} class="bg-base-100 dark:bg-base-700">
-												{model.name}
-												{model?.connection_type === 'local' ? `(${$i18n.t('Local')})` : ''}
-											</option>
-										{/each}
-									</SettingsSelect>
-								</AdminSettingField>
-							{:else}
+										<SettingsSelect
+											id="tool-search-structured-outputs-model"
+											bind:value={chatConfig.TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL}
+											className="w-full"
+											placeholder={$i18n.t('Select a model')}
+										>
+											<option value="" disabled>{$i18n.t('Select a model')}</option>
+											{#each modelOptions as model}
+												<option value={model.id} class="bg-base-100 dark:bg-base-700">
+													{model.name}
+													{model?.connection_type === 'local' ? `(${$i18n.t('Local')})` : ''}
+												</option>
+											{/each}
+										</SettingsSelect>
+									</AdminSettingField>
+								{:else}
+									<AdminSettingField
+										label={$i18n.t('settings.admin.interface.toolSearchDecisionsUrl.label')}
+										description={$i18n.t(
+											'settings.admin.interface.toolSearchDecisionsUrl.description'
+										)}
+										forId="tool-search-decisions-url"
+									>
+										<input
+											id="tool-search-decisions-url"
+											type="url"
+											class={inputClass}
+											bind:value={chatConfig.TOOL_SEARCH_DECISIONS_API_BASE_URL}
+											required
+										/>
+									</AdminSettingField>
+									<AdminSettingField
+										label={$i18n.t('settings.admin.interface.toolSearchDecisionsKey.label')}
+										forId="tool-search-decisions-key"
+									>
+										<SensitiveInput
+											id="tool-search-decisions-key"
+											type="password"
+											variant="settings"
+											bind:value={chatConfig.TOOL_SEARCH_DECISIONS_API_KEY}
+											required={false}
+											screenReader={false}
+										/>
+									</AdminSettingField>
+									<AdminSettingField
+										label={$i18n.t('settings.admin.interface.toolSearchDecisionsModel.label')}
+										forId="tool-search-decisions-model"
+									>
+										<input
+											id="tool-search-decisions-model"
+											class={inputClass}
+											bind:value={chatConfig.TOOL_SEARCH_DECISIONS_MODEL}
+											required
+										/>
+									</AdminSettingField>
+								{/if}
 								<AdminSettingField
-									label={$i18n.t('settings.admin.interface.toolSearchDecisionsUrl.label')}
+									label={$i18n.t('settings.admin.interface.toolSearchDecisionsThreshold.label')}
 									description={$i18n.t(
-										'settings.admin.interface.toolSearchDecisionsUrl.description'
+										'settings.admin.interface.toolSearchDecisionsThreshold.description'
 									)}
-									forId="tool-search-decisions-url"
+									forId="tool-search-decisions-threshold"
 								>
 									<input
-										id="tool-search-decisions-url"
-										type="url"
+										id="tool-search-decisions-threshold"
+										type="number"
+										min="0"
+										max="1"
+										step="0.01"
 										class={inputClass}
-										bind:value={chatConfig.TOOL_SEARCH_DECISIONS_API_BASE_URL}
+										bind:value={chatConfig.TOOL_SEARCH_DECISIONS_THRESHOLD}
 										required
 									/>
 								</AdminSettingField>
-								<AdminSettingField
-									label={$i18n.t('settings.admin.interface.toolSearchDecisionsKey.label')}
-									forId="tool-search-decisions-key"
-								>
-									<SensitiveInput
-										id="tool-search-decisions-key"
-										type="password"
-										variant="settings"
-										bind:value={chatConfig.TOOL_SEARCH_DECISIONS_API_KEY}
-										required={false}
-										screenReader={false}
-									/>
-								</AdminSettingField>
-								<AdminSettingField
-									label={$i18n.t('settings.admin.interface.toolSearchDecisionsModel.label')}
-									forId="tool-search-decisions-model"
-								>
-									<input
-										id="tool-search-decisions-model"
-										class={inputClass}
-										bind:value={chatConfig.TOOL_SEARCH_DECISIONS_MODEL}
-										required
-									/>
-								</AdminSettingField>
-							{/if}
+							</div>
 							<AdminSettingField
-								label={$i18n.t('settings.admin.interface.toolSearchDecisionsThreshold.label')}
+								label={$i18n.t('settings.admin.interface.toolSearchDecisionsPrompt.label')}
 								description={$i18n.t(
-									'settings.admin.interface.toolSearchDecisionsThreshold.description'
+									'settings.admin.interface.toolSearchDecisionsPrompt.description'
 								)}
-								forId="tool-search-decisions-threshold"
+								forId="tool-search-decisions-prompt"
 							>
-								<input
-									id="tool-search-decisions-threshold"
-									type="number"
-									min="0"
-									max="1"
-									step="0.01"
-									class={inputClass}
-									bind:value={chatConfig.TOOL_SEARCH_DECISIONS_THRESHOLD}
-									required
+								<Textarea
+									id="tool-search-decisions-prompt"
+									className={textareaClass}
+									bind:value={chatConfig.TOOL_SEARCH_DECISIONS_PROMPT}
+									maxSize={300}
+									placeholder={defaultDecisionsPrompt}
 								/>
 							</AdminSettingField>
-						</div>
-						<AdminSettingField
-							label={$i18n.t('settings.admin.interface.toolSearchDecisionsPrompt.label')}
+						{/if}
+
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.interface.toolSearchDeferBuiltinTools.label')}
 							description={$i18n.t(
-								'settings.admin.interface.toolSearchDecisionsPrompt.description'
+								'settings.admin.interface.toolSearchDeferBuiltinTools.description'
 							)}
-							forId="tool-search-decisions-prompt"
+							let:labelId
 						>
-							<Textarea
-								id="tool-search-decisions-prompt"
-								className={textareaClass}
-								bind:value={chatConfig.TOOL_SEARCH_DECISIONS_PROMPT}
-								maxSize={300}
-								placeholder={defaultDecisionsPrompt}
+							<Switch
+								bind:state={chatConfig.TOOL_SEARCH_DEFER_BUILTIN_TOOLS}
+								ariaLabelledbyId={labelId}
+							/>
+						</AdminSettingRow>
+
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.interface.toolSearchListTools.label')}
+							description={$i18n.t('settings.admin.interface.toolSearchListTools.description')}
+							let:labelId
+						>
+							<Switch bind:state={chatConfig.TOOL_SEARCH_LIST_TOOLS} ariaLabelledbyId={labelId} />
+						</AdminSettingRow>
+
+						<AdminSettingRow
+							label={$i18n.t('settings.admin.interface.toolSearchThreshold.label')}
+							description={$i18n.t('settings.admin.interface.toolSearchThreshold.description')}
+							let:labelId
+						>
+							<div class="w-24">
+								<input
+									id={`${labelId}-control`}
+									type="number"
+									min="0"
+									step="1"
+									class={inputClass}
+									bind:value={chatConfig.TOOL_SEARCH_DEFER_THRESHOLD}
+								/>
+							</div>
+						</AdminSettingRow>
+
+						<AdminSettingField
+							label={$i18n.t('settings.admin.interface.toolSearchAlwaysLoaded.label')}
+							description={$i18n.t('settings.admin.interface.toolSearchAlwaysLoaded.description')}
+							forId="tool-search-always-loaded"
+						>
+							<input
+								id="tool-search-always-loaded"
+								class={inputClass}
+								type="text"
+								placeholder={$i18n.t('settings.admin.interface.toolSearchAlwaysLoaded.placeholder')}
+								bind:value={toolSearchAlwaysLoaded}
+								autocomplete="off"
 							/>
 						</AdminSettingField>
-					{/if}
-
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.toolSearchDeferBuiltinTools.label')}
-						description={$i18n.t(
-							'settings.admin.interface.toolSearchDeferBuiltinTools.description'
-						)}
-						let:labelId
-					>
-						<Switch
-							bind:state={chatConfig.TOOL_SEARCH_DEFER_BUILTIN_TOOLS}
-							ariaLabelledbyId={labelId}
-						/>
-					</AdminSettingRow>
-
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.toolSearchListTools.label')}
-						description={$i18n.t('settings.admin.interface.toolSearchListTools.description')}
-						let:labelId
-					>
-						<Switch bind:state={chatConfig.TOOL_SEARCH_LIST_TOOLS} ariaLabelledbyId={labelId} />
-					</AdminSettingRow>
-
-					<AdminSettingRow
-						label={$i18n.t('settings.admin.interface.toolSearchThreshold.label')}
-						description={$i18n.t('settings.admin.interface.toolSearchThreshold.description')}
-						let:labelId
-					>
-						<div class="w-24">
-							<input
-								id={`${labelId}-control`}
-								type="number"
-								min="0"
-								step="1"
-								class={inputClass}
-								bind:value={chatConfig.TOOL_SEARCH_DEFER_THRESHOLD}
-							/>
-						</div>
-					</AdminSettingRow>
-
-					<AdminSettingField
-						label={$i18n.t('settings.admin.interface.toolSearchAlwaysLoaded.label')}
-						description={$i18n.t('settings.admin.interface.toolSearchAlwaysLoaded.description')}
-						forId="tool-search-always-loaded"
-					>
-						<input
-							id="tool-search-always-loaded"
-							class={inputClass}
-							type="text"
-							placeholder={$i18n.t('settings.admin.interface.toolSearchAlwaysLoaded.placeholder')}
-							bind:value={toolSearchAlwaysLoaded}
-							autocomplete="off"
-						/>
-					</AdminSettingField>
+					</div>
 				{/if}
 			</AdminSettingSection>
 

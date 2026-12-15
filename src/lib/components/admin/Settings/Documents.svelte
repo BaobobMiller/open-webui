@@ -902,7 +902,7 @@
 							{$i18n.t('settings.admin.documents.headerVariables.label')}
 						</button>
 						{#if showExternalDocumentLoaderHeadersHint}
-							<div class="mt-1 text-[0.6875rem] leading-5 text-base-500 dark:text-base-400">
+							<div class="bao-setting-description text-[0.6875rem] leading-5 text-base-500 dark:text-base-400">
 								<div>{$i18n.t('No additional headers are sent unless configured.')}</div>
 								<div>
 									{$i18n.t('Example')}:
@@ -1639,94 +1639,96 @@
 						</AdminSettingRow>
 
 						{#if RAGConfig.ENABLE_RAG_HYBRID_SEARCH === true}
-							<AdminSettingRow
-								label={$i18n.t('settings.admin.documents.enrichHybridSearchText.label')}
-								description={$i18n.t('settings.admin.documents.enrichHybridSearchText.description')}
-								let:labelId
-							>
-								<Switch
-									bind:state={RAGConfig.ENABLE_RAG_HYBRID_SEARCH_ENRICHED_TEXTS}
-									ariaLabelledbyId={labelId}
-								/>
-							</AdminSettingRow>
-
-							<AdminSettingRow
-								label={$i18n.t('settings.admin.documents.rerankingEngine.label')}
-								description={$i18n.t('settings.admin.documents.rerankingEngine.description')}
-								let:labelId
-							>
-								<SettingsSelect
-									id={`${labelId}-control`}
-									bind:value={RAGConfig.RAG_RERANKING_ENGINE}
-									placeholder={$i18n.t('Select a reranking model engine')}
-									on:change={(e) => {
-										if (e.target.value === 'external') {
-											RAGConfig.RAG_RERANKING_MODEL = '';
-										} else if (e.target.value === '') {
-											RAGConfig.RAG_RERANKING_MODEL = 'BAAI/bge-reranker-v2-m3';
-										} else if (e.target.value === 'decisions') {
-											RAGConfig.RAG_RERANKING_MODEL = 'gpt-6-luna';
-											RAGConfig.RAG_EXTERNAL_RERANKER_URL ||= 'https://api.openai.com/v1';
-										}
-									}}
+							<div class="bao-setting-children">
+								<AdminSettingRow
+									label={$i18n.t('settings.admin.documents.enrichHybridSearchText.label')}
+									description={$i18n.t('settings.admin.documents.enrichHybridSearchText.description')}
+									let:labelId
 								>
-									<option value="" disabled={$config?.features?.slim === true}
-										>{$i18n.t('Default (SentenceTransformers)')}</option
-									>
-									<option value="external">{$i18n.t('External')}</option>
-									<option value="decisions">Decisions API</option>
-								</SettingsSelect>
-							</AdminSettingRow>
+									<Switch
+										bind:state={RAGConfig.ENABLE_RAG_HYBRID_SEARCH_ENRICHED_TEXTS}
+										ariaLabelledbyId={labelId}
+									/>
+								</AdminSettingRow>
 
-							{#if RAGConfig.RAG_RERANKING_ENGINE === 'external' || RAGConfig.RAG_RERANKING_ENGINE === 'decisions'}
-								<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-									<AdminSettingField
-										label={$i18n.t('settings.admin.documents.ragExternalRerankerUrl.label')}
-										description={$i18n.t(
-											'settings.admin.documents.ragExternalRerankerUrl.description'
-										)}
-										forId="external-reranker-url"
+								<AdminSettingRow
+									label={$i18n.t('settings.admin.documents.rerankingEngine.label')}
+									description={$i18n.t('settings.admin.documents.rerankingEngine.description')}
+									let:labelId
+								>
+									<SettingsSelect
+										id={`${labelId}-control`}
+										bind:value={RAGConfig.RAG_RERANKING_ENGINE}
+										placeholder={$i18n.t('Select a reranking model engine')}
+										on:change={(e) => {
+											if (e.target.value === 'external') {
+												RAGConfig.RAG_RERANKING_MODEL = '';
+											} else if (e.target.value === '') {
+												RAGConfig.RAG_RERANKING_MODEL = 'BAAI/bge-reranker-v2-m3';
+											} else if (e.target.value === 'decisions') {
+												RAGConfig.RAG_RERANKING_MODEL = 'gpt-6-luna';
+												RAGConfig.RAG_EXTERNAL_RERANKER_URL ||= 'https://api.openai.com/v1';
+											}
+										}}
 									>
-										<input
-											id="external-reranker-url"
-											class={inputClass}
-											placeholder={$i18n.t('settings.admin.documents.ragExternalRerankerUrl.label')}
-											bind:value={RAGConfig.RAG_EXTERNAL_RERANKER_URL}
-											required
-										/>
-									</AdminSettingField>
-									<AdminSettingField
-										label={$i18n.t('settings.admin.documents.ragExternalRerankerApiKey.label')}
-										description={$i18n.t(
-											'settings.admin.documents.ragExternalRerankerApiKey.description'
-										)}
-									>
-										<SensitiveInput
-											variant="settings"
-											placeholder={$i18n.t(
-												'settings.admin.documents.ragExternalRerankerApiKey.label'
+										<option value="" disabled={$config?.features?.slim === true}
+											>{$i18n.t('Default (SentenceTransformers)')}</option
+										>
+										<option value="external">{$i18n.t('External')}</option>
+										<option value="decisions">Decisions API</option>
+									</SettingsSelect>
+								</AdminSettingRow>
+
+								{#if RAGConfig.RAG_RERANKING_ENGINE === 'external' || RAGConfig.RAG_RERANKING_ENGINE === 'decisions'}
+									<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
+										<AdminSettingField
+											label={$i18n.t('settings.admin.documents.ragExternalRerankerUrl.label')}
+											description={$i18n.t(
+												'settings.admin.documents.ragExternalRerankerUrl.description'
 											)}
-											bind:value={RAGConfig.RAG_EXTERNAL_RERANKER_API_KEY}
-											required={false}
-										/>
-									</AdminSettingField>
-								</div>
-							{/if}
+											forId="external-reranker-url"
+										>
+											<input
+												id="external-reranker-url"
+												class={inputClass}
+												placeholder={$i18n.t('settings.admin.documents.ragExternalRerankerUrl.label')}
+												bind:value={RAGConfig.RAG_EXTERNAL_RERANKER_URL}
+												required
+											/>
+										</AdminSettingField>
+										<AdminSettingField
+											label={$i18n.t('settings.admin.documents.ragExternalRerankerApiKey.label')}
+											description={$i18n.t(
+												'settings.admin.documents.ragExternalRerankerApiKey.description'
+											)}
+										>
+											<SensitiveInput
+												variant="settings"
+												placeholder={$i18n.t(
+													'settings.admin.documents.ragExternalRerankerApiKey.label'
+												)}
+												bind:value={RAGConfig.RAG_EXTERNAL_RERANKER_API_KEY}
+												required={false}
+											/>
+										</AdminSettingField>
+									</div>
+								{/if}
 
-							<AdminSettingField
-								label={$i18n.t('settings.admin.documents.rerankingModel.label')}
-								description={$i18n.t('settings.admin.documents.rerankingModel.description')}
-								forId="reranking-model"
-							>
-								<input
-									id="reranking-model"
-									class={inputClass}
-									placeholder={$i18n.t('Set reranking model (e.g. {{model}})', {
-										model: 'BAAI/bge-reranker-v2-m3'
-									})}
-									bind:value={RAGConfig.RAG_RERANKING_MODEL}
-								/>
-							</AdminSettingField>
+								<AdminSettingField
+									label={$i18n.t('settings.admin.documents.rerankingModel.label')}
+									description={$i18n.t('settings.admin.documents.rerankingModel.description')}
+									forId="reranking-model"
+								>
+									<input
+										id="reranking-model"
+										class={inputClass}
+										placeholder={$i18n.t('Set reranking model (e.g. {{model}})', {
+											model: 'BAAI/bge-reranker-v2-m3'
+										})}
+										bind:value={RAGConfig.RAG_RERANKING_MODEL}
+									/>
+								</AdminSettingField>
+							</div>
 						{/if}
 
 						<AdminSettingRow
@@ -1762,89 +1764,91 @@
 						</AdminSettingRow>
 
 						{#if RAGConfig.ENABLE_RAG_HYBRID_SEARCH === true}
-							<AdminSettingRow
-								label={$i18n.t('settings.admin.documents.topKReranker.label')}
-								description={$i18n.t('settings.admin.documents.topKReranker.description')}
-								let:labelId
-							>
-								<input
-									id={`${labelId}-control`}
-									class="{inputClass} w-28!"
-									type="number"
-									placeholder={$i18n.t('Enter Top K Reranker')}
-									bind:value={RAGConfig.TOP_K_RERANKER}
-									autocomplete="off"
-									min="0"
-								/>
-							</AdminSettingRow>
-
-							<AdminSettingRow
-								label={$i18n.t('settings.admin.documents.relevanceThreshold.label')}
-								description={$i18n.t('settings.admin.documents.relevanceThreshold.description')}
-								let:labelId
-							>
-								<input
-									id={`${labelId}-control`}
-									class="{inputClass} w-28!"
-									type="number"
-									step="0.01"
-									placeholder={$i18n.t('Enter Score')}
-									bind:value={RAGConfig.RELEVANCE_THRESHOLD}
-									autocomplete="off"
-								/>
-							</AdminSettingRow>
-
-							<AdminSettingRow
-								let:labelId
-								label={$i18n.t('settings.admin.documents.bm25Weight.label')}
-								description={$i18n.t('settings.admin.documents.bm25Weight.description')}
-							>
-								<button
-									id={`${labelId}-control`}
-									class={actionButtonClass}
-									type="button"
-									on:click={() => {
-										RAGConfig.HYBRID_BM25_WEIGHT =
-											(RAGConfig?.HYBRID_BM25_WEIGHT ?? null) === null ? 0.5 : null;
-									}}
+							<div class="bao-setting-children">
+								<AdminSettingRow
+									label={$i18n.t('settings.admin.documents.topKReranker.label')}
+									description={$i18n.t('settings.admin.documents.topKReranker.description')}
+									let:labelId
 								>
-									{(RAGConfig?.HYBRID_BM25_WEIGHT ?? null) === null
-										? $i18n.t('Default')
-										: $i18n.t('Custom')}
-								</button>
-							</AdminSettingRow>
+									<input
+										id={`${labelId}-control`}
+										class="{inputClass} w-28!"
+										type="number"
+										placeholder={$i18n.t('Enter Top K Reranker')}
+										bind:value={RAGConfig.TOP_K_RERANKER}
+										autocomplete="off"
+										min="0"
+									/>
+								</AdminSettingRow>
 
-							{#if (RAGConfig?.HYBRID_BM25_WEIGHT ?? null) !== null}
-								<div class="flex items-center gap-2">
-									<div class="flex-1">
+								<AdminSettingRow
+									label={$i18n.t('settings.admin.documents.relevanceThreshold.label')}
+									description={$i18n.t('settings.admin.documents.relevanceThreshold.description')}
+									let:labelId
+								>
+									<input
+										id={`${labelId}-control`}
+										class="{inputClass} w-28!"
+										type="number"
+										step="0.01"
+										placeholder={$i18n.t('Enter Score')}
+										bind:value={RAGConfig.RELEVANCE_THRESHOLD}
+										autocomplete="off"
+									/>
+								</AdminSettingRow>
+
+								<AdminSettingRow
+									let:labelId
+									label={$i18n.t('settings.admin.documents.bm25Weight.label')}
+									description={$i18n.t('settings.admin.documents.bm25Weight.description')}
+								>
+									<button
+										id={`${labelId}-control`}
+										class={actionButtonClass}
+										type="button"
+										on:click={() => {
+											RAGConfig.HYBRID_BM25_WEIGHT =
+												(RAGConfig?.HYBRID_BM25_WEIGHT ?? null) === null ? 0.5 : null;
+										}}
+									>
+										{(RAGConfig?.HYBRID_BM25_WEIGHT ?? null) === null
+											? $i18n.t('Default')
+											: $i18n.t('Custom')}
+									</button>
+								</AdminSettingRow>
+
+								{#if (RAGConfig?.HYBRID_BM25_WEIGHT ?? null) !== null}
+									<div class="flex items-center gap-2">
+										<div class="flex-1">
+											<input
+												id="steps-range"
+												aria-label={$i18n.t('settings.admin.documents.bm25Weight.label')}
+												type="range"
+												min="0"
+												max="1"
+												step="0.05"
+												bind:value={RAGConfig.HYBRID_BM25_WEIGHT}
+												class="h-2 w-full cursor-pointer appearance-none rounded-lg dark:bg-base-700"
+											/>
+											<div
+												class="flex justify-between py-0.5 text-[0.6875rem] text-base-500 dark:text-base-400"
+											>
+												<div>{$i18n.t('semantic')}</div>
+												<div>{$i18n.t('lexical')}</div>
+											</div>
+										</div>
 										<input
-											id="steps-range"
+											bind:value={RAGConfig.HYBRID_BM25_WEIGHT}
 											aria-label={$i18n.t('settings.admin.documents.bm25Weight.label')}
-											type="range"
+											type="number"
+											class="w-14 bg-transparent text-center text-xs outline-none"
 											min="0"
 											max="1"
-											step="0.05"
-											bind:value={RAGConfig.HYBRID_BM25_WEIGHT}
-											class="h-2 w-full cursor-pointer appearance-none rounded-lg dark:bg-base-700"
+											step="any"
 										/>
-										<div
-											class="flex justify-between py-0.5 text-[0.6875rem] text-base-500 dark:text-base-400"
-										>
-											<div>{$i18n.t('semantic')}</div>
-											<div>{$i18n.t('lexical')}</div>
-										</div>
 									</div>
-									<input
-										bind:value={RAGConfig.HYBRID_BM25_WEIGHT}
-										aria-label={$i18n.t('settings.admin.documents.bm25Weight.label')}
-										type="number"
-										class="w-14 bg-transparent text-center text-xs outline-none"
-										min="0"
-										max="1"
-										step="any"
-									/>
-								</div>
-							{/if}
+								{/if}
+							</div>
 						{/if}
 					{/if}
 				{/if}

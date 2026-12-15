@@ -215,7 +215,7 @@
 <div id="tab-notifications" class="flex h-full flex-col text-sm">
 	<div class="flex-1 min-h-0 w-full overflow-y-auto scrollbar-hover pe-1.5">
 		<UserSettingSection title={$i18n.t('settings.personal.notifications.title')} first>
-			<UserSettingRow let:labelId>
+			<UserSettingRow let:labelId description={$i18n.t('Allow browser notifications for completed responses.')}>
 				<span slot="label">
 					{$i18n.t('settings.personal.notifications.browserNotifications.label')}
 				</span>
@@ -226,9 +226,6 @@
 					on:change={toggleNotifications}
 				/>
 			</UserSettingRow>
-			<p class="-mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
-				{$i18n.t('Allow browser notifications for completed responses.')}
-			</p>
 
 			<UserSettingRow
 				description={$i18n.t('settings.personal.notifications.notificationSound.description')}
