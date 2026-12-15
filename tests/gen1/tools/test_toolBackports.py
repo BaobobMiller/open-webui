@@ -3,7 +3,7 @@
 #     Creator(s): Baobob Miller & ChatGPT                                                         #
 # ============================================================================================== #
 # test_toolBackports.py                           tests/gen1/tools                               #
-# (Rev. v1.0.1-alpha)                                                                             #
+# (Rev. v1.0.2-alpha)                                                                             #
 # Creation: (2026-12-15)                          Last Revision: (2026-12-15)                     #
 # By: Baobob Miller & ChatGPT                     By: Baobob Miller & ChatGPT                     #
 #                                                                                                #
@@ -104,6 +104,15 @@ class ToolBackportTests(unittest.TestCase):
         for value in [{"success": True}, {"ok": True}, {"isError": False},
                       {"count": 0}, [], "", None]:
             self.assertFalse(failed(value))
+
+    def test_truncated_failure_marker_remains_detectable(self):
+        ns = source_functions(
+            BACKEND / "utils/middleware.py", {"_is_tool_result_error"},
+            {"Any": object, "JSONCodec": json},
+        )
+        failed = ns["_is_tool_result_error"]
+        self.assertTrue(failed("Error: tool execution failed (result truncated).\n" + '{"error":'))
+        self.assertFalse(failed("A normal truncated result"))
 
     def test_touched_backend_modules_compile(self):
         for relative in ["main.py", "socket/main.py", "utils/tools.py", "utils/tool_search.py", "utils/tool_approval.py", "utils/middleware.py"]:

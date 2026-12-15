@@ -11,6 +11,8 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 
 ### Fixed
 
+- **Tool failure evidence.** Preserve HTTP errors in non-inline HTML responses, retain a recognizable failure marker when structured error output is truncated, exclude failed tool results from citation generation, and communicate unavailable legacy tool requests as not executed. Runtime acceptance pending.
+
 - **Tool execution failure classification.** Explicit negative success flags and MCP error flags are recognized even without explanatory text. Exceptions without a message retain their type, and native streaming and resumed approvals retain a recorded failure during result formatting. Completed execution does not certify objective achievement. Runtime acceptance pending.
 
 - **Local Office document extraction — upstream backport.** Use the upstream DOCX and PPTX XML extraction implementations from dev revision b8a52ca31e5f, retaining the existing LangChain Document interface and file dispatch. Preserve other local loaders, external extraction options and existing dependencies. Manufacturing and document-level runtime verification are pending.

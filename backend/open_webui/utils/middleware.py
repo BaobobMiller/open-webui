@@ -889,7 +889,7 @@ def mark_tool_result(content: str, sources: list, source_ids: dict, paragraph_si
 async def tool_result_with_citations(name, params, result, tool, model, source_ids, user_message, event_emitter) -> str:
     content = tool_result_content(result)
     capabilities = model.get('info', {}).get('meta', {}).get('capabilities') or {}
-    if not capabilities.get('citations', True) or name not in CITATION_TOOL_NAMES or not result:
+    if _is_tool_result_error(result) or not capabilities.get('citations', True) or name not in CITATION_TOOL_NAMES or not result:
         return content
     try:
         sources = get_citation_source_from_tool_result(name, params, result, (tool or {}).get('tool_id', ''))
@@ -1013,7 +1013,12 @@ async def process_tool_result(
                     'message': f'{tool_function_name}: Unexpected status code {tool_result.status_code} from embedded UI result.',
                 }
         else:
-            tool_result = tool_result.body.decode('utf-8', 'replace')
+            status_code = tool_result.status_code
+            body = tool_result.body.decode('utf-8', 'replace')
+            tool_result = (
+                {'status': 'error', 'error': f'HTTP error {status_code}', 'body': body}
+                if status_code >= 400 else body
+            )
 
     elif tool_type in EXTERNAL_TOOL_TYPES and isinstance(tool_result, tuple):
         tool_result, tool_response_headers = tool_result
@@ -1176,6 +1181,7 @@ async def process_tool_result(
     # truncate=False for results that stay inside a program and never reach the context.
     max_chars = await Config.get('tools.output_max_chars') if truncate else None
     if max_chars and tool_result and len(tool_result) > max_chars:
+        failed = _is_tool_result_error(tool_result)
         note = f'Truncated: {len(tool_result)} characters, limit {max_chars}'
         # Machine tools read the saved file, so saving their results would only copy it again.
         if tool_type != 'terminal':
@@ -1183,6 +1189,8 @@ async def process_tool_result(
             if path:
                 note += f', full result saved to {path} on the machine'
         tool_result = f'{tool_result[:max_chars]}\n\n[{note}]'
+        if failed and not _is_tool_result_error(tool_result):
+            tool_result = f'Error: tool execution failed (result truncated).\n{tool_result}'
 
     return tool_result, tool_result_files, tool_result_embeds
 
@@ -1349,6 +1357,14 @@ async def chat_completion_tools_handler(
                 tool_function_name = tool_call.get('name', None)
                 if tool_function_name not in tools:
                     log.warning(f'Tool "{tool_function_name}" not found')
+                    sources.append(
+                        {
+                            'source': {'name': 'Tool execution'},
+                            'document': [f'Error: Tool "{tool_function_name}" is unavailable and was not executed.'],
+                            'metadata': [{'source': 'Tool execution'}],
+                            'tool_result': True,
+                        }
+                    )
                     return
 
                 tool_function_params = tool_call.get('parameters', {})
