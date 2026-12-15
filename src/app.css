@@ -15,6 +15,10 @@
 /* --app-text-scale is updated via the UI Scale slider (Interface.svelte) */
 :root {
 	--app-text-scale: 1;
+	/* GEN 1 provisional structural defaults; independent of the user's font scale. */
+	--bao-nesting-indent: 0.75rem;
+	--bao-paragraph-first-line: 1em;
+	--bao-list-marker-space: 1.25em;
 }
 
 html {
@@ -1233,4 +1237,52 @@ html.high-contrast:not(.dark) .shimmer::after {
 .office-preview table td:focus {
 	outline: 2px solid rgba(59, 130, 246, 0.5);
 	outline-offset: -2px;
+}
+
+/* GEN 1 shared structural presentation. Use semantic parent/child wrappers, not whitespace.
+ * Logical properties preserve writing direction. A child inherits exactly one additional level. */
+.bao-nested {
+	margin-inline-start: var(--bao-nesting-indent);
+	min-inline-size: 0;
+}
+.bao-setting-description {
+	margin-inline-start: var(--bao-nesting-indent);
+	text-indent: var(--bao-paragraph-first-line);
+	overflow-wrap: anywhere;
+}
+.bao-settings-group-heading {
+	padding-inline-start: calc(0.5rem + var(--bao-nesting-indent));
+}
+.bao-settings-page-item {
+	padding-inline-start: calc(0.5rem + 2 * var(--bao-nesting-indent));
+}
+.bao-settings-legacy-item {
+	padding-inline-start: calc(0.5rem + 3 * var(--bao-nesting-indent));
+}
+/* Shared reading/composition defaults. Do not indent inline-only text, task controls,
+ * code, table cell content or controls inside embedded applications. */
+:is(.markdown-prose, .document-markdown, .input-prose, .input-prose-sm) :where(p):not(:where(li p, td p, th p, pre p, .task-content p, .not-prose p)) {
+	text-indent: var(--bao-paragraph-first-line);
+}
+:is(.markdown-prose, .document-markdown, .input-prose, .input-prose-sm) :where(ul, ol):not(:where([data-type='taskList'], .not-prose ul, .not-prose ol)) {
+	margin-inline-start: var(--bao-nesting-indent);
+	padding-inline-start: var(--bao-list-marker-space);
+}
+:is(.markdown-prose, .document-markdown, .input-prose, .input-prose-sm) :where(blockquote):not(:where(.not-prose blockquote)) {
+	margin-inline-start: var(--bao-nesting-indent);
+}
+:is(.markdown-prose, .document-markdown, .input-prose, .input-prose-sm) :where(th):not(:where(.not-prose th)) {
+	text-decoration: underline;
+	text-underline-offset: 0.12em;
+}
+.bao-prose-table {
+	margin-inline-start: var(--bao-nesting-indent);
+	max-inline-size: calc(100% - var(--bao-nesting-indent));
+}
+:is(.document-markdown, .input-prose, .input-prose-sm) :where(table):not(:where(.not-prose table, .bao-prose-table table)) {
+	margin-inline-start: var(--bao-nesting-indent);
+	max-inline-size: calc(100% - var(--bao-nesting-indent));
+}
+@media (max-width: 480px) {
+	:root { --bao-nesting-indent: 0.5rem; }
 }

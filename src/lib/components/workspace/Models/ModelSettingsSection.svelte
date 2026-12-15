@@ -23,6 +23,6 @@
 		/>
 	</summary>
 	{#if open}
-		<div class="pb-2 ps-3 pt-1"><slot /></div>
+		<div class="bao-nested pb-2 pt-1"><slot /></div>
 	{/if}
 </details>

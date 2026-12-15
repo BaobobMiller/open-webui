@@ -21,9 +21,8 @@
 		</div>
 	</ModelSettingsSection>
 {:else}
-	<!-- Flat, the heading and rows stay direct items of the settings column. -->
-	<div class="contents">
-		<h3 class={headingClass}>{title}</h3>
-		<slot />
-	</div>
+	<section class="min-w-0">
+		{#if title}<h3 class={headingClass}>{title}</h3>{/if}
+		<div class="flex flex-col gap-2 {title ? 'bao-nested' : ''}"><slot /></div>
+	</section>
 {/if}

@@ -195,7 +195,7 @@
 		[]
 	);
 	const settingGroupHeadingClass = (first: boolean) =>
-		`block shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 ps-5 ${
+		`block shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 bao-settings-group-heading ${
 			first ? 'mt-0.5' : 'mt-2'
 		} mb-0.5`;
 
@@ -681,7 +681,7 @@
 	].join(' ');
 
 	const tabButtonClass = (active: boolean) =>
-		`flex items-center gap-1.5 h-7 px-2 ps-8 md:w-full shrink-0 rounded-lg text-xs text-start transition-colors duration-75 ${
+		`flex items-center gap-1.5 h-7 px-2 bao-settings-page-item md:w-full shrink-0 rounded-lg text-xs text-start transition-colors duration-75 ${
 			active
 				? 'text-base-900 dark:text-base-0 bg-base-1000/[0.035] dark:bg-base-0/[0.045]'
 				: 'text-base-700 hover:text-base-900 dark:text-base-300 dark:hover:text-base-100'
@@ -991,7 +991,7 @@
 									id="settings-admin-legacy"
 									type="button"
 									aria-expanded={legacyTabsOpen}
-									class="flex items-center gap-1.5 h-7 px-2 ps-8 md:w-full shrink-0 rounded-lg text-xs text-start text-base-500 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors duration-75"
+									class="flex items-center gap-1.5 h-7 px-2 bao-settings-page-item md:w-full shrink-0 rounded-lg text-xs text-start text-base-500 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors duration-75"
 									on:click={() => {
 										showLegacyTabs = !showLegacyTabs;
 									}}
@@ -1024,7 +1024,7 @@
 												aria-controls={adminTabPanelId(tab.id)}
 												aria-selected={selectedTab === tab.id}
 												class="{tabButtonClass(selectedTab === tab.id)} {group.legacy
-													? 'ps-11'
+													? 'bao-settings-legacy-item'
 													: ''}"
 												on:click={() => {
 													selectTab(tab.id);

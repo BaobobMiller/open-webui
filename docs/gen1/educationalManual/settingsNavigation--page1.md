@@ -27,3 +27,7 @@ Individual control descriptions and linked educational popups will be added as e
 ### Settings containers and Interface page
 
 The account and Admin navigation containers can be expanded or collapsed. Search exposes matching pages even inside a collapsed container. About belongs to the account's Data group. The account's Interface page contains the existing personal interface controls, separated from General's theme and language controls. Interface sections expand and collapse like administrative defaults; descriptions are visually subordinate to their controls. Existing access permissions remain in effect. These changes do not yet introduce new appearance profiles or typography controls.
+
+### Structural nesting
+
+Settings sections, fields and their descriptions use a shared indentation standard. Subordinate content is offset from the heading or label that introduces it. Paragraph first-line indentation is independent of the block offset. Narrow screens use a reduced provisional nesting distance. These initial defaults do not yet expose user-editable typography controls.
