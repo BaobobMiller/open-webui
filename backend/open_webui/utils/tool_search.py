@@ -82,21 +82,6 @@ def build_deferred_tools_listing(tools_dict: dict[str, dict], deferred: list[str
     return 'Deferred tools:\n' + '\n'.join(lines) + '\n'
 
 
-def reset_tool_discovery(form_data: dict, metadata: dict) -> None:
-    """Discard previous request discovery state before resolving the current tool registry."""
-    metadata.pop('deferred_tools', None)
-    for message in form_data.get('messages', []):
-        if message.get('role') != 'system':
-            continue
-        content = message.get('content')
-        if isinstance(content, str):
-            message['content'] = strip_deferred_tools_manifest(content)
-        elif isinstance(content, list):
-            for item in content:
-                if isinstance(item, dict) and item.get('type') == 'text' and isinstance(item.get('text'), str):
-                    item['text'] = strip_deferred_tools_manifest(item['text'])
-
-
 async def apply_tool_search(
     form_data: dict,
     metadata: dict,
@@ -128,9 +113,7 @@ async def apply_tool_search(
         'set to the exact tool name and `params` set to a JSON-encoded object containing its arguments. '
         'Batch independent calls together; wait for results before calling tools that depend on them. '
         'Do not call deferred tools directly. '
-        'Search only for capabilities needed for the current request. If a tool is unavailable, do not retry the '
-        'same unavailable name repeatedly. Use an available alternative if suitable, or report the limitation. '
-        'Historical tool calls do not establish current availability.\n'
+        'Never tell the user a capability is unavailable without searching first.\n'
         f'{build_deferred_tools_listing(tools_dict, deferred) if config["list_tools"] else ""}'
         '</available_tools>',
         form_data['messages'],
@@ -236,19 +219,14 @@ def resolve_tool_call(tool_call: dict, tools: dict[str, dict]) -> str | None:
         arguments = parse_arguments(function.get('arguments', ''))
         if not isinstance(arguments, dict) or set(arguments) != {'tool_name', 'params'}:
             raise ValueError('call_tool requires tool_name and params.')
-        name, params = arguments['tool_name'], arguments['params']
-        if name == CALL_TOOL_NAME:
-            # Some models wrap a call in a second call_tool; unwrap that one layer.
-            inner = parse_arguments(params)
-            if isinstance(inner, dict) and set(inner) == {'tool_name', 'params'}:
-                name, params = inner['tool_name'], inner['params']
+        name = arguments['tool_name']
         if not isinstance(name, str) or not name.strip():
             raise ValueError('tool_name must be a non-empty string.')
         if name in {SEARCH_TOOL_NAME, CALL_TOOL_NAME}:
             raise ValueError('call_tool cannot invoke search_tools or itself.')
         if name not in tools:
             raise ValueError(f'Tool "{name}" is not available. Search for an available tool.')
-        params = parse_arguments(params)
+        params = parse_arguments(arguments['params'])
         if not isinstance(params, dict):
             raise ValueError('params must decode to a JSON object.')
     except (TypeError, ValueError) as error:
@@ -289,12 +267,7 @@ def tokenize(text: str | None) -> list[str]:
 
 def _document_text(name: str, spec: dict) -> str:
     properties = (spec.get('parameters') or {}).get('properties') or {}
-    parts = [name, str(spec.get('description') or '')]
-    for parameter, definition in properties.items():
-        parts.append(parameter)
-        if isinstance(definition, dict):
-            parts.append(str(definition.get('description') or ''))
-    return ' '.join(parts)
+    return ' '.join([name, str(spec.get('description') or ''), *properties.keys()])
 
 
 def search_deferred_tools(query: str, candidates: dict[str, dict], count: int = DEFAULT_SEARCH_COUNT) -> list[str]:

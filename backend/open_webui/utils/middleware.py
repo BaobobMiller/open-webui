@@ -192,7 +192,7 @@ from open_webui.utils.tool_calling import (
     split_tool_calls,
     tool_repetition_error,
 )
-from open_webui.utils.tool_search import apply_tool_search, reset_tool_discovery, resolve_tool_call, split_tool_call_batches
+from open_webui.utils.tool_search import apply_tool_search, resolve_tool_call, split_tool_call_batches
 from open_webui.utils.tools import (
     connect_mcp_server,
     display_file,
@@ -243,8 +243,11 @@ def _is_tool_result_error(value: Any) -> bool:
     if isinstance(status, str) and status.strip().lower() in {'error', 'failed'}:
         return True
 
-    if parsed.get('success') is False or parsed.get('ok') is False or parsed.get('isError') is True:
-        return True
+    if parsed.get('success') is False or parsed.get('ok') is False:
+        message = parsed.get('message')
+        return has_error or (
+            bool(message.strip()) if isinstance(message, str) else isinstance(message, (dict, list)) and bool(message)
+        )
 
     return False
 
@@ -889,7 +892,7 @@ def mark_tool_result(content: str, sources: list, source_ids: dict, paragraph_si
 async def tool_result_with_citations(name, params, result, tool, model, source_ids, user_message, event_emitter) -> str:
     content = tool_result_content(result)
     capabilities = model.get('info', {}).get('meta', {}).get('capabilities') or {}
-    if _is_tool_result_error(result) or not capabilities.get('citations', True) or name not in CITATION_TOOL_NAMES or not result:
+    if not capabilities.get('citations', True) or name not in CITATION_TOOL_NAMES or not result:
         return content
     try:
         sources = get_citation_source_from_tool_result(name, params, result, (tool or {}).get('tool_id', ''))
@@ -1013,12 +1016,7 @@ async def process_tool_result(
                     'message': f'{tool_function_name}: Unexpected status code {tool_result.status_code} from embedded UI result.',
                 }
         else:
-            status_code = tool_result.status_code
-            body = tool_result.body.decode('utf-8', 'replace')
-            tool_result = (
-                {'status': 'error', 'error': f'HTTP error {status_code}', 'body': body}
-                if status_code >= 400 else body
-            )
+            tool_result = tool_result.body.decode('utf-8', 'replace')
 
     elif tool_type in EXTERNAL_TOOL_TYPES and isinstance(tool_result, tuple):
         tool_result, tool_response_headers = tool_result
@@ -1181,7 +1179,6 @@ async def process_tool_result(
     # truncate=False for results that stay inside a program and never reach the context.
     max_chars = await Config.get('tools.output_max_chars') if truncate else None
     if max_chars and tool_result and len(tool_result) > max_chars:
-        failed = _is_tool_result_error(tool_result)
         note = f'Truncated: {len(tool_result)} characters, limit {max_chars}'
         # Machine tools read the saved file, so saving their results would only copy it again.
         if tool_type != 'terminal':
@@ -1189,8 +1186,6 @@ async def process_tool_result(
             if path:
                 note += f', full result saved to {path} on the machine'
         tool_result = f'{tool_result[:max_chars]}\n\n[{note}]'
-        if failed and not _is_tool_result_error(tool_result):
-            tool_result = f'Error: tool execution failed (result truncated).\n{tool_result}'
 
     return tool_result, tool_result_files, tool_result_embeds
 
@@ -1357,14 +1352,6 @@ async def chat_completion_tools_handler(
                 tool_function_name = tool_call.get('name', None)
                 if tool_function_name not in tools:
                     log.warning(f'Tool "{tool_function_name}" not found')
-                    sources.append(
-                        {
-                            'source': {'name': 'Tool execution'},
-                            'document': [f'Error: Tool "{tool_function_name}" is unavailable and was not executed.'],
-                            'metadata': [{'source': 'Tool execution'}],
-                            'tool_result': True,
-                        }
-                    )
                     return
 
                 tool_function_params = tool_call.get('parameters', {})
@@ -2994,8 +2981,6 @@ async def process_chat_payload(request, form_data, user, metadata, model):
     )
     form_data['metadata'] = metadata
 
-    reset_tool_discovery(form_data, metadata)
-
     # When the caller provides an explicit `tools` key in the request body,
     # skip all server-side tool resolution and pass the caller's tools through
     # unchanged.  Sending `tools: []` explicitly opts out of builtin injection.
@@ -3209,9 +3194,10 @@ async def process_chat_payload(request, form_data, user, metadata, model):
             name = f'{name[:55]}_{hashlib.sha256(name.encode()).hexdigest()[:8]}'
             tools_dict[name] = {**tool, 'spec': {**tool['spec'], 'name': name}}
 
-        # Replace the request-local registry even when empty; never retain a previous tool set.
-        metadata['tools'] = tools_dict
         if tools_dict:
+            # Always store resolved tools in metadata so downstream consumers
+            # (e.g. pipe functions) can access all tools including MCP and builtins.
+            metadata['tools'] = tools_dict
 
             if metadata.get('params', {}).get('function_calling') != 'legacy':
                 deferred = await apply_tool_search(
@@ -3598,7 +3584,7 @@ async def execute_tool_call(form_data, metadata, event_caller, tool_call, histor
             tool_call['ended_at'] = time.time()
             tool_call['duration'] = time.perf_counter() - started
     except Exception as e:
-        result = {'error': str(e) or type(e).__name__, 'success': False}
+        result = {'error': str(e)}
     tool_call['status'] = 'failed' if _is_tool_result_error(result) else 'completed'
     return params, result, tool, tool_type
 
@@ -3712,9 +3698,7 @@ async def resume_tool_calls(request, form_data, user, model, metadata, message) 
                 event_emitter,
             )
             output_parts = [{'type': 'input_text', 'text': content}]
-            item['status'] = (
-                'failed' if item.get('status') == 'failed' or _is_tool_result_error(content) else 'completed'
-            )
+            item['status'] = 'failed' if _is_tool_result_error(content) else 'completed'
             display_files = []
             for file_item in files:
                 if file_item.get('type') == 'image' and file_item.get('url', '').startswith('data:'):
@@ -6509,14 +6493,10 @@ async def streaming_chat_response_handler(response, ctx):
                         )
 
                     result_status_by_call_id = {}
-                    execution_status_by_call_id = {call['call_id']: call.get('status') for call in response_tool_calls}
                     for result in results:
                         output_parts = [{'type': 'input_text', 'text': result.get('content', '')}]
                         local_output_status = (
-                            'failed'
-                            if execution_status_by_call_id.get(result.get('tool_call_id')) == 'failed'
-                            or _is_tool_result_error(result.get('content', ''))
-                            else 'completed'
+                            'failed' if _is_tool_result_error(result.get('content', '')) else 'completed'
                         )
                         result_status_by_call_id[result.get('tool_call_id', '')] = local_output_status
 
