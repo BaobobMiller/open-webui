@@ -9,7 +9,21 @@
 
 	const i18n: Writable<i18nType> = getContext('i18n');
 
-	let capabilityLabels: Record<string, { label: string; description: string; enabled?: boolean }>;
+	type Capability =
+		| 'vision'
+		| 'file_upload'
+		| 'file_context'
+		| 'web_search'
+		| 'image_generation'
+		| 'video_generation'
+		| 'code_interpreter'
+		| 'terminal'
+		| 'usage'
+		| 'citations'
+		| 'status_updates'
+		| 'memory'
+		| 'builtin_tools';
+	let capabilityLabels: Record<Capability, { label: string; description: string; enabled?: boolean }>;
 	$: capabilityLabels = {
 		vision: {
 			label: $i18n.t('settings.admin.models.capabilities.vision.label'),
@@ -70,7 +84,6 @@
 		}
 	};
 
-	type Capability = keyof typeof capabilityLabels;
 
 	export let capabilities: Partial<Record<Capability, boolean>> = {};
 	export let functionCalling: string | null = null;
