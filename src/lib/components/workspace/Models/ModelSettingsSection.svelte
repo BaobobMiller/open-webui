@@ -6,23 +6,29 @@
 	export let description = '';
 	export let summary = '';
 	export let open = false;
+	// Top-level Workspace groups keep the existing editors mounted while collapsed.
+	export let group = false;
 </script>
 
 <details bind:open class="group/setting min-w-0">
 	<summary
-		class="grid cursor-pointer list-none grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-xs font-normal focus-visible:outline focus-visible:outline-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden"
+		class="cursor-pointer list-none items-center gap-2 rounded-md px-1 py-1.5 focus-visible:outline focus-visible:outline-2 [&::-webkit-details-marker]:hidden {group
+			? 'flex justify-between text-[0.8125rem] font-[450] text-base-900 dark:text-base-100'
+			: 'grid grid-cols-[7rem_minmax(0,1fr)_auto] text-xs font-normal sm:grid-cols-[8rem_minmax(0,1fr)_auto]'}"
 	>
 		<span class="text-base-800 dark:text-base-200"
 			><ModelSettingsLabel {label} {description} /></span
 		>
-		<slot name="summary">
-			<span class="truncate text-base-900 dark:text-base-100" title={summary}>{summary}</span>
-		</slot>
+		{#if !group || summary}
+			<slot name="summary">
+				<span class="min-w-0 truncate text-base-900 dark:text-base-100" title={summary}>{summary}</span>
+			</slot>
+		{/if}
 		<ChevronRight
-			className="size-3 text-base-400 transition-transform group-open/setting:rotate-90"
+			className="size-3 shrink-0 text-base-400 transition-transform {open ? 'rotate-90' : ''}"
 		/>
 	</summary>
-	{#if open}
-		<div class="bao-nested pb-2 pt-1"><slot /></div>
+	{#if open || group}
+		<div class="bao-nested pb-2 pt-1 {group ? 'flex flex-col gap-2' : ''}"><slot /></div>
 	{/if}
 </details>

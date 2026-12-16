@@ -82,6 +82,9 @@
 	export let defaultFeatureIds: string[] = [];
 	export let builtinTools: Record<string, boolean> = {};
 	export let disabled = false;
+	// The individual model editor presents chat-start activation under Tools.
+	// Admin Model Defaults retains the existing combined presentation.
+	export let displayMode: 'combined' | 'capabilities' | 'preauthorization' = 'combined';
 	const featureKeys = [
 		'web_search',
 		'image_generation',
@@ -110,6 +113,21 @@
 	};
 </script>
 
+{#snippet defaultToggles()}
+	<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+		{#each visibleDefaults as key}
+			<ModelSettingToggle
+				label={capabilityLabels[key].label}
+				description={`${capabilityLabels[key].description}. ${$i18n.t('Start enabled in new chats')}.`}
+				ariaLabel={`${$i18n.t('Start enabled in new chats')}: ${capabilityLabels[key].label}`}
+				checked={defaultFeatureIds.includes(key)}
+				{disabled}
+				on:change={(e) => setDefault(key, e.detail)}
+			/>
+		{/each}
+	</div>
+{/snippet}
+
 <div class="space-y-0.5">
 	<!-- Previous DefaultFeatures labels retained for i18n extraction:
 	{$i18n.t('settings.admin.models.defaultFeatures.title')}
@@ -122,12 +140,12 @@
 	{$i18n.t('settings.admin.models.defaultFeatures.codeInterpreter.label')}
 	{$i18n.t('settings.admin.models.defaultFeatures.codeInterpreter.description')}
 	-->
-	{#if visibleCapabilities.length > 0 || visibleDefaults.length > 0}
+	{#if displayMode !== 'preauthorization' && (visibleCapabilities.length > 0 || (displayMode === 'combined' && visibleDefaults.length > 0))}
 		<ModelSettingsSection
 			label={$i18n.t('settings.admin.models.capabilities.title')}
-			description={$i18n.t(
-				'Choose which features are available for this model, and which start enabled in new chats.'
-			)}
+			description={displayMode === 'combined'
+				? $i18n.t('Choose which features are available for this model, and which start enabled in new chats.')
+				: $i18n.t('Choose which features are available for this model.')}
 		>
 			<span slot="summary" class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100">
 				<span class="min-w-0 truncate"
@@ -153,7 +171,7 @@
 					{/each}
 				</div>
 			{/if}
-			{#if visibleDefaults.length > 0}
+			{#if displayMode === 'combined' && visibleDefaults.length > 0}
 				<p
 					class="mb-1 px-1 text-xs text-base-500 dark:text-base-400 {visibleCapabilities.length > 0
 						? 'mt-3'
@@ -161,23 +179,22 @@
 				>
 					{$i18n.t('Start enabled in new chats')}
 				</p>
-				<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-					{#each visibleDefaults as key}
-						<ModelSettingToggle
-							label={capabilityLabels[key].label}
-							description={`${capabilityLabels[key].description}. ${$i18n.t('Start enabled in new chats')}.`}
-							ariaLabel={`${$i18n.t('Start enabled in new chats')}: ${capabilityLabels[key].label}`}
-							checked={defaultFeatureIds.includes(key)}
-							{disabled}
-							on:change={(e) => setDefault(key, e.detail)}
-						/>
-					{/each}
-				</div>
+				{@render defaultToggles()}
 			{/if}
 		</ModelSettingsSection>
 	{/if}
 
-	{#if capabilities.builtin_tools}
+	{#if displayMode === 'preauthorization' && visibleDefaults.length > 0}
+		<ModelSettingsSection
+			label={$i18n.t('Tool Preauthorization')}
+			description={$i18n.t('Choose which available tools start enabled in new chats. Existing tool approvals and permissions still apply.')}
+			summary={$i18n.t('{{count}} enabled', { count: visibleDefaults.filter((key) => defaultFeatureIds.includes(key)).length })}
+		>
+			{@render defaultToggles()}
+		</ModelSettingsSection>
+	{/if}
+
+	{#if displayMode === 'combined' && capabilities.builtin_tools}
 		<BuiltinTools bind:builtinTools {capabilities} {disabled} />
 	{/if}
 </div>

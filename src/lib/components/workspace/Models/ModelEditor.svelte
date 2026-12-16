@@ -58,6 +58,7 @@
 	import FiltersSelector from '$lib/components/workspace/Models/FiltersSelector.svelte';
 	import ActionsSelector from '$lib/components/workspace/Models/ActionsSelector.svelte';
 	import Capabilities from '$lib/components/workspace/Models/Capabilities.svelte';
+	import BuiltinTools from './BuiltinTools.svelte';
 	import Textarea from '$lib/components/common/Textarea.svelte';
 	import AccessControl from '../common/AccessControl.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
@@ -1411,27 +1412,29 @@
 										{/if}
 									</div>
 
-									{#if editingLocale}
-										<Textarea
-											className="w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100"
-											placeholder={info.meta.description ||
-												$i18n.t('Add a short description about what this model does')}
-											minSize={32}
-											value={localizedField('description')}
-											onInput={(e) =>
-												setLocalizedField(
-													'description',
-													(e.currentTarget as HTMLTextAreaElement).value
-												)}
-										/>
-									{:else if enableDescription}
-										<Textarea
-											className="w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100"
-											placeholder={$i18n.t('Add a short description about what this model does')}
-											minSize={32}
-											bind:value={info.meta.description}
-										/>
-									{/if}
+									<div class="bao-nested">
+										{#if editingLocale}
+											<Textarea
+												className="w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100"
+												placeholder={info.meta.description ||
+													$i18n.t('Add a short description about what this model does')}
+												minSize={32}
+												value={localizedField('description')}
+												onInput={(e) =>
+													setLocalizedField(
+														'description',
+														(e.currentTarget as HTMLTextAreaElement).value
+													)}
+											/>
+										{:else if enableDescription}
+											<Textarea
+												className="w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100"
+												placeholder={$i18n.t('Add a short description about what this model does')}
+												minSize={32}
+												bind:value={info.meta.description}
+											/>
+										{/if}
+									</div>
 								</div>
 
 								<div class="flex min-w-0 flex-col gap-2">
@@ -1454,7 +1457,7 @@
 													placeholder={$i18n.t('Select a base model')}
 													searchPlaceholder={$i18n.t('Search a model')}
 													items={getBaseModelItems($baseModels)}
-													triggerClassName="text-xs font-normal text-base-900 dark:text-base-100"
+													triggerClassName="h-7 items-center rounded-lg border border-base-100/50 !bg-base-50/40 !px-2.5 text-xs font-normal text-base-700 dark:border-base-0/[0.04] dark:!bg-base-0/[0.03] dark:text-base-300"
 													selectionOnly
 													{includeHidden}
 													bind:value={info.base_model_id}
@@ -1503,319 +1506,294 @@
 									<ProviderDetails model={reportedModel} />
 								</div>
 							{/if}
-							<section class="mt-4">
-								<div class="space-y-2 px-1">
-									<div
-										class="flex items-center justify-between gap-2 text-xs font-normal text-base-600 dark:text-base-400"
-									>
-										<ModelSettingsLabel
-											label={$i18n.t('System Prompt')}
-											description={$i18n.t(
-												'Set instructions that guide how this model behaves throughout a chat.'
-											)}
-										/>
-										{#if !readOnly && !historical}
-											<button
-												type="button"
-												class="shrink-0 rounded-md px-2 py-1 text-base-500 hover:text-base-900 disabled:opacity-50 dark:hover:text-base-100"
-												disabled={loading || promotingVersion}
-												on:click={compareRevision}>{$i18n.t('Compare revision')}</button
+							<div class="mt-4">
+								<ModelSettingsSection label={$i18n.t('Behavioral Customization')} group open={true}>
+									<section>
+										<div class="space-y-2 px-1">
+											<div
+												class="flex items-center justify-between gap-2 text-xs font-normal text-base-600 dark:text-base-400"
 											>
-										{/if}
-									</div>
-
-									{#if showSystemPrompt || !system.trim()}
-										<fieldset disabled={readOnly} class="min-w-0">
-											<div>
-												<Textarea
-													ariaLabel={$i18n.t('System Prompt')}
-													className="min-h-12 w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100"
-													placeholder={$i18n.t(
-														'Write your model system prompt content here\ne.g.) You are Mario from Super Mario Bros, acting as an assistant.'
+												<ModelSettingsLabel
+													label={$i18n.t('System Prompt')}
+													description={$i18n.t(
+														'Set instructions that guide how this model behaves throughout a chat.'
 													)}
-													rows={2}
-													minSize={48}
-													bind:value={system}
 												/>
+												{#if !readOnly && !historical}
+													<button
+														type="button"
+														class="shrink-0 rounded-md px-2 py-1 text-base-500 hover:text-base-900 disabled:opacity-50 dark:hover:text-base-100"
+														disabled={loading || promotingVersion}
+														on:click={compareRevision}>{$i18n.t('Compare revision')}</button
+													>
+												{/if}
 											</div>
-											{#if chatVariablesPreview.fields.length > 0 || chatVariablesPreview.userFields.length > 0 || chatVariablesPreview.warnings.length > 0}
-												<div class="mt-2 border-t border-base-100/60 pt-2 dark:border-base-850/60">
-													<div class="mb-1.5 flex items-center justify-between gap-2">
-														<div class="text-xs font-normal text-base-600 dark:text-base-400">
-															{$i18n.t('Detected Variables')}
-														</div>
-														{#if chatVariablesPreview.fields.length + chatVariablesPreview.userFields.length > 0}
-															<div class="text-[0.6875rem] text-base-400 dark:text-base-600">
-																{chatVariablesPreview.fields.length +
-																	chatVariablesPreview.userFields.length}
-															</div>
-														{/if}
-													</div>
 
-													{#if chatVariablesPreview.fields.length > 0}
-														<div
-															class="mb-1 text-[0.6875rem] font-normal text-base-600 dark:text-base-400"
-														>
-															{$i18n.t('Chat Variables')}
+											<div class="bao-nested space-y-2">
+												{#if showSystemPrompt || !system.trim()}
+													<fieldset disabled={readOnly} class="min-w-0">
+														<div>
+															<Textarea
+																ariaLabel={$i18n.t('System Prompt')}
+																className="min-h-12 w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100"
+																placeholder={$i18n.t(
+																	'Write your model system prompt content here\ne.g.) You are Mario from Super Mario Bros, acting as an assistant.'
+																)}
+																rows={2}
+																minSize={48}
+																bind:value={system}
+															/>
 														</div>
-														<div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
-															{#each chatVariablesPreview.fields as field}
-																<div
-																	class="flex items-center gap-1 font-normal text-base-900 dark:text-base-100"
-																>
-																	<span class="font-medium">{field.key}</span>
-																	<span class="text-base-400 dark:text-base-600">{field.type}</span>
-																	{#if field.required}
-																		<span class="text-amber-600 dark:text-amber-400">required</span>
+														{#if chatVariablesPreview.fields.length > 0 || chatVariablesPreview.userFields.length > 0 || chatVariablesPreview.warnings.length > 0}
+															<div class="mt-2 border-t border-base-100/60 pt-2 dark:border-base-850/60">
+																<div class="mb-1.5 flex items-center justify-between gap-2">
+																	<div class="text-xs font-normal text-base-600 dark:text-base-400">
+																		{$i18n.t('Detected Variables')}
+																	</div>
+																	{#if chatVariablesPreview.fields.length + chatVariablesPreview.userFields.length > 0}
+																		<div class="text-[0.6875rem] text-base-400 dark:text-base-600">
+																			{chatVariablesPreview.fields.length +
+																				chatVariablesPreview.userFields.length}
+																		</div>
 																	{/if}
 																</div>
-															{/each}
-														</div>
-													{/if}
 
-													{#if chatVariablesPreview.userFields.length > 0}
-														<div
-															class="mb-1 mt-2 text-[0.6875rem] font-normal text-base-600 dark:text-base-400"
-														>
-															{$i18n.t('User Variables')}
-														</div>
-														<div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
-															{#each chatVariablesPreview.userFields as field}
-																<div
-																	class="flex items-center gap-1 font-normal text-base-900 dark:text-base-100"
-																>
-																	<span class="font-medium">{field.key}</span>
-																</div>
-															{/each}
-														</div>
-													{/if}
+																{#if chatVariablesPreview.fields.length > 0}
+																	<div
+																		class="mb-1 text-[0.6875rem] font-normal text-base-600 dark:text-base-400"
+																	>
+																		{$i18n.t('Chat Variables')}
+																	</div>
+																	<div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
+																		{#each chatVariablesPreview.fields as field}
+																			<div
+																				class="flex items-center gap-1 font-normal text-base-900 dark:text-base-100"
+																			>
+																				<span class="font-medium">{field.key}</span>
+																				<span class="text-base-400 dark:text-base-600">{field.type}</span>
+																				{#if field.required}
+																					<span class="text-amber-600 dark:text-amber-400">required</span>
+																				{/if}
+																			</div>
+																		{/each}
+																	</div>
+																{/if}
 
-													{#if chatVariablesPreview.warnings.length > 0}
-														<div
-															class="mt-2 flex flex-col gap-1 text-xs text-amber-600 dark:text-amber-400"
-														>
-															{#each chatVariablesPreview.warnings as warning}
-																<div>{warning}</div>
-															{/each}
-														</div>
-													{/if}
-												</div>
-											{/if}
-										</fieldset>
-									{:else}
-										<button
-											type="button"
-											aria-label={$i18n.t('System Prompt')}
-											aria-expanded={false}
-											on:click={() => {
-												showSystemPrompt = true;
-											}}
-											class="w-full cursor-text text-start line-clamp-5 whitespace-pre-wrap break-words text-[0.8125rem] font-normal text-base-900 dark:text-base-100"
-										>
-											{system}
-										</button>
-									{/if}
-									{#if system.trim()}
-										<button
-											class="block text-xs text-base-500 transition hover:text-base-700 dark:hover:text-base-300"
-											type="button"
-											aria-expanded={showSystemPrompt}
-											on:click={() => {
-												showSystemPrompt = !showSystemPrompt;
-											}}
-										>
-											{showSystemPrompt ? $i18n.t('Show less') : $i18n.t('Show more')}
-										</button>
-									{/if}
-								</div>
-								<!-- Previous labels retained for i18n extraction: {$i18n.t('Model Params')} -->
-								<div class="mt-2 space-y-0.5">
-									<button
-										type="button"
-										class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal focus-visible:outline focus-visible:outline-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
-										aria-expanded={showAdvanced}
-										on:click={() => (showAdvanced = !showAdvanced)}
-									>
-										<span class="font-normal text-base-600 dark:text-base-400"
-											><ModelSettingsLabel
-												label={$i18n.t('Advanced Params')}
-												description={$i18n.t(
-													'Override generation settings such as temperature, token limits, and sampling. Unmodified settings use the provider defaults.'
-												)}
-											/></span
-										>
-										<span class="text-base-900 dark:text-base-100">
-											<!-- Previous non-plural key retained for i18n extraction: {$i18n.t('{{count}} modified')} -->
-											{modifiedParamCount
-												? $i18n.t('{{count}} modified', { count: modifiedParamCount })
-												: $i18n.t('Default')}
-										</span>
-										<ChevronRight
-											className={`size-3 text-base-400 transition-transform ${showAdvanced ? 'rotate-90' : ''}`}
-										/>
-									</button>
+																{#if chatVariablesPreview.userFields.length > 0}
+																	<div
+																		class="mb-1 mt-2 text-[0.6875rem] font-normal text-base-600 dark:text-base-400"
+																	>
+																		{$i18n.t('User Variables')}
+																	</div>
+																	<div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
+																		{#each chatVariablesPreview.userFields as field}
+																			<div
+																				class="flex items-center gap-1 font-normal text-base-900 dark:text-base-100"
+																			>
+																				<span class="font-medium">{field.key}</span>
+																			</div>
+																		{/each}
+																	</div>
+																{/if}
 
-									{#if showAdvanced}
-										<fieldset disabled={readOnly} class="min-w-0 my-2 ps-3">
-											<AdvancedParams admin={true} custom={true} layout="grid" bind:params />
-										</fieldset>
-									{/if}
-									<fieldset disabled={readOnly} class="min-w-0">
-										{#if !editingLocale}
-											<ModelControls bind:controls={params.model_controls} />
-										{:else if Object.keys(params.model_controls ?? {}).length}
-											{@const fields = modelControlTranslationSource(params.model_controls ?? {})}
-											{@const customized = Object.keys(fields).some((key) =>
-												info.meta.i18n?.[editingLocale]?.[key]?.trim()
-											)}
-											<ModelSettingsSection
-												label={$i18n.t('Model controls')}
-												description={$i18n.t(
-													'Let people choose approved parameter presets in chat.'
-												)}
-												summary={customized ? $i18n.t('Custom') : $i18n.t('Default')}
-											>
-												{#each Object.entries(fields) as [key, original] (key)}
-													<div
-														class="rounded-xl px-2 py-1.5 focus-within:bg-base-50 dark:focus-within:bg-base-850 {info.meta.i18n?.[
-															editingLocale
-														]?.[key]?.trim()
-															? ''
-															: 'opacity-60 focus-within:opacity-100'}"
+																{#if chatVariablesPreview.warnings.length > 0}
+																	<div
+																		class="mt-2 flex flex-col gap-1 text-xs text-amber-600 dark:text-amber-400"
+																	>
+																		{#each chatVariablesPreview.warnings as warning}
+																			<div>{warning}</div>
+																		{/each}
+																	</div>
+																{/if}
+															</div>
+														{/if}
+													</fieldset>
+												{:else}
+													<button
+														type="button"
+														aria-label={$i18n.t('System Prompt')}
+														aria-expanded={false}
+														on:click={() => {
+															showSystemPrompt = true;
+														}}
+														class="w-full cursor-text text-start line-clamp-5 whitespace-pre-wrap break-words text-[0.8125rem] font-normal text-base-900 dark:text-base-100"
 													>
-														<Textarea
-															className="min-h-5 w-full min-w-0 resize-none overflow-hidden bg-transparent text-[0.8125rem] font-normal leading-5 text-base-900 outline-hidden placeholder:text-base-500 dark:text-base-100 dark:placeholder:text-base-400"
-															placeholder={original}
-															value={info.meta.i18n?.[editingLocale]?.[key] ?? ''}
-															onInput={(event) =>
-																setLocalizedField(
-																	key,
-																	(event.currentTarget as HTMLTextAreaElement).value
-																)}
-														/>
-													</div>
-												{/each}
-												{#if customized}
-													<div
-														class="flex justify-end px-2 py-1 text-xs text-base-500 dark:text-base-400"
+														{system}
+													</button>
+												{/if}
+												{#if system.trim()}
+													<button
+														class="block text-xs text-base-500 transition hover:text-base-700 dark:hover:text-base-300"
+														type="button"
+														aria-expanded={showSystemPrompt}
+														on:click={() => {
+															showSystemPrompt = !showSystemPrompt;
+														}}
+													>
+														{showSystemPrompt ? $i18n.t('Show less') : $i18n.t('Show more')}
+													</button>
+												{/if}
+											</div>
+										</div>
+										<!-- Previous labels retained for i18n extraction: {$i18n.t('Model Params')} -->
+										<div class="mt-2 space-y-0.5">
+											<button
+												type="button"
+												class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal focus-visible:outline focus-visible:outline-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
+												aria-expanded={showAdvanced}
+												on:click={() => (showAdvanced = !showAdvanced)}
+											>
+												<span class="font-normal text-base-600 dark:text-base-400"
+													><ModelSettingsLabel
+														label={$i18n.t('Advanced Params')}
+														description={$i18n.t(
+															'Override generation settings such as temperature, token limits, and sampling. Unmodified settings use the provider defaults.'
+														)}
+													/></span
+												>
+												<span class="text-base-900 dark:text-base-100">
+													<!-- Previous non-plural key retained for i18n extraction: {$i18n.t('{{count}} modified')} -->
+													{modifiedParamCount
+														? $i18n.t('{{count}} modified', { count: modifiedParamCount })
+														: $i18n.t('Default')}
+												</span>
+												<ChevronRight
+													className={`size-3 text-base-400 transition-transform ${showAdvanced ? 'rotate-90' : ''}`}
+												/>
+											</button>
+
+											{#if showAdvanced}
+												<fieldset disabled={readOnly} class="min-w-0 my-2 bao-nested">
+													<AdvancedParams admin={true} custom={true} layout="grid" bind:params />
+												</fieldset>
+											{/if}
+											<fieldset disabled={readOnly} class="min-w-0">
+												{#if !editingLocale}
+													<ModelControls bind:controls={params.model_controls} />
+												{:else if Object.keys(params.model_controls ?? {}).length}
+													{@const fields = modelControlTranslationSource(params.model_controls ?? {})}
+													{@const customized = Object.keys(fields).some((key) =>
+														info.meta.i18n?.[editingLocale]?.[key]?.trim()
+													)}
+													<ModelSettingsSection
+														label={$i18n.t('Model controls')}
+														description={$i18n.t(
+															'Let people choose approved parameter presets in chat.'
+														)}
+														summary={customized ? $i18n.t('Custom') : $i18n.t('Default')}
+													>
+														{#each Object.entries(fields) as [key, original] (key)}
+															<div
+																class="rounded-xl px-2 py-1.5 focus-within:bg-base-50 dark:focus-within:bg-base-850 {info.meta.i18n?.[
+																	editingLocale
+																]?.[key]?.trim()
+																	? ''
+																	: 'opacity-60 focus-within:opacity-100'}"
+															>
+																<Textarea
+																	className="min-h-5 w-full min-w-0 resize-none overflow-hidden bg-transparent text-[0.8125rem] font-normal leading-5 text-base-900 outline-hidden placeholder:text-base-500 dark:text-base-100 dark:placeholder:text-base-400"
+																	placeholder={original}
+																	value={info.meta.i18n?.[editingLocale]?.[key] ?? ''}
+																	onInput={(event) =>
+																		setLocalizedField(
+																			key,
+																			(event.currentTarget as HTMLTextAreaElement).value
+																		)}
+																/>
+															</div>
+														{/each}
+														{#if customized}
+															<div
+																class="flex justify-end px-2 py-1 text-xs text-base-500 dark:text-base-400"
+															>
+																<button
+																	type="button"
+																	class="hover:text-base-900 disabled:opacity-40 dark:hover:text-base-100"
+																	on:click={() => Object.keys(fields).forEach(clearLocalizedField)}
+																	>{$i18n.t('Use default')}</button
+																>
+															</div>
+														{/if}
+													</ModelSettingsSection>
+												{/if}
+											</fieldset>
+										</div>
+									</section>
+
+									<fieldset disabled={readOnly} class="min-w-0">
+										<section class="mt-0.5">
+											<ModelSettingsSection
+												label={$i18n.t('Starter Prompts')}
+												description={$i18n.t(
+													'Set the starter suggestions people see when opening a new chat with this model.'
+												)}
+												summary={editingLocale
+													? Array.isArray(info.meta.i18n?.[editingLocale]?.suggestion_prompts)
+														? $i18n.t('Custom')
+														: $i18n.t('Default')
+													: info.meta.suggestion_prompts == null
+														? $i18n.t('Default')
+														: `${$i18n.t('Custom')} · ${info.meta.suggestion_prompts.length}`}
+											>
+												{#if editingLocale}
+													<LocalizedPromptSuggestions
+														promptSuggestions={info.meta.suggestion_prompts ??
+															resolveLocalizedPromptSuggestions(
+																$config?.default_prompt_suggestions,
+																$config?.default_prompt_suggestions_i18n ?? {},
+																editingLocale,
+																(key) => $i18n.t(key)
+															)}
+														bind:localizedPromptSuggestions={info.meta.i18n}
+														locale={editingLocale}
+														localeLabel={editingLocaleLabel}
+														disabled={readOnly}
+													/>
+												{:else if info.meta.suggestion_prompts != null}
+													<PromptSuggestions
+														bind:promptSuggestions={info.meta.suggestion_prompts}
+														disabled={readOnly}
 													>
 														<button
+															slot="label"
+															disabled={readOnly}
 															type="button"
 															class="hover:text-base-900 disabled:opacity-40 dark:hover:text-base-100"
-															on:click={() => Object.keys(fields).forEach(clearLocalizedField)}
-															>{$i18n.t('Use default')}</button
+															on:click={() => {
+																customPromptDraft = structuredClone(info.meta.suggestion_prompts);
+																info.meta.suggestion_prompts = null;
+															}}>{$i18n.t('Use default')}</button
+														>
+													</PromptSuggestions>
+												{:else}
+													<div
+														class="flex items-center justify-between gap-3 px-1 py-1 text-xs text-base-500 dark:text-base-400"
+													>
+														<span>{$i18n.t('Using default prompt suggestions')}</span>
+														<button
+															type="button"
+															class="shrink-0 hover:text-base-900 dark:hover:text-base-100"
+															on:click={() => {
+																info.meta.suggestion_prompts = customPromptDraft ?? [
+																	{ content: '', title: ['', ''] }
+																];
+															}}>{$i18n.t('Customize')}</button
 														>
 													</div>
 												{/if}
 											</ModelSettingsSection>
-										{/if}
+										</section>
 									</fieldset>
-								</div>
-							</section>
+								</ModelSettingsSection>
+							</div>
 
-							<fieldset disabled={readOnly} class="min-w-0">
-								<section class="mt-0.5">
-									<ModelSettingsSection
-										label={$i18n.t('Prompts')}
-										description={$i18n.t(
-											'Set the starter suggestions people see when opening a new chat with this model.'
-										)}
-										summary={editingLocale
-											? Array.isArray(info.meta.i18n?.[editingLocale]?.suggestion_prompts)
-												? $i18n.t('Custom')
-												: $i18n.t('Default')
-											: info.meta.suggestion_prompts == null
-												? $i18n.t('Default')
-												: `${$i18n.t('Custom')} · ${info.meta.suggestion_prompts.length}`}
-									>
-										{#if editingLocale}
-											<LocalizedPromptSuggestions
-												promptSuggestions={info.meta.suggestion_prompts ??
-													resolveLocalizedPromptSuggestions(
-														$config?.default_prompt_suggestions,
-														$config?.default_prompt_suggestions_i18n ?? {},
-														editingLocale,
-														(key) => $i18n.t(key)
-													)}
-												bind:localizedPromptSuggestions={info.meta.i18n}
-												locale={editingLocale}
-												localeLabel={editingLocaleLabel}
-												disabled={readOnly}
-											/>
-										{:else if info.meta.suggestion_prompts != null}
-											<PromptSuggestions
-												bind:promptSuggestions={info.meta.suggestion_prompts}
-												disabled={readOnly}
-											>
-												<button
-													slot="label"
-													disabled={readOnly}
-													type="button"
-													class="hover:text-base-900 disabled:opacity-40 dark:hover:text-base-100"
-													on:click={() => {
-														customPromptDraft = structuredClone(info.meta.suggestion_prompts);
-														info.meta.suggestion_prompts = null;
-													}}>{$i18n.t('Use default')}</button
-												>
-											</PromptSuggestions>
-										{:else}
-											<div
-												class="flex items-center justify-between gap-3 px-1 py-1 text-xs text-base-500 dark:text-base-400"
-											>
-												<span>{$i18n.t('Using default prompt suggestions')}</span>
-												<button
-													type="button"
-													class="shrink-0 hover:text-base-900 dark:hover:text-base-100"
-													on:click={() => {
-														info.meta.suggestion_prompts = customPromptDraft ?? [
-															{ content: '', title: ['', ''] }
-														];
-													}}>{$i18n.t('Customize')}</button
-												>
-											</div>
-										{/if}
-									</ModelSettingsSection>
-								</section>
-
-								<hr class="my-3 border-base-100/60 dark:border-base-850/60" />
-
-								<div class="my-3 space-y-0.5">
+							<ModelSettingsSection label={$i18n.t('Ability Customization')} group open={true}>
+								<fieldset disabled={readOnly} class="min-w-0 bao-setting-item-list">
 									<Knowledge bind:selectedItems={knowledge} disabled={readOnly} />
-									<ToolsSelector
-										bind:selectedToolIds={toolIds}
-										tools={$tools ?? []}
-										disabled={readOnly}
-									/>
-									<!-- Lazy loading lists every skill to native models, so attached skills change nothing. -->
-									{#if !($config?.features?.enable_skill_lazy_loading && capabilities.builtin_tools && builtinTools.skills !== false && (params.function_calling ?? defaultFunctionCalling) !== 'legacy')}
-										<SkillsSelector
-											bind:selectedSkillIds={skillIds}
-											skills={skillsList}
-											disabled={readOnly}
-										/>
-									{/if}
-									{#if ($functions ?? []).some((func) => func.type === 'filter')}
-										<FiltersSelector
-											bind:selectedFilterIds={filterIds}
-											bind:defaultFilterIds
-											filters={($functions ?? []).filter((func) => func.type === 'filter')}
-											disabled={readOnly}
-										/>
-									{/if}
-									{#if ($functions ?? []).some((func) => func.type === 'action')}
-										<ActionsSelector
-											bind:selectedActionIds={actionIds}
-											actions={($functions ?? []).filter((func) => func.type === 'action')}
-											disabled={readOnly}
-										/>
-									{/if}
-								</div>
-								<div class="space-y-0.5">
 									<Capabilities
 										bind:capabilities
 										functionCalling={params.function_calling ?? defaultFunctionCalling}
-										bind:defaultFeatureIds
-										bind:builtinTools
+										displayMode="capabilities"
 										disabled={readOnly}
 									/>
 									<!-- $i18n.t('Models this model can delegate to. Users must have access to them. Leave empty to use the current model.') -->
@@ -1860,6 +1838,47 @@
 												on:clear={() => (subagents.model_ids = [])}
 											/>
 										</ModelSettingsSection>
+									{/if}
+									<ModelSettingsSection label={$i18n.t('Tools')} group open={true}>
+										{#if capabilities.builtin_tools}
+											<BuiltinTools bind:builtinTools {capabilities} disabled={readOnly} />
+										{/if}
+										<ToolsSelector
+											label={$i18n.t('Custom Tools')}
+											bind:selectedToolIds={toolIds}
+											tools={$tools ?? []}
+											disabled={readOnly}
+										/>
+										<Capabilities
+											{capabilities}
+											functionCalling={params.function_calling ?? defaultFunctionCalling}
+											bind:defaultFeatureIds
+											displayMode="preauthorization"
+											disabled={readOnly}
+										/>
+									</ModelSettingsSection>
+									<!-- Lazy loading lists every skill to native models, so attached skills change nothing. -->
+									{#if !($config?.features?.enable_skill_lazy_loading && capabilities.builtin_tools && builtinTools.skills !== false && (params.function_calling ?? defaultFunctionCalling) !== 'legacy')}
+										<SkillsSelector
+											bind:selectedSkillIds={skillIds}
+											skills={skillsList}
+											disabled={readOnly}
+										/>
+									{/if}
+									{#if ($functions ?? []).some((func) => func.type === 'filter')}
+										<FiltersSelector
+											bind:selectedFilterIds={filterIds}
+											bind:defaultFilterIds
+											filters={($functions ?? []).filter((func) => func.type === 'filter')}
+											disabled={readOnly}
+										/>
+									{/if}
+									{#if ($functions ?? []).some((func) => func.type === 'action')}
+										<ActionsSelector
+											bind:selectedActionIds={actionIds}
+											actions={($functions ?? []).filter((func) => func.type === 'action')}
+											disabled={readOnly}
+										/>
 									{/if}
 									<ModelSettingsSection
 										label={$i18n.t('Voice')}
@@ -1952,8 +1971,8 @@
 											<MachineSelector bind:machineId label={$i18n.t('Default')} />
 										</ModelSettingsSection>
 									{/if}
-								</div>
-							</fieldset>
+								</fieldset>
+							</ModelSettingsSection>
 
 							<div class="my-2 text-xs text-base-400 dark:text-base-500">
 								<div
