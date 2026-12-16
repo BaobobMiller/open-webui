@@ -129,7 +129,9 @@
 	export let builtinTools: Record<string, boolean> = {};
 	export let capabilities: Partial<Record<string, boolean>> = {};
 	export let disabled = false;
+	export let enabledCount = 0;
 	$: enabledTools = allTools.filter((key) => builtinTools[key] ?? key !== 'visualizations');
+	$: enabledCount = enabledTools.filter((key) => $visibleControls[`model_editor.tools.${key}`]).length;
 
 	const setBuiltinTool = (tool: keyof typeof toolLabels, checked: boolean) => {
 		builtinTools = { ...builtinTools };
@@ -150,23 +152,13 @@
 		description={$i18n.t(
 			'Choose which built-in tools this model can use when Builtin Tools is enabled.'
 		)}
+		summary={$i18n.t('{{count}} Enabled', { count: enabledCount })}
 	>
 		<!-- Previous labels retained for i18n extraction:
 		{$i18n.t('All allowed')}
 		{$i18n.t('{{COUNT}} disabled')}
 		{$i18n.t('{{COUNT}} of {{TOTAL}} enabled')}
 		-->
-		<span slot="summary" class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100">
-			<span class="min-w-0 truncate"
-				>{enabledTools
-					.slice(0, 3)
-					.map((key) => toolLabels[key].label)
-					.join(', ') || $i18n.t('None')}</span
-			>
-			{#if enabledTools.length > 3}<span class="shrink-0 text-base-500"
-					>+{enabledTools.length - 3}</span
-				>{/if}
-		</span>
 		<!-- Previous labels retained for i18n extraction:
 		{$i18n.t('Search built-in tools')}
 		{$i18n.t('Assistance')}

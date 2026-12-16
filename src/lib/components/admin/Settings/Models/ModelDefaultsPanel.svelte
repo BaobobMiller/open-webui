@@ -15,6 +15,9 @@
 	import { resolveLocalizedPromptSuggestions } from '$lib/utils/localizedContent';
 
 	import AdvancedParams from '$lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
+	import { countModifiedParameters } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
+	import BuiltinTools from '$lib/components/workspace/Models/BuiltinTools.svelte';
+	import ModelSettingsSection from '$lib/components/workspace/Models/ModelSettingsSection.svelte';
 	import Capabilities from '$lib/components/workspace/Models/Capabilities.svelte';
 	import ToolsSelector from '$lib/components/workspace/Models/ToolsSelector.svelte';
 	import MachineSelector from '$lib/components/workspace/Models/MachineSelector.svelte';
@@ -39,6 +42,8 @@
 	let machineId = '';
 	let defaultParams = {};
 	let builtinTools = {};
+	let builtinToolCount = 0;
+	let customToolCount = 0;
 	let promptSuggestions = [];
 	let useDefaultPromptSuggestions = false;
 	let promptSuggestionsI18n = {};
@@ -51,6 +56,7 @@
 	$: hasMachine =
 		$appConfig?.features?.enable_machines || $appConfig?.features?.enable_direct_integrations;
 	$: enabledCapabilities = Object.entries(defaultCapabilities ?? {}).filter(([_, value]) => value);
+	$: modifiedParamCount = countModifiedParameters(defaultParams);
 	$: translatedPromptLocales = Object.entries(promptSuggestionsI18n ?? {})
 		.filter(([_, value]) => Array.isArray(value?.suggestion_prompts))
 		.map(([locale]) => locale);
@@ -211,6 +217,7 @@
 								)}
 							/>
 						</span>
+						<span class="ms-auto text-xs text-base-900 dark:text-base-100">{$i18n.t('{{count}} Configured', { count: enabledCapabilities.length })}</span>
 						<ChevronRight
 							className={`size-3 text-base-400 transition-transform ${showCapabilities ? 'rotate-90' : ''}`}
 						/>
@@ -225,14 +232,32 @@
 							<Capabilities
 								bind:capabilities={defaultCapabilities}
 								functionCalling={defaultParams.function_calling}
-								bind:defaultFeatureIds
-								bind:builtinTools
+								displayMode="capabilities"
 							/>
 						</div>
 					{/if}
 				</div>
 
-				<ToolsSelector bind:selectedToolIds={toolIds} tools={$tools ?? []} />
+				<ModelSettingsSection
+					label={$i18n.t('Tools')}
+					summary={$i18n.t('{{builtIn}} Built-in · {{custom}} Custom', { builtIn: defaultCapabilities.builtin_tools ? builtinToolCount : 0, custom: customToolCount })}
+					group
+					open={true}
+				>
+					<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions (Track the existing configuration draft.) -->
+					<div class="space-y-0.5" on:click={updateDirty} on:change={updateDirty}>
+						{#if defaultCapabilities.builtin_tools}
+							<BuiltinTools bind:builtinTools bind:enabledCount={builtinToolCount} capabilities={defaultCapabilities} />
+						{/if}
+						<ToolsSelector label={$i18n.t('Custom Tools')} bind:selectedToolIds={toolIds} bind:selectedCount={customToolCount} tools={$tools ?? []} />
+						<Capabilities
+							capabilities={defaultCapabilities}
+							functionCalling={defaultParams.function_calling}
+							bind:defaultFeatureIds
+							displayMode="preauthorization"
+						/>
+					</div>
+				</ModelSettingsSection>
 
 				{#if defaultCapabilities.terminal && hasMachine}
 					<MachineSelector
@@ -260,6 +285,7 @@
 								)}
 							/>
 						</span>
+						<span class="ms-auto text-xs text-base-900 dark:text-base-100">{modifiedParamCount ? $i18n.t('{{count}} Modified', { count: modifiedParamCount }) : $i18n.t('Default')}</span>
 						<ChevronRight
 							className={`size-3 text-base-400 transition-transform ${showParameters ? 'rotate-90' : ''}`}
 						/>
@@ -294,6 +320,7 @@
 								)}
 							/>
 						</span>
+						<span class="ms-auto text-xs text-base-900 dark:text-base-100">{useDefaultPromptSuggestions ? $i18n.t('Default') : promptSuggestions.length === 1 ? $i18n.t('{{count}} Prompt', { count: 1 }) : $i18n.t('{{count}} Prompts', { count: promptSuggestions.length })}</span>
 						<ChevronRight
 							className={`size-3 text-base-400 transition-transform ${showPromptSuggestions ? 'rotate-90' : ''}`}
 						/>

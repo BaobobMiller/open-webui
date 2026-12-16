@@ -14,6 +14,8 @@
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import SettingsSelect from '$lib/components/common/SettingsSelect.svelte';
 	import AdvancedParams from '$lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
+	import { countModifiedParameters } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
+	import ChevronRight from '$lib/components/icons/ChevronRight.svelte';
 	import AdminSettingField from './AdminSettingField.svelte';
 	import AdminSettingRow from './AdminSettingRow.svelte';
 	import AdminSettingSection from './AdminSettingSection.svelte';
@@ -28,6 +30,7 @@
 
 	let systemModelConfig: any = null;
 	let showTaskParameters = false;
+	$: modifiedParamCount = countModifiedParameters(systemModelConfig?.SYSTEM_MODEL_PARAMS);
 	let saving = false;
 
 	let savedConfig: Record<string, any> | null = null;
@@ -279,6 +282,7 @@
 						<button
 							class="flex w-full items-center justify-between gap-4 py-0.5 text-start"
 							type="button"
+							aria-expanded={showTaskParameters}
 							on:click={() => {
 								showTaskParameters = !showTaskParameters;
 							}}
@@ -286,9 +290,10 @@
 							<span class="text-xs text-base-800 dark:text-base-200">
 								{$i18n.t('settings.admin.interface.systemModelParameters.label')}
 							</span>
-							<span class="text-[0.6875rem] text-base-500 dark:text-base-400">
-								{showTaskParameters ? $i18n.t('Close') : $i18n.t('Configure')}
+							<span class="ms-auto text-xs text-base-900 dark:text-base-100">
+								{modifiedParamCount ? $i18n.t('{{count}} Modified', { count: modifiedParamCount }) : $i18n.t('Default')}
 							</span>
+							<ChevronRight className="size-3 shrink-0 text-base-400 transition-transform {showTaskParameters ? 'rotate-90' : ''}" />
 						</button>
 
 						{#if showTaskParameters}

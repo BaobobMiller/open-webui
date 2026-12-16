@@ -27,6 +27,7 @@
 
 	export let id = '';
 	export let title = null;
+	export let summary = '';
 	export let attributes = null;
 	export let chevronClassName = 'size-3';
 	export let chevronStrokeWidth = '2.75';
@@ -140,6 +141,7 @@
 					{/if}
 				</div>
 
+				{#if summary}<span class="ms-auto shrink-0 text-base-900 dark:text-base-100">{summary}</span>{/if}
 				{#if !disabled}
 					<div class="flex self-center translate-y-[1px]">
 						{#if open}

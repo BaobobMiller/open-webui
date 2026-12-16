@@ -14,6 +14,7 @@
 	export let selectedToolIds: string[] = [];
 	export let disabled = false;
 	export let label = '';
+	export let selectedCount = 0;
 </script>
 
 <!-- Previous labels retained for i18n extraction:
@@ -28,6 +29,7 @@
 	)}
 	items={tools}
 	selectedIds={selectedToolIds}
+	bind:selectedCount
 	{disabled}
 	placeholder={$i18n.t('Search tools')}
 	emptyLabel={$i18n.t('No tools found')}
@@ -35,6 +37,7 @@
 	workspaceHref={$user?.role === 'admin' || $user?.permissions?.workspace?.tools
 		? '/workspace/tools'
 		: ''}
+	countKind="tools"
 	variant="dropdown"
 	on:select={(e) => {
 		selectedToolIds = selectedToolIds.includes(e.detail.id)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterParameterRows, isParameterConfigured } from './parameterDisplay';
+import { filterParameterRows, isParameterConfigured, countModifiedParameters } from './parameterDisplay';
 
 describe('model parameter display', () => {
 	const rows = [{ key: 'unset' }, { key: 'zero' }, { key: 'disabled' }, { key: 'empty' }, { key: 'missing' }];
@@ -15,5 +15,17 @@ describe('model parameter display', () => {
 		expect(filterParameterRows(rows, undefined, true)).toEqual([]);
 		expect(filterParameterRows(rows, params, false)).toEqual(rows);
 		expect(isParameterConfigured(params, 'missing')).toBe(false);
+	});
+});
+
+describe('modified parameter summary', () => {
+	it('counts explicit zero and false, custom names, and omits empty or separate settings', () => {
+		const params = Object.freeze({
+			system: 'prompt', model_controls: { preset: {} }, temperature: 0, think: false,
+			unset: null, blank: '', custom_params: { custom: 0, '  ': false, another: false }
+		});
+		expect(countModifiedParameters(params)).toBe(4);
+		expect(countModifiedParameters(undefined)).toBe(0);
+		expect(countModifiedParameters({ custom_params: null })).toBe(0);
 	});
 });

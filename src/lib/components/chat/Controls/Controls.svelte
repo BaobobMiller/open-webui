@@ -5,6 +5,7 @@
 
 	import XMark from '$lib/components/icons/XMark.svelte';
 	import AdvancedParams from '../Settings/Advanced/AdvancedParams.svelte';
+	import { countModifiedParameters } from '../Settings/Advanced/parameterDisplay';
 	import Valves from '$lib/components/chat/Controls/Valves.svelte';
 	import FileItem from '$lib/components/common/FileItem.svelte';
 	import Collapsible from '$lib/components/common/Collapsible.svelte';
@@ -29,6 +30,7 @@
 	let showValves = getOpen('valves', false);
 	let showSystemPrompt = getOpen('systemPrompt');
 	let showAdvancedParams = false;
+	$: modifiedParamCount = countModifiedParameters(params);
 
 	const compactSectionButtonClass =
 		'w-full py-1 text-xs font-normal text-base-500 hover:text-base-900 dark:text-base-400 dark:hover:text-base-100 transition cursor-pointer select-none';
@@ -59,6 +61,7 @@
 			{#if chatFiles.length > 0}
 				<Collapsible
 					title={$i18n.t('Files')}
+					summary={chatFiles.length === 1 ? $i18n.t('{{count}} File', { count: 1 }) : $i18n.t('{{count}} Files', { count: chatFiles.length })}
 					bind:open={showFiles}
 					onChange={setOpen('files')}
 					buttonClassName={compactSectionButtonClass}
@@ -134,6 +137,7 @@
 			{#if $user?.role === 'admin' || ($user?.permissions.chat?.params ?? true)}
 				<Collapsible
 					title={$i18n.t('Advanced Params')}
+					summary={modifiedParamCount ? $i18n.t('{{count}} Modified', { count: modifiedParamCount }) : $i18n.t('Default')}
 					bind:open={showAdvancedParams}
 					buttonClassName={compactSectionButtonClass}
 					chevronClassName="size-2.5"

@@ -48,6 +48,7 @@
 	import { uploadFile, deleteFileById } from '$lib/apis/files';
 
 	import AdvancedParams from '$lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
+	import { countModifiedParameters } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import ModelControls from '$lib/components/admin/Settings/Models/ModelControls.svelte';
 	import ModelSelector from '$lib/components/chat/ModelSelector/Selector.svelte';
 	import Tags from '$lib/components/common/Tags.svelte';
@@ -252,13 +253,7 @@
 		$baseModels.find((entry) => entry.id === (info.base_model_id || id)) ??
 		(info.base_model_id ? null : model);
 
-	$: modifiedParamCount = Object.entries(params).reduce((count, [key, value]) => {
-		if (key === 'system' || key === 'model_controls') return count;
-		if (key === 'custom_params') {
-			return count + Object.keys(value ?? {}).filter((name) => name.trim()).length;
-		}
-		return count + (value != null && value !== '' ? 1 : 0);
-	}, 0);
+	$: modifiedParamCount = countModifiedParameters(params);
 
 	let knowledge = [];
 	let toolIds = [];
@@ -272,6 +267,8 @@
 	let capabilities = { ...DEFAULT_CAPABILITIES };
 	let defaultFeatureIds = [];
 	let builtinTools: Record<string, boolean> = {};
+	let builtinToolCount = 0;
+	let customToolCount = 0;
 
 	let actionIds = [];
 	let accessGrants: any[] = [];
@@ -308,6 +305,8 @@
 	let voice = { voice: '' };
 	export let suggestionTags: { name: string }[] = [];
 	let voices: { id: string; name?: string }[] = [];
+	$: voiceConfigurationCount = Number(!!($config?.audio?.realtime?.enabled && voice.voice)) + Number(!!voiceAvatar) + Number(!!tts.voice);
+	$: mediaConfigurationCount = Number(!!(showImageModel && imageModelId)) + Number(!!(showVideoModel && videoModelId));
 
 	$: translatedLocales = Object.entries(info?.meta?.i18n ?? {})
 		.filter(([_, value]: [string, any]) => Object.keys(value ?? {}).length > 0)
@@ -1365,7 +1364,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="flex min-w-0 flex-col gap-3 px-3 md:px-5">
+							<div class="bao-nested flex min-w-0 flex-col gap-3 px-3 md:px-5">
 								<div>
 									<div class="mb-1 flex w-full items-center justify-between">
 										{#if editingLocale}
@@ -1396,6 +1395,7 @@
 												class="grid w-full grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 rounded-sm text-start text-xs font-normal text-base-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid-cols-[8rem_minmax(0,1fr)]"
 												type="button"
 												aria-pressed={enableDescription ? 'true' : 'false'}
+												title={$i18n.t('Use a custom description, or select Default to remove the custom override.')}
 												on:click={() => {
 													enableDescription = !enableDescription;
 												}}
@@ -1654,7 +1654,7 @@
 												<span class="text-base-900 dark:text-base-100">
 													<!-- Previous non-plural key retained for i18n extraction: {$i18n.t('{{count}} modified')} -->
 													{modifiedParamCount
-														? $i18n.t('{{count}} modified', { count: modifiedParamCount })
+														? $i18n.t('{{count}} Modified', { count: modifiedParamCount })
 														: $i18n.t('Default')}
 												</span>
 												<ChevronRight
@@ -1803,12 +1803,18 @@
 											description={$i18n.t(
 												'Models this model can delegate to. Users must have access to them. Leave empty to use the default sub-agent models.'
 											)}
-											summary={subagents.model_ids
+											summary={subagents.model_ids.length === 0
+												? $i18n.t('Default')
+												: subagents.model_ids.length === 1
+													? $i18n.t('{{count}} Model', { count: 1 })
+													: $i18n.t('{{count}} Models', { count: subagents.model_ids.length })}
+											summaryTitle={subagents.model_ids
 												.map((id) => $baseModels.find((model) => model.id === id)?.name || id)
-												.join(', ') || $i18n.t('Default')}
+												.join(', ')}
 										>
 											<TypeaheadSelector
 												id="model-subagents"
+												countKind="models"
 												label={$i18n.t('Models')}
 												items={($baseModels ?? [])
 													.filter((model) => !('owner_id' in model && model.owner_id))
@@ -1839,13 +1845,19 @@
 											/>
 										</ModelSettingsSection>
 									{/if}
-									<ModelSettingsSection label={$i18n.t('Tools')} group open={true}>
+									<ModelSettingsSection
+										label={$i18n.t('Tools')}
+										summary={$i18n.t('{{builtIn}} Built-in · {{custom}} Custom', { builtIn: capabilities.builtin_tools ? builtinToolCount : 0, custom: customToolCount })}
+										group
+										open={true}
+									>
 										{#if capabilities.builtin_tools}
-											<BuiltinTools bind:builtinTools {capabilities} disabled={readOnly} />
+											<BuiltinTools bind:builtinTools bind:enabledCount={builtinToolCount} {capabilities} disabled={readOnly} />
 										{/if}
 										<ToolsSelector
 											label={$i18n.t('Custom Tools')}
 											bind:selectedToolIds={toolIds}
+											bind:selectedCount={customToolCount}
 											tools={$tools ?? []}
 											disabled={readOnly}
 										/>
@@ -1885,7 +1897,8 @@
 										description={$i18n.t(
 											'Configure the realtime voice, voice avatar, and text-to-speech voice for this model.'
 										)}
-										summary={[
+										summary={voiceConfigurationCount ? $i18n.t('{{count}} Configured', { count: voiceConfigurationCount }) : $i18n.t('Default')}
+										summaryTitle={[
 											$config?.audio?.realtime?.enabled
 												? voice.voice || $i18n.t('Admin default')
 												: null,
@@ -1950,7 +1963,8 @@
 											description={$i18n.t(
 												'Choose the image and video models used for chats with this model, unless the user picks another.'
 											)}
-											summary={mediaSummary}
+											summary={mediaConfigurationCount ? $i18n.t('{{count}} Configured', { count: mediaConfigurationCount }) : $i18n.t('Default')}
+											summaryTitle={mediaSummary}
 										>
 											{#if showImageModel}
 												<ImageModelSelector bind:imageModelId label={$i18n.t('Image model')} />
@@ -1966,7 +1980,8 @@
 											description={$i18n.t(
 												'Choose the machine selected by default for chats with this model.'
 											)}
-											summary={machineSummary}
+											summary={machineId ? $i18n.t('{{count}} Machine', { count: 1 }) : $i18n.t('None')}
+											summaryTitle={machineSummary}
 										>
 											<MachineSelector bind:machineId label={$i18n.t('Default')} />
 										</ModelSettingsSection>

@@ -35,6 +35,8 @@
 	export let selectedIds: string[] | null = null;
 	export let defaultIds: string[] | null = null;
 	export let variant: 'inline' | 'dropdown' = 'inline';
+	export let countKind: 'tools' | 'skills' | 'filters' | 'actions' | 'models' | null = null;
+	export let selectedCount = 0;
 
 	const i18n: any = getContext('i18n');
 	const appLayout = getContext<AppLayoutContext | undefined>('appLayout');
@@ -73,6 +75,14 @@
 			...(selectedIds ?? [])
 		])
 	].map((id) => items.find((item) => item.id === id) ?? { id, name: id });
+	$: selectedCount = selectedItems.length;
+	$: countLabels = {
+		tools: selectedCount === 1 ? $i18n.t('{{count}} Tool', { count: selectedCount }) : $i18n.t('{{count}} Tools', { count: selectedCount }),
+		skills: selectedCount === 1 ? $i18n.t('{{count}} Skill', { count: selectedCount }) : $i18n.t('{{count}} Skills', { count: selectedCount }),
+		filters: selectedCount === 1 ? $i18n.t('{{count}} Filter', { count: selectedCount }) : $i18n.t('{{count}} Filters', { count: selectedCount }),
+		actions: selectedCount === 1 ? $i18n.t('{{count}} Action', { count: selectedCount }) : $i18n.t('{{count}} Actions', { count: selectedCount }),
+		models: selectedCount === 1 ? $i18n.t('{{count}} Model', { count: selectedCount }) : $i18n.t('{{count}} Models', { count: selectedCount })
+	};
 	$: sortedItems = [...matchedItems].sort(
 		(a, b) =>
 			Number(b.is_global || selectedIds?.includes(b.id) || false) -
@@ -136,8 +146,8 @@
 					bind:this={valueElement}
 					class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100"
 				>
-					<span class="min-w-0 truncate">{summary || $i18n.t('None')}</span>
-					{#if selectedItems.length > 3}<span class="shrink-0 text-base-500"
+					<span class="min-w-0 truncate">{countKind ? countLabels[countKind] : summary || $i18n.t('None')}</span>
+					{#if !countKind && selectedItems.length > 3}<span class="shrink-0 text-base-500"
 							>+{selectedItems.length - 3}</span
 						>{/if}
 				</span>

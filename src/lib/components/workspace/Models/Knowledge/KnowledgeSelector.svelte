@@ -5,7 +5,7 @@
 
 	import { decodeString } from '$lib/utils';
 
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
+	import KnowledgeSelectorPresentation from './KnowledgeSelectorPresentation.svelte';
 	import Search from '$lib/components/icons/Search.svelte';
 	import Database from '$lib/components/icons/Database.svelte';
 	import PageEdit from '$lib/components/icons/PageEdit.svelte';
@@ -20,7 +20,8 @@
 	export let anchorElement: HTMLElement | null = null;
 	export let align: 'start' | 'end' = 'start';
 	export let selectedItems = [];
-	let dropdown: Dropdown;
+	export let inline = false;
+	let dropdown: KnowledgeSelectorPresentation;
 	export const close = () => dropdown.close();
 	export let disabled = false;
 	let inputElement: HTMLInputElement | null = null;
@@ -110,8 +111,9 @@
 	});
 </script>
 
-<Dropdown
+<KnowledgeSelectorPresentation
 	bind:this={dropdown}
+	{inline}
 	{anchorElement}
 	{align}
 	bind:show
@@ -133,7 +135,7 @@
 	<slot />
 	<div
 		slot="content"
-		class="flex w-96 max-w-[calc(100vw-2rem)] flex-col rounded-xl border border-base-200 bg-base-0 p-1 text-base-900 shadow-lg dark:border-base-800 dark:bg-base-850 dark:text-base-100"
+		class="flex flex-col text-base-900 dark:text-base-100 {inline ? 'w-full min-w-0 rounded-lg border border-base-100 p-1 dark:border-base-800' : 'w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850'}"
 	>
 		<div class="flex items-center gap-2 px-2 py-1">
 			<Search className="size-3.5 text-base-500" />
@@ -198,4 +200,4 @@
 			<slot name="actions" />
 		</div>
 	</div>
-</Dropdown>
+</KnowledgeSelectorPresentation>

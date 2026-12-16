@@ -11,6 +11,8 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 
 - **Workspace model configuration.** Organize the existing editor into expandable Behavioral Customization and Ability Customization groups, with Built-in Tools, Custom Tools and Tool Preauthorization under Tools. Move the existing chat-start activation switches without changing availability, approval, permission, storage or execution logic. Retain Voice (including Realtime Voice when enabled), the remaining configuration controls and model defaults. Use the shared nesting and dropdown appearance for the model editor.
 
+- **Configuration summary consistency.** Indent model identity settings beneath the model header, retain the custom description override, present KnowledgeBase attachments in an expandable in-page panel, and show count-based configuration summaries in individual, administrator default, system-task and chat controls. Keep the existing selection handlers, permission checks and default inheritance semantics.
+
 ### Fixed
 
 - **Local Office document extraction — upstream backport.** Use the upstream DOCX and PPTX XML extraction implementations from dev revision b8a52ca31e5f, retaining the existing LangChain Document interface and file dispatch. Preserve other local loaders, external extraction options and existing dependencies. Manufacturing and document-level runtime verification are pending.

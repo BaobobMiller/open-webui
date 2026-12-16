@@ -31,6 +31,7 @@
 	workspaceHref={$user?.role === 'admin' || $user?.permissions?.workspace?.skills
 		? '/workspace/skills'
 		: ''}
+	countKind="skills"
 	variant="dropdown"
 	on:select={(e) => {
 		selectedSkillIds = selectedSkillIds.includes(e.detail.id)

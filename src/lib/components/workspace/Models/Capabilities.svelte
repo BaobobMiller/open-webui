@@ -159,18 +159,10 @@
 			description={displayMode === 'combined'
 				? $i18n.t('Choose which features are available for this model, and which start enabled in new chats.')
 				: $i18n.t('Choose which features are available for this model.')}
+			summary={visibleCapabilities.filter((key) => effectiveCapabilities[key]).length === 1
+				? $i18n.t('{{count}} Feature', { count: 1 })
+				: $i18n.t('{{count}} Features', { count: visibleCapabilities.filter((key) => effectiveCapabilities[key]).length })}
 		>
-			<span slot="summary" class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100">
-				<span class="min-w-0 truncate"
-					>{enabledCapabilityIds
-						.slice(0, 3)
-						.map((key) => capabilityLabels[key].label)
-						.join(', ') || $i18n.t('None')}</span
-				>
-				{#if enabledCapabilityIds.length > 3}<span class="shrink-0 text-base-500"
-						>+{enabledCapabilityIds.length - 3}</span
-					>{/if}
-			</span>
 			{#if visibleCapabilities.length > 0}
 				<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
 					{#each visibleCapabilities as key}
@@ -201,7 +193,7 @@
 		<ModelSettingsSection
 			label={$i18n.t('Tool Preauthorization')}
 			description={$i18n.t('Choose which available tools start enabled in new chats. Existing tool approvals and permissions still apply.')}
-			summary={$i18n.t('{{count}} enabled', { count: visibleDefaults.filter((key) => defaultFeatureIds.includes(key)).length })}
+			summary={$i18n.t('{{count}} Enabled', { count: visibleDefaults.filter((key) => defaultFeatureIds.includes(key)).length })}
 		>
 			{@render defaultToggles()}
 		</ModelSettingsSection>
