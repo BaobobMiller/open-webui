@@ -1931,6 +1931,15 @@
 													placeholder={$i18n.t('Admin default')}
 												/>
 											</div>
+										{:else}
+											<div
+												class="grid min-h-8 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 px-1 text-xs sm:grid-cols-[8rem_minmax(0,1fr)]"
+											>
+												<span class="text-base-600 dark:text-base-400">{$i18n.t('Realtime Voice')}</span>
+												<span class="text-base-500 dark:text-base-400">
+													{$i18n.t('Requires Realtime call mode (Admin Settings > Audio > Voice calls).')}
+												</span>
+											</div>
 										{/if}
 										<VoiceAvatarSettings
 											bind:value={voiceAvatar}

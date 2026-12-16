@@ -13,6 +13,8 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 
 - **Configuration summary consistency.** Indent model identity settings beneath the model header, retain the custom description override, present KnowledgeBase attachments in an expandable in-page panel, and show count-based configuration summaries in individual, administrator default, system-task and chat controls. Keep the existing selection handlers, permission checks and default inheritance semantics.
 
+- **Model configuration readability.** Use single-column feature, built-in tool and tool preauthorization controls; show enabled Built-in Tools as a tool count. Keep Tool Preauthorization visible when its controls are permitted but no tools are eligible, and explain when Realtime Voice is unavailable because Standard call mode is selected. Preserve upstream model navigation, visibility conditions for individual controls and the existing voice and tool configuration semantics.
+
 ### Fixed
 
 - **Local Office document extraction — upstream backport.** Use the upstream DOCX and PPTX XML extraction implementations from dev revision b8a52ca31e5f, retaining the existing LangChain Document interface and file dispatch. Preserve other local loaders, external extraction options and existing dependencies. Manufacturing and document-level runtime verification are pending.

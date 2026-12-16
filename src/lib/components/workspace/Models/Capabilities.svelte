@@ -95,8 +95,8 @@
 	export let defaultFeatureIds: string[] = [];
 	export let builtinTools: Record<string, boolean> = {};
 	export let disabled = false;
-	// The individual model editor presents chat-start activation under Tools.
-	// Admin Model Defaults retains the existing combined presentation.
+	// Model and administrator default editors present chat-start activation under Tools.
+	// Keep the combined presentation for legacy consumers.
 	export let displayMode: 'combined' | 'capabilities' | 'preauthorization' = 'combined';
 	const featureKeys = [
 		'web_search',
@@ -116,6 +116,8 @@
 	$: visibleCapabilities = availableCapabilities.filter(
 		(key) => $visibleControls[`model_editor.capabilities.${key}`]
 	);
+	// Show the section even when there are no eligible tools, but respect intentional control hiding.
+	$: preauthorizationVisible = featureKeys.some((key) => $visibleControls[`model_editor.defaults.${key}`]);
 	$: visibleDefaults = availableFeatures.filter(
 		(key) => $visibleControls[`model_editor.defaults.${key}`]
 	);
@@ -127,7 +129,7 @@
 </script>
 
 {#snippet defaultToggles()}
-	<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+	<div class="flex flex-col">
 		{#each visibleDefaults as key}
 			<ModelSettingToggle
 				label={capabilityLabels[key].label}
@@ -164,7 +166,7 @@
 				: $i18n.t('{{count}} Features', { count: visibleCapabilities.filter((key) => effectiveCapabilities[key]).length })}
 		>
 			{#if visibleCapabilities.length > 0}
-				<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+				<div class="flex flex-col">
 					{#each visibleCapabilities as key}
 						<ModelSettingToggle
 							label={capabilityLabels[key].label}
@@ -189,13 +191,19 @@
 		</ModelSettingsSection>
 	{/if}
 
-	{#if displayMode === 'preauthorization' && visibleDefaults.length > 0}
+	{#if displayMode === 'preauthorization' && preauthorizationVisible}
 		<ModelSettingsSection
 			label={$i18n.t('Tool Preauthorization')}
 			description={$i18n.t('Choose which available tools start enabled in new chats. Existing tool approvals and permissions still apply.')}
 			summary={$i18n.t('{{count}} Enabled', { count: visibleDefaults.filter((key) => defaultFeatureIds.includes(key)).length })}
 		>
-			{@render defaultToggles()}
+			{#if visibleDefaults.length > 0}
+				{@render defaultToggles()}
+			{:else}
+				<p class="px-1 py-1 text-xs text-base-500 dark:text-base-400">
+					{$i18n.t('No tools are currently available for preauthorization. Enable an applicable feature in the system and model settings first.')}
+				</p>
+			{/if}
 		</ModelSettingsSection>
 	{/if}
 

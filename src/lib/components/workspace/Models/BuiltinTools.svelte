@@ -150,9 +150,11 @@
 	<ModelSettingsSection
 		label={$i18n.t('settings.admin.models.builtinTools.title')}
 		description={$i18n.t(
-			'Choose which built-in tools this model can use when Builtin Tools is enabled.'
+			'Choose which built-in tools this model can use when Built-in Tools is enabled.'
 		)}
-		summary={$i18n.t('{{count}} Enabled', { count: enabledCount })}
+		summary={enabledCount === 1
+			? $i18n.t('{{count}} Tool', { count: 1 })
+			: $i18n.t('{{count}} Tools', { count: enabledCount })}
 	>
 		<!-- Previous labels retained for i18n extraction:
 		{$i18n.t('All allowed')}
@@ -164,7 +166,7 @@
 		{$i18n.t('Assistance')}
 		{$i18n.t('Work')}
 		-->
-		<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+		<div class="flex flex-col">
 			{#each allTools.filter((key) => $visibleControls[`model_editor.tools.${key}`]) as key}
 				<ModelSettingToggle
 					label={toolLabels[key].label}
