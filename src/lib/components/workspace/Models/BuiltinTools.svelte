@@ -127,7 +127,7 @@
 	);
 
 	export let builtinTools: Record<string, boolean> = {};
-	export let capabilities: Record<string, boolean> = {};
+	export let capabilities: Partial<Record<string, boolean>> = {};
 	export let disabled = false;
 	$: enabledTools = allTools.filter((key) => builtinTools[key] ?? key !== 'visualizations');
 

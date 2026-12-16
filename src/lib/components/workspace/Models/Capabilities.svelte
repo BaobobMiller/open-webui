@@ -9,7 +9,7 @@
 
 	const i18n: Writable<i18nType> = getContext('i18n');
 
-	let capabilityLabels;
+	let capabilityLabels: Record<string, { label: string; description: string; enabled?: boolean }>;
 	$: capabilityLabels = {
 		vision: {
 			label: $i18n.t('settings.admin.models.capabilities.vision.label'),
