@@ -3,7 +3,7 @@
 #     Creator(s): Baobob Miller & ChatGPT                                                         #
 # ============================================================================================== #
 # test_toolBackports.py                           tests/gen1/tools                               #
-# (Rev. v1.0.4-alpha)                                                                             #
+# (Rev. v1.0.5-alpha)                                                                             #
 # Creation: (2026-12-15)                          Last Revision: (2026-12-15)                     #
 # By: Baobob Miller & ChatGPT                     By: Baobob Miller & ChatGPT                     #
 #                                                                                                #
@@ -17,6 +17,8 @@ import json
 import runpy
 import re
 import inspect
+import asyncio
+import time
 import unittest
 from pathlib import Path
 
@@ -29,7 +31,7 @@ def source_functions(path, names, namespace):
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     functions = [
         node for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name in names
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in names
     ]
     if {node.name for node in functions} != set(names):
         raise AssertionError("Missing production function")
@@ -169,6 +171,61 @@ class ToolBackportTests(unittest.TestCase):
             "q": {"description": "Search historical weather observations"},
         }}})
         self.assertIn("historical weather observations", text)
+
+    def test_reported_browser_envelope_reaches_execution(self):
+        prepare = runpy.run_path(str(BACKEND / "utils/tool_calling.py"))["prepare_tool_call"]
+        approvals = []
+        calls = []
+
+        async def approve(form_data, metadata, call, tool, params):
+            approvals.append(dict(params))
+            return False
+
+        async def updated(function, extra_params):
+            return function
+
+        async def open_url_in_browser(url, new_tab=False):
+            calls.append((url, new_tab))
+            return {"success": True}
+
+        ns = source_functions(
+            BACKEND / "utils/middleware.py",
+            {"execute_tool_call", "_is_tool_result_error"},
+            {"prepare_tool_call": prepare, "requires_tool_approval": approve,
+             "get_updated_tool_function": updated, "JSONCodec": json, "Any": object, "time": time},
+        )
+        schema = {"type": "object", "properties": {
+            "url": {"type": "string"}, "new_tab": {"type": "boolean"},
+        }, "required": ["url"]}
+        metadata = {"tools": {"open_url_in_browser": {
+            "spec": {"parameters": schema}, "callable": open_url_in_browser,
+        }}}
+        url = "https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=power%201200w"
+        markdown_url = "[" + url + "](" + url.replace("&", "\\&") + ")"
+        for args in [{"url": url}, {"tool_name": "open_url_in_browser", "params": json.dumps({"url": markdown_url})},
+                     {"tool_name": "open_url_in_browser", "params": json.dumps({"new_tab": True, "url": markdown_url})}]:
+            call = {"name": "open_url_in_browser", "arguments": json.dumps(args)}
+            params, result, _, _ = asyncio.run(ns["execute_tool_call"]({}, metadata, None, call))
+            expected = json.loads(args["params"]) if "params" in args else args
+            self.assertEqual(params, expected)
+            self.assertEqual(approvals[-1], expected)
+            self.assertTrue(result["success"])
+            self.assertEqual(call["status"], "completed")
+        self.assertEqual(calls, [(url, False), (markdown_url, False), (markdown_url, True)])
+        call = {"name": "open_url_in_browser", "arguments": json.dumps({"tool_name": "fetch_page", "params": "{}"})}
+        _, result, _, _ = asyncio.run(ns["execute_tool_call"]({}, metadata, None, call))
+        self.assertIn("different target", result)
+        self.assertEqual(call["status"], "failed")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(approvals), 3)
+
+    def test_preserve_legitimate_dispatch_shaped_parameters(self):
+        prepare = runpy.run_path(str(BACKEND / "utils/tool_calling.py"))["prepare_tool_call"]
+        arguments = {"tool_name": "another", "params": "{}"}
+        call = {"name": "inspect_dispatch", "arguments": json.dumps(arguments)}
+        schema = {"properties": {"tool_name": {"type": "string"}, "params": {"type": "string"}}}
+        self.assertIsNone(prepare(call, schema))
+        self.assertEqual(json.loads(call["arguments"]), arguments)
 
     def test_touched_backend_modules_compile(self):
         for relative in ["main.py", "socket/main.py", "utils/tools.py", "utils/tool_search.py", "utils/tool_approval.py", "utils/middleware.py", "tools/builtin.py"]:

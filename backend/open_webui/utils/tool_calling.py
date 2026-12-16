@@ -326,6 +326,18 @@ def prepare_tool_call(call, schema=None, *, display_labels=False, approval_revie
             approval = arguments.pop('__approval__')
             valid = isinstance(approval, dict) and set(approval) == {'required'} and type(approval['required']) is bool
             call['permission_review'] = {'engine': '', 'required': approval['required'] if valid else True}
+        # Some models invoke the target by name but send the dispatcher's argument envelope.
+        # Recover only an unambiguous same-target envelope; never redirect to another tool.
+        properties = (schema or {}).get('properties')
+        if (
+            isinstance(properties, dict)
+            and not {'tool_name', 'params'}.intersection(properties)
+            and set(arguments) == {'tool_name', 'params'}
+            and call.get('name') not in (None, '', 'call_tool')
+        ):
+            if arguments['tool_name'] != call['name']:
+                raise ValueError('Tool argument envelope names a different target; no tool was executed.')
+            arguments = parse_arguments(arguments['params'])
         arguments = normalize_arguments(arguments, schema)
     except ValueError as exc:
         return f'Error: {exc} Correct the arguments before retrying.'

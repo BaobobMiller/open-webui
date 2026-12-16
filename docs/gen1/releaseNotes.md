@@ -11,6 +11,8 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 
 ### Fixed
 
+- **Browser-tool argument delivery.** Recover a same-target dispatch argument envelope before schema filtering, reproducing the Qwen 2.5 14B browser-tool failure reported against Build 38. Preserve legitimate envelope-shaped schemas and reject mismatched targets. Isolated execution regression coverage; actual browser navigation and model acceptance still pending.
+
 - **Tool documentation and discovery.** Preserve authored tool descriptions, recognize reST, Google and NumPy parameter documentation, remove internal required parameters from public schemas, index parameter descriptions during keyword discovery, and clarify built-in web search and page retrieval guidance. Runtime acceptance pending.
 
 - **Request-local tool discovery.** Clear previous deferred-tool manifests and metadata before resolving tools, replace the server-resolved registry even when empty, and exclude absent tools from deferred discovery. Discovery instructions discourage repeated calls to unavailable names. Explicit caller-supplied tool schemas remain unchanged. Runtime acceptance pending.
