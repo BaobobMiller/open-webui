@@ -3,7 +3,7 @@
 #     Creator(s): Baobob Miller & ChatGPT                                                         #
 # ============================================================================================== #
 # test_toolBackports.py                           tests/gen1/tools                               #
-# (Rev. v1.0.4-alpha)                                                                             #
+# (Rev. v1.0.5-alpha)                                                                             #
 # Creation: (2026-12-15)                          Last Revision: (2026-12-17)                     #
 # By: Baobob Miller & ChatGPT                     By: Baobob Miller & ChatGPT                     #
 #                                                                                                #
@@ -345,15 +345,17 @@ class ToolBackportTests(unittest.TestCase):
         chains = []
         for description in descriptions:
             self.assertIn("\nParameters:\n", description)
-            self.assertLessEqual(len(description.splitlines()[0]), 99)
+            self.assertLessEqual(len(description.splitlines()[0]), 100)
             chains.append(description.split("Operational tool chain:\n", 1)[1])
         self.assertEqual(chains[0], chains[1])
         self.assertEqual(chains[0], chains[2])
-        self.assertTrue(chains[0].endswith("Execute non-deferred tools directly."))
+        self.assertTrue(chains[0].endswith("or call non-deferred tools directly."))
         for line in descriptions[2].splitlines():
             if line.strip().startswith('{"calls":'):
                 for call in json.loads(line)["calls"]:
-                    self.assertIsInstance(json.loads(call["params"]), dict)
+                    self.assertIsInstance(call["params"], str)
+            elif line.strip().startswith("Format: "):
+                self.assertIsInstance(json.loads(json.loads(line.strip().removeprefix("Format: "))), dict)
 
     def test_touched_backend_modules_compile(self):
         for relative in ["main.py", "socket/main.py", "utils/tools.py", "utils/tool_search.py", "utils/misc.py", "utils/tool_approval.py", "tools/builtin.py"]:

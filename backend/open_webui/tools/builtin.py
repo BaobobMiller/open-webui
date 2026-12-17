@@ -3867,7 +3867,7 @@ async def search_tools(
     __user__: dict = None,
 ) -> str:
     """
-    Discover available tools by keyword or name; use learn_tool_usage for complete usage instructions.
+    Use search_tools to find relevant tools; use learn_tool_usage for their complete usage instructions.
 
     Purpose: Discover available tools and identify those capable of performing a particular task.
 
@@ -3895,7 +3895,7 @@ async def search_tools(
     Operational tool chain:
         search_tools : Locate appropriate tools as needed.
         learn_tool_usage : Retrieve complete descriptions and usage instructions using the exact names of tools.
-        call_tool : Execute deferred tools according to their instructions. Execute non-deferred tools directly.
+        call_tool : Execute deferred tools according to their instructions, or call non-deferred tools directly.
     :param query: Keywords, exact tool name or wildcard name pattern.
     """
     from open_webui.utils.tool_search import (
@@ -3939,21 +3939,21 @@ async def learn_tool_usage(
     2. Retrieve instructions for multiple tools -
        {"tool_names": ["search_web", "fetch_url"]}
 
-    Parameters:
-        tool_names: Required array of strings. One or more exact tool names.
-
     Each result contains:
         name: The exact name of the tool.
         description: The complete description and usage instructions.
         parameters: The tool's parameter definitions.
         deferred: true - Execute using call_tool/false - Execute the tool directly.
 
+    Parameters:
+        tool_names: Required array of strings. One or more exact tool names.
+
     Unavailable tool names are returned separately.
 
     Operational tool chain:
         search_tools : Locate appropriate tools as needed.
         learn_tool_usage : Retrieve complete descriptions and usage instructions using the exact names of tools.
-        call_tool : Execute deferred tools according to their instructions. Execute non-deferred tools directly.
+        call_tool : Execute deferred tools according to their instructions, or call non-deferred tools directly.
     :param tool_names: One or more exact tool names.
     """
     from open_webui.utils.tool_search import available_tool_specs, learn_tool_definitions
