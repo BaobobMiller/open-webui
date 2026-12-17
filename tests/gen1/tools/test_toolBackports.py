@@ -3,7 +3,7 @@
 #     Creator(s): Baobob Miller & ChatGPT                                                         #
 # ============================================================================================== #
 # test_toolBackports.py                           tests/gen1/tools                               #
-# (Rev. v1.0.2-alpha)                                                                             #
+# (Rev. v1.0.3-alpha)                                                                             #
 # Creation: (2026-12-15)                          Last Revision: (2026-12-17)                     #
 # By: Baobob Miller & ChatGPT                     By: Baobob Miller & ChatGPT                     #
 #                                                                                                #
@@ -140,8 +140,7 @@ class ToolBackportTests(unittest.TestCase):
             BACKEND / "utils/misc.py", {"bm25_scores"},
             {"math": math, "Counter": Counter, "Sequence": Sequence},
         )
-        ns.update(re=re, regex=regex, stemmer=stemmer, unicodedata=unicodedata,
-                  DEFAULT_SEARCH_COUNT=5, MAX_SEARCH_COUNT=20)
+        ns.update(re=re, regex=regex, stemmer=stemmer, unicodedata=unicodedata)
         exec(compile(ast.Module(body=assignments, type_ignores=[]), "<tokenizer>", "exec"), ns)
         source_functions(BACKEND / "utils/tool_search.py",
                          {"tokenize", "_document_text", "search_deferred_tools"}, ns)
@@ -169,8 +168,8 @@ class ToolBackportTests(unittest.TestCase):
             {"math": math, "Counter": Counter, "Sequence": Sequence},
         )
         ns.update(fnmatch=fnmatch, JSONCodec=json, Config=Config,
-                  DEFAULT_SEARCH_COUNT=5, MAX_SEARCH_COUNT=20, LISTING_DESCRIPTION_MAX_CHARS=100,
-                  tokenize=lambda text: re.findall(r"\w+", (text or "").lower()))
+                  LISTING_DESCRIPTION_MAX_CHARS=100,
+                  tokenize=lambda text: re.findall(r"\w+", (text or "").lower().replace("_", " ")))
         source_functions(utils, {"rank_deferred_tools", "search_deferred_tools", "_document_text",
                          "abbreviate_tool_description", "available_tool_specs", "summarize_tool_matches",
                          "learn_tool_definitions", "build_deferred_tools_listing"}, ns)
@@ -189,8 +188,8 @@ class ToolBackportTests(unittest.TestCase):
                     "tool_search_extra_specs": {"filter_tool": {"name": "filter_tool", "description": "Direct filter tool"}}}
 
         async def check():
-            async def search(query, count=5):
-                return json.loads(await builtin["search_tools"](query, count, __metadata__=metadata))
+            async def search(query):
+                return json.loads(await builtin["search_tools"](query, __metadata__=metadata))
             async def learn(names):
                 return json.loads(await builtin["learn_tool_usage"](names, __metadata__=metadata))
 
@@ -199,7 +198,13 @@ class ToolBackportTests(unittest.TestCase):
             self.assertEqual([x["name"] for x in inventory["tools"]], sorted(set(tools) | {"filter_tool"}))
             self.assertEqual(len((await search("Search*"))["tools"]), 31)
             self.assertEqual([x["name"] for x in (await search("*web*"))["tools"]], ["search_web"])
-            self.assertEqual(len((await search("search_item_0?"))["tools"]), 10)
+            self.assertEqual((await search("search_item_0?*"))["tools"], [])
+            self.assertEqual((await search("search_item_[01]*"))["tools"], [])
+            ranked = (await search("search"))["tools"]
+            self.assertEqual(len(ranked), 31)
+            self.assertEqual({x["name"] for x in ranked}, {"search_web", *[f"search_item_{i:02d}" for i in range(30)]})
+            with self.assertRaises(TypeError):
+                await builtin["search_tools"]("search", count=1, __metadata__=metadata)
             self.assertEqual((await search(""))["tools"], [])
             self.assertEqual((await search("missing*"))["tools"], [])
             match = (await search("search_web"))["tools"][0]
@@ -217,6 +222,67 @@ class ToolBackportTests(unittest.TestCase):
             self.assertIn("error", await learn([]))
             self.assertNotIn("deferred", schema)
         with patch.dict(sys.modules, {"open_webui.utils.tool_search": module}):
+            asyncio.run(check())
+
+    def test_semantic_search_returns_all_ranked_matches(self):
+        from collections import OrderedDict
+        import hashlib
+
+        class Config:
+            @staticmethod
+            async def get_many(*keys):
+                values = {
+                    "chat.tool_search.decisions.api_base_url": "https://example.invalid",
+                    "chat.tool_search.decisions.api_key": "",
+                    "chat.tool_search.decisions.model": "test",
+                    "chat.tool_search.decisions.threshold": 0.5,
+                    "chat.tool_search.decisions.prompt": "test",
+                    "chat.tool_search.structured_outputs.model": "test",
+                    "rag.embedding_query_prefix": "",
+                    "rag.embedding_content_prefix": "",
+                }
+                return {key: values[key] for key in keys}
+
+        candidates = {f"tool_{i:02d}": {"description": str(i)} for i in range(30)}
+        decision_scores = {name: i / 30 for i, name in enumerate(candidates)}
+        async def post(*args):
+            return decision_scores
+        decision_ns = source_functions(
+            BACKEND / "utils/tool_search.py", {"search_tools_with_decisions"},
+            {"Config": Config, "math": math, "asyncio": asyncio, "DECISIONS_BATCH_SIZE": 400,
+             "ToolSearchError": ValueError, "validate_decisions_config": lambda *args: None,
+             "build_decisions_payload": lambda *args: {}, "post_decisions": post,
+             "post_structured_outputs": post, "parse_decision_scores": lambda result, names: result},
+        )
+        # More than 20 qualifying results, plus three below the existing relevance threshold.
+        decision_scores.update({name: 0.5 + i / 60 for i, name in enumerate(candidates) if i >= 3})
+        expected = sorted(list(candidates)[3:], key=lambda name: (-decision_scores[name], name))
+
+        class Vectors(list):
+            @property
+            def shape(self):
+                return (len(self), 1)
+
+        async def embed(texts, **kwargs):
+            return Vectors([[float(text)] for text in texts])
+
+        retrieval = types.ModuleType("open_webui.retrieval.utils")
+        retrieval.cosine_similarity = lambda query, documents: [row[0] for row in documents]
+        request = types.SimpleNamespace(app=types.SimpleNamespace(state=types.SimpleNamespace(EMBEDDING_FUNCTION=embed)))
+        embedding_ns = source_functions(
+            BACKEND / "utils/tool_search.py", {"search_tools_with_embeddings"},
+            {"Config": Config, "ToolSearchError": ValueError, "validate_embedding_vectors": lambda vectors, *args: vectors,
+             "EMBEDDING_CACHE_SIZE": 2048, "OrderedDict": OrderedDict, "hashlib": hashlib,
+             "semantic_tool_text": lambda name, spec: spec["description"]},
+        )
+
+        async def check():
+            for engine in ("decisions", "structured_outputs"):
+                self.assertEqual(await decision_ns["search_tools_with_decisions"]("query", candidates, engine), expected)
+            self.assertEqual(await embedding_ns["search_tools_with_embeddings"](
+                "0", candidates, request, types.SimpleNamespace(id="test")), list(reversed(candidates)))
+
+        with patch.dict(sys.modules, {"open_webui.retrieval.utils": retrieval}):
             asyncio.run(check())
 
     def test_three_stage_registration_and_collision(self):

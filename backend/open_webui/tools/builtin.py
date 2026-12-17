@@ -3862,34 +3862,46 @@ async def update_skill_files(
 
 async def search_tools(
     query: str,
-    count: int = 5,
     __metadata__: dict = None,
     __request__: Request = None,
     __user__: dict = None,
 ) -> str:
     """
-    Find tools by keyword, exact name or wildcard; use learn_tool_usage to read full instructions.
+    Use search_tools to find relevant tools; use learn_tool_usage for their complete usage instructions.
 
-    Purpose and prerequisites: discover available direct and deferred tools by capability or name.
-    Search before concluding a capability is unavailable.
+    Purpose: Discover available tools and identify those capable of performing
+    a particular task.
 
-    Parameters: query is a nonempty keyword query, exact tool name, or name wildcard pattern.
-    Use "*" for a complete inventory, "search*" for a prefix, "*web*" for a substring,
-    and "?" for a single character. Wildcards match names case-insensitively.
-    Count limits ranked keyword results only (default 5, maximum 20); exact and wildcard matches are not truncated.
+    Basic usage: Select the search method appropriate to your objective:
 
-    Operational sequence: identify the capability, search, examine the returned names and abbreviated
-    descriptions, then call learn_tool_usage with the exact names needed. Read the complete instructions
-    before invoking unfamiliar tools. Execute deferred tools via call_tool; invoke direct tools normally.
+    1. List all available tools -
+       Use "*" to retrieve a complete list of available tools. {"query": "*"}
 
-    Results: JSON with matching names, abbreviated descriptions, and a deferred flag indicating invocation mode.
+    2. Keyword Search -
+       Enter keywords describing the functionality you require. {"query": "web search"}
+       Matching tools are returned in order of relevance without truncation.
 
-    Errors and recovery: an empty query is not a list request; use "*". If keyword search returns no
-    matches, refine the keywords or use a name wildcard. Never invent tool names or arguments.
+    3. Name Search -
+       Enter the complete name of the tool. {"query": "search_web"}
+       OR
+       Use "*" to represent any number of characters in a tool's name.
+       Find names beginning with "search": {"query": "search*"}
+       Find names containing "web": {"query": "*web*"}
 
-    :param query: Nonempty keywords, exact tool name, or wildcard name pattern (* or ?).
-    :param count: Maximum ranked keyword matches (default 5, maximum 20); ignored for exact and wildcard searches.
-    :return: JSON with matching tool names, abbreviated descriptions and deferred flags, not full definitions.
+    Each result contains:
+        name: The exact name of the tool.
+        description: An abbreviated description of its functionality.
+        deferred: true - Execute using call_tool.
+                  false - Execute the tool directly.
+
+    Operational tool chain:
+        search_tools     : Locate appropriate tools.
+        learn_tool_usage : Retrieve complete descriptions and usage instructions
+                           using the exact names of the discovered tools.
+        call_tool        : Execute deferred tools according to their instructions,
+                           or call non-deferred tools directly.
+
+    :param query: Required. Keywords, exact tool name or wildcard name pattern.
     """
     from open_webui.utils.tool_search import (
         ToolSearchError, available_tool_specs, rank_deferred_tools, summarize_tool_matches,
@@ -3903,7 +3915,6 @@ async def search_tools(
         matches = await rank_deferred_tools(
             query,
             candidates,
-            count,
             request=__request__,
             user=UserModel(**__user__) if __user__ else None,
         )

@@ -27,8 +27,6 @@ from snowballstemmer import stemmer
 SEARCH_TOOL_NAME = 'search_tools'
 LEARN_TOOL_NAME = 'learn_tool_usage'
 CALL_TOOL_NAME = 'call_tool'
-MAX_SEARCH_COUNT = 20
-DEFAULT_SEARCH_COUNT = 5
 EMBEDDING_CACHE_SIZE = 2048
 DECISIONS_BATCH_SIZE = 400
 LISTING_DESCRIPTION_MAX_CHARS = 100
@@ -346,7 +344,7 @@ def _document_text(name: str, spec: dict) -> str:
     return ' '.join([name, str(spec.get('description') or ''), *properties.keys()])
 
 
-def search_deferred_tools(query: str, candidates: dict[str, dict], count: int = DEFAULT_SEARCH_COUNT) -> list[str]:
+def search_deferred_tools(query: str, candidates: dict[str, dict]) -> list[str]:
     """Rank candidate tools (name -> spec) against the query; an exact tool name wins outright."""
     query = (query or '').strip()
     if query in candidates:
@@ -367,7 +365,7 @@ def search_deferred_tools(query: str, candidates: dict[str, dict], count: int = 
     }
 
     ranked = sorted((name for name in names if scores[name] > 0), key=lambda name: (-scores[name], name))
-    return ranked[: max(1, min(count, MAX_SEARCH_COUNT))]
+    return ranked
 
 
 class ToolSearchError(ValueError):
@@ -519,7 +517,7 @@ async def post_structured_outputs(request, payload: dict, model_id: str, user) -
 
 
 async def search_tools_with_decisions(
-    query: str, candidates: dict[str, dict], count: int, engine: str = 'decisions', request=None, user=None
+    query: str, candidates: dict[str, dict], engine: str = 'decisions', request=None, user=None
 ) -> list[str]:
     # Structured Outputs asks a connected model the same questions, so threshold and prompt are shared.
     config = await Config.get_many(
@@ -557,9 +555,7 @@ async def search_tools_with_decisions(
         raise ToolSearchError('Tool search timed out.') from None
     except (aiohttp.ClientError, JSONCodec.JSONDecodeError):
         raise ToolSearchError('Decisions API returned an invalid response or could not be reached.') from None
-    return [name for name in sorted(scores, key=lambda name: (-scores[name], name)) if scores[name] >= threshold][
-        :count
-    ]
+    return [name for name in sorted(scores, key=lambda name: (-scores[name], name)) if scores[name] >= threshold]
 
 
 def validate_embedding_vectors(vectors, count: int, dimensions: int | None = None):
@@ -580,7 +576,7 @@ def validate_embedding_vectors(vectors, count: int, dimensions: int | None = Non
         raise ToolSearchError('Embedding search received invalid vectors.') from None
 
 
-async def search_tools_with_embeddings(query: str, candidates: dict[str, dict], count: int, request, user) -> list[str]:
+async def search_tools_with_embeddings(query: str, candidates: dict[str, dict], request, user) -> list[str]:
     from open_webui.retrieval.utils import cosine_similarity
 
     embedding_function = getattr(request.app.state, 'EMBEDDING_FUNCTION', None) if request else None
@@ -623,31 +619,29 @@ async def search_tools_with_embeddings(query: str, candidates: dict[str, dict], 
                 cache.popitem(last=False)
     documents = validate_embedding_vectors([vectors[name] for name in names], len(names), query_vector.shape[1])
     scores = cosine_similarity(query_vector[0], documents)
-    return [name for name, _ in sorted(zip(names, scores, strict=True), key=lambda item: (-float(item[1]), item[0]))][
-        :count
-    ]
+    return [name for name, _ in sorted(zip(names, scores, strict=True), key=lambda item: (-float(item[1]), item[0]))]
 
 
 async def rank_deferred_tools(
-    query: str, candidates: dict[str, dict], count: int = DEFAULT_SEARCH_COUNT, *, request=None, user=None
+    query: str, candidates: dict[str, dict], *, request=None, user=None
 ) -> list[str]:
     query = (query or '').strip()
     if not query or not candidates:
         return []
     if query in candidates:
         return [query]
-    if '*' in query or '?' in query:
-        pattern = query.casefold()
+    if '*' in query:
+        # Only '*' is a wildcard in tool discovery; escape other fnmatch metacharacters.
+        pattern = query.casefold().replace('[', '[[]').replace('?', '[?]')
         return sorted(name for name in candidates if fnmatch.fnmatchcase(name.casefold(), pattern))
-    count = max(1, min(count, MAX_SEARCH_COUNT))
     engine = await Config.get('chat.tool_search.engine', 'bm25')
     if engine == 'bm25':
-        return search_deferred_tools(query, candidates, count)
+        return search_deferred_tools(query, candidates)
     if engine in ('decisions', 'structured_outputs'):
-        return await search_tools_with_decisions(query, candidates, count, engine, request, user)
+        return await search_tools_with_decisions(query, candidates, engine, request, user)
     if engine == 'embeddings':
         try:
-            return await search_tools_with_embeddings(query, candidates, count, request, user)
+            return await search_tools_with_embeddings(query, candidates, request, user)
         except ToolSearchError:
             raise
         except Exception:
