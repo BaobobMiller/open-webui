@@ -197,17 +197,33 @@ async def apply_tool_search(
         'spec': {
             'name': CALL_TOOL_NAME,
             'description': (
-                'Execute deferred tools after search_tools discovery and learn_tool_usage instruction retrieval.\n\n'
-                'Purpose and prerequisites: invoke one or more deferred tools using their complete definitions. '
-                'Use search_tools if the capability is unknown; use learn_tool_usage with exact tool names '
-                'to read instructions before executing unfamiliar tools.\n'
-                'Parameters: calls is a non-empty array; each entry contains tool_name (exact name) and '
-                'params (JSON-encoded object of that tool\'s arguments). Use "{}" for no arguments.\n'
-                'Operational sequence: batch independent calls; wait for dependent results before the next call. '
-                'Invoke directly available tools normally.\n'
-                'Results: each call retains its individual approvals and results; execution is not atomic.\n'
-                'Errors and recovery: inspect each result and correct invalid arguments or rediscover an unavailable '
-                'tool. Do not invoke discovery or learning tools through call_tool.'
+                "Execute one or more deferred tools according to their usage instructions.\n"
+                "\n"
+                "Purpose: Execute deferred tools using their exact names and required parameters.\n"
+                "\n"
+                "Basic usage:\n"
+                "\n"
+                "1. Execute a single deferred tool -\n"
+                "   {\"calls\": [{\"tool_name\": \"tool_name\", \"params\": \"{\\\"parameter_name\\\": \\\"parameter_value\\\"}\"}]}\n"
+                "\n"
+                "2. Execute multiple independent deferred tools -\n"
+                "   {\"calls\": [{\"tool_name\": \"tool_name1\", \"params\": \"{\\\"parameter_name1\\\": \\\"parameter_value1\\\"}\"}, {\"tool_name\": \"tool_name2\", \"params\": \"{\\\"parameter_name2\\\": \\\"parameter_value2\\\"}\"}]}\n"
+                "\n"
+                "If a tool requires results from another tool, wait for those results before executing it. Invoke discovery and learning tools directly, not through call_tool.\n"
+                "\n"
+                "Parameters:\n"
+                "calls: Required array of objects. One or more deferred tool calls.\n"
+                "    tool_name: Required string. Exact name of the deferred tool.\n"
+                "    params: Required string. JSON-encoded object containing the tool's arguments.\n"
+                "        Format: \"{\\\"parameter_name\\\": \\\"parameter_value\\\"}\"\n"
+                "        Use \"{}\" for tools requiring no arguments.\n"
+                "\n"
+                "Results: Each call retains its individual approvals and results. Inspect each result before proceeding.\n"
+                "\n"
+                "Operational tool chain:\n"
+                "search_tools : Locate appropriate tools as needed.\n"
+                "learn_tool_usage : Retrieve complete descriptions and usage instructions using the exact names of tools.\n"
+                "call_tool : Execute deferred tools according to their instructions. Execute non-deferred tools directly."
             ),
             'strict': True,
             'parameters': {

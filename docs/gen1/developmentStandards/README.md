@@ -171,11 +171,14 @@ A tool description must be written for both discovery and correct operation. Def
 
 The remainder of the description must contain the operational instructions that the AI receives when it searches for and reads the full definition. Use the following consistent structure, omitting sections that are genuinely inapplicable:
 
-- **Purpose and prerequisites:** when to use the tool, required state, identifiers and prior operations.
-- **Parameters:** each parameter's purpose, supported values, units, required or optional status, defaults and relationships to other parameters. Keep the actual parameter schema consistent with these instructions.
-- **Operational sequence:** name the exact tools in the appropriate order, including the starting tool, which returned values must be passed to subsequent calls, when to wait for results, and any necessary decision points. Name optional dependencies with “if available”; do not presume they exist.
-- **Results:** explain the returned data, identifiers, statuses and what constitutes successful completion.
-- **Errors and recovery:** explain meaningful errors, how to proceed or recover, and applicable best practices. Do not confuse a pending operation with a completed failure.
+- **Introduction:** a concise, self-contained statement of functionality; do not repeat the tool's own name merely to identify it.
+- **Purpose:** additional explanation, required state, identifiers and prerequisites where necessary.
+- **Basic usage:** calling formats, examples where beneficial, and necessary error or recovery guidance. Do not confuse a pending operation with a completed failure.
+- **Parameters:** list each parameter as `name: Required/Optional type. Explanation.` Include supported values, units, defaults and relationships where applicable. Indent subordinate parameters beneath their parent. Keep the actual parameter schema consistent; retain concise Python :param metadata separately where required for schema generation.
+- **Results:** explain returned data, identifiers, statuses and what constitutes successful completion.
+- **Operational tool chain:** the final entry in the model-visible description. Use the same wording and sequence in every tool participating in the chain, including the starting tool, which returned values are needed, when to wait, and any necessary decision points. Name optional dependencies with “if available”; do not presume they exist.
+
+Avoid redundant wording, unnecessary alignment spaces and irrelevant examples. Use generic argument formats when specific tool or task examples could misdirect the AI. The operational chain must be identical across participating descriptions, not independently paraphrased.
 
 Parameter descriptions must support correct execution, not be rewritten as a keyword discovery index. The existing lexical index of tool names, descriptions and parameter names is retained; do not expand it to parameter descriptions as part of this change. No new runtime dependency-management mechanism is authorized by this description standard.
 

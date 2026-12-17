@@ -3,7 +3,7 @@
 #     Creator(s): Baobob Miller & ChatGPT                                                         #
 # ============================================================================================== #
 # test_toolBackports.py                           tests/gen1/tools                               #
-# (Rev. v1.0.3-alpha)                                                                             #
+# (Rev. v1.0.4-alpha)                                                                             #
 # Creation: (2026-12-15)                          Last Revision: (2026-12-17)                     #
 # By: Baobob Miller & ChatGPT                     By: Baobob Miller & ChatGPT                     #
 #                                                                                                #
@@ -327,6 +327,33 @@ class ToolBackportTests(unittest.TestCase):
                 self.assertEqual(set(collision), {name})
         with patch.dict(sys.modules, {"open_webui.utils.tools": utilities, "open_webui.tools.builtin": builtin}):
             asyncio.run(check())
+
+    def test_model_visible_tool_chain_descriptions_match(self):
+        parser = source_functions(BACKEND / "utils/tools.py", {"parse_description"}, {"re": re})["parse_description"]
+        builtin = ast.parse((BACKEND / "tools/builtin.py").read_text(encoding="utf-8"))
+        descriptions = [parser(ast.get_docstring(node, clean=False)) for node in builtin.body
+                        if isinstance(node, ast.AsyncFunctionDef) and node.name in {"search_tools", "learn_tool_usage"}]
+        search = ast.parse((BACKEND / "utils/tool_search.py").read_text(encoding="utf-8"))
+        register = next(node for node in search.body if isinstance(node, ast.AsyncFunctionDef) and node.name == "apply_tool_search")
+        for node in ast.walk(register):
+            if isinstance(node, ast.Dict):
+                entries = {key.value: value for key, value in zip(node.keys, node.values)
+                           if isinstance(key, ast.Constant)}
+                if isinstance(entries.get("name"), ast.Name) and entries["name"].id == "CALL_TOOL_NAME":
+                    descriptions.append(ast.literal_eval(entries["description"]))
+        self.assertEqual(len(descriptions), 3)
+        chains = []
+        for description in descriptions:
+            self.assertIn("\nParameters:\n", description)
+            self.assertLessEqual(len(description.splitlines()[0]), 99)
+            chains.append(description.split("Operational tool chain:\n", 1)[1])
+        self.assertEqual(chains[0], chains[1])
+        self.assertEqual(chains[0], chains[2])
+        self.assertTrue(chains[0].endswith("Execute non-deferred tools directly."))
+        for line in descriptions[2].splitlines():
+            if line.strip().startswith('{"calls":'):
+                for call in json.loads(line)["calls"]:
+                    self.assertIsInstance(json.loads(call["params"]), dict)
 
     def test_touched_backend_modules_compile(self):
         for relative in ["main.py", "socket/main.py", "utils/tools.py", "utils/tool_search.py", "utils/misc.py", "utils/tool_approval.py", "tools/builtin.py"]:
