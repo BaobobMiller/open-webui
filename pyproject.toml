@@ -103,6 +103,7 @@ dependencies = [
     "opencv-python-headless==4.13.0.92",
     "rapidocr==3.10.0",
     "rank-bm25==0.2.2",
+    "snowballstemmer==3.2.1",
 
     "onnxruntime==1.26.0",
     "faster-whisper==1.2.1",
