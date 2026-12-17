@@ -32,7 +32,7 @@
 		? '/workspace/skills'
 		: ''}
 	countKind="skills"
-	variant="dropdown"
+	variant="expanded"
 	on:select={(e) => {
 		selectedSkillIds = selectedSkillIds.includes(e.detail.id)
 			? selectedSkillIds.filter((id) => id !== e.detail.id)

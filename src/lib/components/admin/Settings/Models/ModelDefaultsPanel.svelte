@@ -179,12 +179,13 @@
 
 <div class="shrink-0 -mx-1">
 	<button
-		class="flex w-full items-center justify-between gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal text-base-600 focus-visible:outline focus-visible:outline-2 dark:text-base-400"
+		class="flex w-full items-center justify-start gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal text-base-600 focus-visible:outline focus-visible:outline-2 dark:text-base-400"
 		type="button"
 		aria-expanded={expanded}
 		on:click={() => (expanded = !expanded)}
 	>
 		<ModelSettingsLabel
+			heading
 			label={$i18n.t('settings.admin.models.defaults.modelDefaults.label')}
 			description={$i18n.t(
 				'Set default capabilities, parameters, and prompt suggestions for models. Individual model settings can override these defaults.'
@@ -202,7 +203,7 @@
 			<div class="space-y-0 ps-3">
 				<div>
 					<button
-						class="flex w-full items-center justify-between gap-2 rounded-md px-1 py-1.5 text-start font-normal focus-visible:outline focus-visible:outline-2"
+						class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start font-normal focus-visible:outline focus-visible:outline-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
 						type="button"
 						aria-expanded={showCapabilities}
 						on:click={() => {
@@ -217,7 +218,7 @@
 								)}
 							/>
 						</span>
-						<span class="ms-auto text-xs text-base-900 dark:text-base-100">{$i18n.t('{{count}} Configured', { count: enabledCapabilities.length })}</span>
+						<span class="min-w-0 text-xs text-base-900 dark:text-base-100">{$i18n.t('{{count}} Configured', { count: enabledCapabilities.length })}</span>
 						<ChevronRight
 							className={`size-3 text-base-400 transition-transform ${showCapabilities ? 'rotate-90' : ''}`}
 						/>
@@ -240,7 +241,7 @@
 
 				<ModelSettingsSection
 					label={$i18n.t('Tools')}
-					summary={$i18n.t('{{builtIn}} Built-in · {{custom}} Custom', { builtIn: defaultCapabilities.builtin_tools ? builtinToolCount : 0, custom: customToolCount })}
+					summary={$i18n.t('{{builtIn}} Built-in - {{custom}} Custom', { builtIn: defaultCapabilities.builtin_tools ? builtinToolCount : 0, custom: customToolCount })}
 					group
 					open={true}
 				>
@@ -270,7 +271,7 @@
 
 				<div>
 					<button
-						class="flex w-full items-center justify-between gap-2 rounded-md px-1 py-1.5 text-start font-normal focus-visible:outline focus-visible:outline-2"
+						class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start font-normal focus-visible:outline focus-visible:outline-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
 						type="button"
 						aria-expanded={showParameters}
 						on:click={() => {
@@ -285,7 +286,7 @@
 								)}
 							/>
 						</span>
-						<span class="ms-auto text-xs text-base-900 dark:text-base-100">{modifiedParamCount ? $i18n.t('{{count}} Modified', { count: modifiedParamCount }) : $i18n.t('Default')}</span>
+						<span class="min-w-0 text-xs text-base-900 dark:text-base-100">{modifiedParamCount ? $i18n.t('{{count}} Modified', { count: modifiedParamCount }) : $i18n.t('Default')}</span>
 						<ChevronRight
 							className={`size-3 text-base-400 transition-transform ${showParameters ? 'rotate-90' : ''}`}
 						/>
@@ -305,7 +306,7 @@
 
 				<div>
 					<button
-						class="flex w-full items-center justify-between gap-2 rounded-md px-1 py-1.5 text-start font-normal focus-visible:outline focus-visible:outline-2"
+						class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start font-normal focus-visible:outline focus-visible:outline-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
 						type="button"
 						aria-expanded={showPromptSuggestions}
 						on:click={() => {
@@ -320,7 +321,7 @@
 								)}
 							/>
 						</span>
-						<span class="ms-auto text-xs text-base-900 dark:text-base-100">{useDefaultPromptSuggestions ? $i18n.t('Default') : promptSuggestions.length === 1 ? $i18n.t('{{count}} Prompt', { count: 1 }) : $i18n.t('{{count}} Prompts', { count: promptSuggestions.length })}</span>
+						<span class="min-w-0 text-xs text-base-900 dark:text-base-100">{useDefaultPromptSuggestions ? $i18n.t('Default') : promptSuggestions.length === 1 ? $i18n.t('{{count}} Prompt', { count: 1 }) : $i18n.t('{{count}} Prompts', { count: promptSuggestions.length })}</span>
 						<ChevronRight
 							className={`size-3 text-base-400 transition-transform ${showPromptSuggestions ? 'rotate-90' : ''}`}
 						/>

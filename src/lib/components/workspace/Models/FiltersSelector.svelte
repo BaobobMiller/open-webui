@@ -37,7 +37,7 @@
 	emptyHint={$i18n.t('Add filters in the Functions workspace.')}
 	workspaceHref={$user?.role === 'admin' ? '/settings/admin/functions' : ''}
 	countKind="filters"
-	variant="dropdown"
+	variant="expanded"
 	on:select={(e) => {
 		selectedFilterIds = selectedFilterIds.includes(e.detail.id)
 			? selectedFilterIds.filter((id) => id !== e.detail.id)

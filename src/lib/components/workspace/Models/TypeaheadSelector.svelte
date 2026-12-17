@@ -2,7 +2,7 @@
 	import ModelSettingsLabel from './ModelSettingsLabel.svelte';
 	import { resolveLocalizedResource } from '$lib/utils/localizedContent';
 	import { createEventDispatcher, getContext, tick } from 'svelte';
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
+	import ModelPickerPresentation from './ModelPickerPresentation.svelte';
 	import Search from '$lib/components/icons/Search.svelte';
 	import ChevronRight from '$lib/components/icons/ChevronRight.svelte';
 	import TTSVoiceInput from './TTSVoiceInput.svelte';
@@ -34,7 +34,7 @@
 	export let className = 'w-full';
 	export let selectedIds: string[] | null = null;
 	export let defaultIds: string[] | null = null;
-	export let variant: 'inline' | 'dropdown' = 'inline';
+	export let variant: 'inline' | 'dropdown' | 'expanded' = 'inline';
 	export let countKind: 'tools' | 'skills' | 'filters' | 'actions' | 'models' | null = null;
 	export let selectedCount = 0;
 
@@ -48,7 +48,7 @@
 	}>();
 	let value = '';
 	let show = false;
-	let dropdown: Dropdown;
+	let dropdown: ModelPickerPresentation;
 	let inputElement: HTMLInputElement | null = null;
 	let valueElement: HTMLElement | null = null;
 
@@ -92,7 +92,7 @@
 		.slice(0, 3)
 		.map((item) => resolveLocalizedResource(item, $i18n.language))
 		.join(', ');
-	$: if (variant === 'dropdown' && show) {
+	$: if ((variant === 'dropdown' || variant === 'expanded') && show) {
 		tick().then(() => inputElement?.focus());
 	}
 
@@ -117,9 +117,10 @@
 	};
 </script>
 
-{#if variant === 'dropdown'}
-	<Dropdown
+{#if variant === 'dropdown' || variant === 'expanded'}
+	<ModelPickerPresentation
 		bind:this={dropdown}
+		inline={variant === 'expanded'}
 		anchorElement={valueElement}
 		bind:show
 		onOpenChange={(state) => {
@@ -133,6 +134,7 @@
 			type="button"
 			{disabled}
 			aria-expanded={show}
+			on:click={() => { if (variant === 'expanded' && !disabled) show = !show; }}
 			aria-label={label ? undefined : triggerLabel || placeholder}
 			class={label
 				? 'grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal disabled:cursor-default sm:grid-cols-[8rem_minmax(0,1fr)_auto]'
@@ -151,13 +153,13 @@
 							>+{selectedItems.length - 3}</span
 						>{/if}
 				</span>
-				<ChevronRight className="size-3 text-base-400" />
+				<ChevronRight className="size-3 shrink-0 text-base-400 transition-transform {variant === 'expanded' && show ? 'rotate-90' : ''}" />
 			{:else}<span class="truncate">{triggerLabel || placeholder}</span>{/if}
 		</button>
 
 		<div slot="content">
 			<div
-				class="flex w-96 max-w-[calc(100vw-2rem)] flex-col rounded-xl border border-base-200 bg-base-0 p-1 text-base-900 shadow-lg dark:border-base-800 dark:bg-base-850 dark:text-base-100"
+				class="flex flex-col text-base-900 dark:text-base-100 {variant === 'expanded' ? 'w-full min-w-0' : 'w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850'}"
 			>
 				<div class="flex items-center gap-2 px-2 py-1">
 					<Search className="size-3.5 text-base-500" />
@@ -173,7 +175,7 @@
 					/>
 				</div>
 
-				<div class="flex max-h-64 flex-col gap-0.5 overflow-y-auto">
+				<div class="flex min-w-0 flex-col gap-0.5 {variant === 'expanded' ? '' : 'max-h-64 overflow-y-auto'}">
 					{#if selectedIds !== null && matchedItems.some((item) => !item.is_global)}
 						<button
 							type="button"
@@ -304,7 +306,7 @@
 				</div>
 			</div>
 		</div>
-	</Dropdown>
+	</ModelPickerPresentation>
 {:else}
 	<div class="mb-1 block">
 		<TTSVoiceInput

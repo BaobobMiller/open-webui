@@ -1,18 +1,19 @@
 <!-- ============================================================================== -->
-<!-- GEN 1 — KnowledgeBase selection presentation                                   -->
-<!-- Creator(s): Baobob Miller & ChatGPT                                             -->
+<!-- GEN 1 — Model configuration picker presentation                                -->
+<!--     Creator(s): Baobob Miller & ChatGPT                                        -->
 <!-- ============================================================================== -->
-<!-- KnowledgeSelectorPresentation.svelte                    workspace/Models/Knowledge -->
-<!-- (Rev. v0.1.0-alpha)                                                             -->
-<!-- Creation: (2026-12-16)                  Last Revision: (2026-12-16)             -->
-<!-- By: Baobob Miller & ChatGPT             By: Baobob Miller & ChatGPT             -->
+<!-- ModelPickerPresentation.svelte                                workspace/Models -->
+<!-- (Rev. v0.1.1-alpha)                                                            -->
+<!-- Creation: (2026-12-16)                             Last Revision: (2026-12-16) -->
+<!-- By: Baobob Miller & ChatGPT                        By: Baobob Miller & ChatGPT -->
 <!--                                                                                -->
 <!-- Description:                                                                   -->
-<!--   Present the existing knowledge selection content in an expanded model row      -->
-<!--   or retain the existing anchored dropdown for other callers.                  -->
+<!--     Present existing selection content in an expanded model configuration row  -->
+<!--     or retain the existing anchored dropdown for other callers.                -->
 <!-- ============================================================================== -->
 <script lang="ts">
 	import Dropdown from '$lib/components/common/Dropdown.svelte';
+	import { tick } from 'svelte';
 
 	export let inline = false;
 	export let show = false;
@@ -28,8 +29,11 @@
 	}
 
 	export const close = () => {
-		if (inline) show = false;
-		else dropdown?.close();
+		if (inline) {
+			show = false;
+			// Return keyboard focus to the row after closing an in-page picker.
+			void tick().then(() => anchorElement?.closest('button')?.focus());
+		} else dropdown?.close();
 	};
 </script>
 

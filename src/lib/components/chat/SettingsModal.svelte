@@ -215,7 +215,7 @@
 		[]
 	);
 	const settingGroupHeadingClass = (first: boolean) =>
-		`flex w-full items-center justify-between gap-2 shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 text-start bao-settings-group-heading ${
+		`flex w-full items-center justify-start gap-1.5 shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 text-start bao-settings-group-heading ${
 			first ? 'mt-0.5' : 'mt-2'
 		} mb-0.5`;
 
@@ -831,7 +831,7 @@
 				class="tabs scrollbar-none max-h-[35dvh] md:max-h-none flex min-w-0 flex-1 min-h-0 overflow-x-hidden overflow-y-auto flex-col p-1 ps-0 md:px-2 gap-px"
 			>
 				{#if listedPersonalSettings.length > 0}
-					<button type="button" class="flex w-full shrink-0 items-center justify-between gap-2 px-2 py-1 text-xs font-semibold text-start" aria-expanded={personalScopeOpen || !!search} on:click={() => (personalScopeOpen = !personalScopeOpen)}>
+					<button type="button" class="flex w-full shrink-0 items-center justify-start gap-1.5 px-2 py-1 text-xs font-semibold text-start" aria-expanded={personalScopeOpen || !!search} on:click={() => (personalScopeOpen = !personalScopeOpen)}>
 						<span class="min-w-0 break-words">{accountSettingsName}</span>
 						<ChevronRight className="size-3 shrink-0 {personalScopeOpen || search ? 'rotate-90' : ''}" />
 					</button>
@@ -998,7 +998,7 @@
 					></div>
 
 					<div role="group" aria-label={$i18n.t('Admin')} class="flex flex-col gap-px min-w-0">
-						<button type="button" class="flex w-full shrink-0 items-center justify-between gap-2 px-2 py-1 text-xs font-semibold text-start" aria-expanded={adminScopeOpen || !!search} on:click={() => (adminScopeOpen = !adminScopeOpen)}>
+						<button type="button" class="flex w-full shrink-0 items-center justify-start gap-1.5 px-2 py-1 text-xs font-semibold text-start" aria-expanded={adminScopeOpen || !!search} on:click={() => (adminScopeOpen = !adminScopeOpen)}>
 							<span>{$i18n.t('Admin')}</span>
 							<ChevronRight className="size-3 shrink-0 {adminScopeOpen || search ? 'rotate-90' : ''}" />
 						</button>
@@ -1025,7 +1025,7 @@
 									}}
 								>
 									<span>{$i18n.t('Legacy')}</span>
-									<span class="ms-auto flex size-3.5 shrink-0 items-center justify-center">
+									<span class="flex size-3.5 shrink-0 items-center justify-center">
 										<ChevronRight
 											className="size-2.5 transition-transform duration-75 {legacyTabsOpen
 												? 'rotate-90'

@@ -14,6 +14,7 @@
 {#if collapsible}
 	<ModelSettingsSection
 		label={title}
+		heading
 		summary={configured ? `${configured} ${$i18n.t('settings configured')}` : ''}
 	>
 		<div class="flex flex-col gap-2">
@@ -22,7 +23,7 @@
 	</ModelSettingsSection>
 {:else}
 	<section class="min-w-0">
-		{#if title}<h3 class={headingClass}>{title}</h3>{/if}
+		{#if title}<h3 class="{headingClass} underline underline-offset-4">{title}</h3>{/if}
 		<div class="flex flex-col gap-2 {title ? 'bao-nested' : ''}"><slot /></div>
 	</section>
 {/if}

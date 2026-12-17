@@ -9,20 +9,21 @@
 	export let open = false;
 	// Top-level Workspace groups keep the existing editors mounted while collapsed.
 	export let group = false;
+	export let heading = false;
 </script>
 
 <details bind:open class="group/setting min-w-0">
 	<summary
-		class="cursor-pointer list-none items-center gap-2 rounded-md px-1 py-1.5 focus-visible:outline focus-visible:outline-2 [&::-webkit-details-marker]:hidden {group
-			? 'flex justify-between text-[0.8125rem] font-[450] text-base-900 dark:text-base-100'
+		class="cursor-pointer list-none items-center gap-2 rounded-md px-1 py-1.5 focus-visible:outline focus-visible:outline-2 [&::-webkit-details-marker]:hidden {group && !summary
+			? 'flex justify-start text-[0.8125rem] font-[450] text-base-900 dark:text-base-100'
 			: 'grid grid-cols-[7rem_minmax(0,1fr)_auto] text-xs font-normal sm:grid-cols-[8rem_minmax(0,1fr)_auto]'}"
 	>
-		<span class="text-base-800 dark:text-base-200 {group ? 'min-w-0 flex-1' : ''}"
-			><ModelSettingsLabel {label} {description} /></span
+		<span class="text-base-800 dark:text-base-200 {group ? 'min-w-0 text-[0.8125rem] font-[450]' : ''}"
+			><ModelSettingsLabel {label} {description} heading={group || heading} /></span
 		>
 		{#if !group || summary}
 			<slot name="summary">
-				<span class="min-w-0 truncate text-base-900 dark:text-base-100" title={summaryTitle || summary}>{summary}</span>
+				<span class="min-w-0 {group ? 'break-words' : 'truncate'} text-base-900 dark:text-base-100" title={summaryTitle || summary}>{summary}</span>
 			</slot>
 		{/if}
 		<ChevronRight

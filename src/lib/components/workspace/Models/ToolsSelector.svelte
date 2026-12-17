@@ -38,7 +38,7 @@
 		? '/workspace/tools'
 		: ''}
 	countKind="tools"
-	variant="dropdown"
+	variant="expanded"
 	on:select={(e) => {
 		selectedToolIds = selectedToolIds.includes(e.detail.id)
 			? selectedToolIds.filter((id) => id !== e.detail.id)

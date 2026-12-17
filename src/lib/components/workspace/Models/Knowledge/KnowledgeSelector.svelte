@@ -5,7 +5,7 @@
 
 	import { decodeString } from '$lib/utils';
 
-	import KnowledgeSelectorPresentation from './KnowledgeSelectorPresentation.svelte';
+	import ModelPickerPresentation from '../ModelPickerPresentation.svelte';
 	import Search from '$lib/components/icons/Search.svelte';
 	import Database from '$lib/components/icons/Database.svelte';
 	import PageEdit from '$lib/components/icons/PageEdit.svelte';
@@ -21,7 +21,7 @@
 	export let align: 'start' | 'end' = 'start';
 	export let selectedItems = [];
 	export let inline = false;
-	let dropdown: KnowledgeSelectorPresentation;
+	let dropdown: ModelPickerPresentation;
 	export const close = () => dropdown.close();
 	export let disabled = false;
 	let inputElement: HTMLInputElement | null = null;
@@ -111,7 +111,7 @@
 	});
 </script>
 
-<KnowledgeSelectorPresentation
+<ModelPickerPresentation
 	bind:this={dropdown}
 	{inline}
 	{anchorElement}
@@ -135,7 +135,7 @@
 	<slot />
 	<div
 		slot="content"
-		class="flex flex-col text-base-900 dark:text-base-100 {inline ? 'w-full min-w-0 rounded-lg border border-base-100 p-1 dark:border-base-800' : 'w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850'}"
+		class="flex flex-col text-base-900 dark:text-base-100 {inline ? 'w-full min-w-0' : 'w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850'}"
 	>
 		<div class="flex items-center gap-2 px-2 py-1">
 			<Search className="size-3.5 text-base-500" />
@@ -148,7 +148,7 @@
 				placeholder={$i18n.t('Search knowledge')}
 			/>
 		</div>
-		<div class="max-h-72 overflow-y-auto">
+		<div class={inline ? 'min-w-0' : 'max-h-72 overflow-y-auto'}>
 			{#if selectedItems.length && $$slots.selected}
 				<div class="px-2 py-1 text-[0.6875rem] text-base-500 dark:text-base-400">
 					{$i18n.t('Selected')}
@@ -200,4 +200,4 @@
 			<slot name="actions" />
 		</div>
 	</div>
-</KnowledgeSelectorPresentation>
+</ModelPickerPresentation>
