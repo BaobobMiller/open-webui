@@ -3869,8 +3869,7 @@ async def search_tools(
     """
     Use search_tools to find relevant tools; use learn_tool_usage for their complete usage instructions.
 
-    Purpose: Discover available tools and identify those capable of performing
-    a particular task.
+    Purpose: Discover available tools and identify those capable of performing a particular task.
 
     Basic usage: Select the search method appropriate to your objective:
 
@@ -3878,28 +3877,22 @@ async def search_tools(
        Use "*" to retrieve a complete list of available tools. {"query": "*"}
 
     2. Keyword Search -
-       Enter keywords describing the functionality you require. {"query": "web search"}
-       Matching tools are returned in order of relevance without truncation.
+       Enter keywords describing the functionality you require. {"query": "web search"} Matching tools are returned in order of relevance without truncation.
 
     3. Name Search -
-       Enter the complete name of the tool. {"query": "search_web"}
-       OR
-       Use "*" to represent any number of characters in a tool's name.
+       Enter the complete name of the tool. {"query": "search_web"} OR Use "*" to represent any number of characters in a tool's name.
        Find names beginning with "search": {"query": "search*"}
        Find names containing "web": {"query": "*web*"}
 
     Each result contains:
         name: The exact name of the tool.
         description: An abbreviated description of its functionality.
-        deferred: true - Execute using call_tool.
-                  false - Execute the tool directly.
+        deferred: true - Execute using call_tool/false - Execute the tool directly.
 
     Operational tool chain:
-        search_tools     : Locate appropriate tools.
-        learn_tool_usage : Retrieve complete descriptions and usage instructions
-                           using the exact names of the discovered tools.
-        call_tool        : Execute deferred tools according to their instructions,
-                           or call non-deferred tools directly.
+        search_tools : Locate appropriate tools as needed.
+        learn_tool_usage : Retrieve complete descriptions and usage instructions using the exact names of tools.
+        call_tool : Execute deferred tools according to their instructions. Execute non-deferred tools directly.
 
     :param query: Required. Keywords, exact tool name or wildcard name pattern.
     """
@@ -3932,26 +3925,32 @@ async def learn_tool_usage(
     __metadata__: dict = None,
 ) -> str:
     """
-    Learn exact-name tool instructions after search_tools; execute deferred tools using call_tool.
+    Use to retrieve complete usage instructions for one or more tools.
 
-    Purpose and prerequisites: read complete operational instructions and parameter schemas for available
-    tools. Discover names with search_tools or use exact names you already know.
+    Purpose: Retrieve complete tool descriptions, operational instructions and parameter definitions without executing the tools.
 
-    Parameters: tool_names is a nonempty list of exact tool names. Include all tools needed for the
-    operational chain. Wildcards and keyword queries belong in search_tools, not here.
+    Basic usage:
 
-    Operational sequence: retrieve the definitions, read prerequisites, parameters, tool chains and
-    recovery instructions; then invoke deferred tools through call_tool with the exact names and
-    JSON-encoded parameter objects. Invoke direct tools normally. Wait for dependent results.
+    1. Retrieve instructions for a single tool -
+       {"tool_names": ["search_web"]}
 
-    Results: JSON containing full definitions with deferred flags and an unavailable list of unmatched names.
-    No tool is executed by learning its usage.
+    2. Retrieve instructions for multiple tools -
+       {"tool_names": ["search_web", "fetch_url"]}
 
-    Errors and recovery: if a name is unavailable, search_tools can locate alternatives. Do not infer
-    missing arguments or invent tool definitions.
+    Each result contains:
+        name: The exact name of the tool.
+        description: The complete description and usage instructions.
+        parameters: The tool's parameter definitions.
+        deferred: true - Execute using call_tool/false - Execute the tool directly.
 
-    :param tool_names: Nonempty list of exact available tool names; use search_tools for wildcard or keyword discovery.
-    :return: Full tool definitions including parameter schemas, deferred flags, and unavailable names.
+    Unavailable tool names are returned separately.
+
+    Operational tool chain:
+        search_tools : Locate appropriate tools as needed.
+        learn_tool_usage : Retrieve complete descriptions and usage instructions using the exact names of tools.
+        call_tool : Execute deferred tools according to their instructions. Execute non-deferred tools directly.
+
+    :param tool_names: Required. List of exact tool names.
     """
     from open_webui.utils.tool_search import available_tool_specs, learn_tool_definitions
 
