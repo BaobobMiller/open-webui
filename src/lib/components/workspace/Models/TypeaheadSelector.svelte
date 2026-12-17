@@ -77,13 +77,13 @@
 	].map((id) => items.find((item) => item.id === id) ?? { id, name: id });
 	$: selectedCount = selectedItems.length;
 	$: countLabels = {
-		tools: selectedCount === 1 ? $i18n.t('{{count}} Tool', { count: selectedCount }) : $i18n.t('{{count}} Tools', { count: selectedCount }),
-		skills: selectedCount === 1 ? $i18n.t('{{count}} Skill', { count: selectedCount }) : $i18n.t('{{count}} Skills', { count: selectedCount }),
-		filters: selectedCount === 1 ? $i18n.t('{{count}} Filter', { count: selectedCount }) : $i18n.t('{{count}} Filters', { count: selectedCount }),
-		actions: selectedCount === 1 ? $i18n.t('{{count}} Action', { count: selectedCount }) : $i18n.t('{{count}} Actions', { count: selectedCount }),
-		models: selectedCount === 1 ? $i18n.t('{{count}} Model', { count: selectedCount }) : $i18n.t('{{count}} Models', { count: selectedCount })
+		tools: selectedCount === 0 ? $i18n.t('No Tools Selected') : selectedCount === 1 ? $i18n.t('{{count}} Tool', { count: selectedCount }) : $i18n.t('{{count}} Tools', { count: selectedCount }),
+		skills: selectedCount === 0 ? $i18n.t('No Skills Selected') : selectedCount === 1 ? $i18n.t('{{count}} Skill', { count: selectedCount }) : $i18n.t('{{count}} Skills', { count: selectedCount }),
+		filters: selectedCount === 0 ? $i18n.t('No Filters Selected') : selectedCount === 1 ? $i18n.t('{{count}} Filter', { count: selectedCount }) : $i18n.t('{{count}} Filters', { count: selectedCount }),
+		actions: selectedCount === 0 ? $i18n.t('No Actions Selected') : selectedCount === 1 ? $i18n.t('{{count}} Action', { count: selectedCount }) : $i18n.t('{{count}} Actions', { count: selectedCount }),
+		models: selectedCount === 0 ? $i18n.t('No Models Selected') : selectedCount === 1 ? $i18n.t('{{count}} Model', { count: selectedCount }) : $i18n.t('{{count}} Models', { count: selectedCount })
 	};
-	$: sortedItems = [...matchedItems].sort(
+	$: sortedItems = variant === 'expanded' ? matchedItems : [...matchedItems].sort(
 		(a, b) =>
 			Number(b.is_global || selectedIds?.includes(b.id) || false) -
 			Number(a.is_global || selectedIds?.includes(a.id) || false)
@@ -213,22 +213,7 @@
 									selectItem(item);
 								}}
 							>
-								<span
-									class="flex min-w-0 flex-1 items-baseline gap-1.5"
-									title={itemDescription || undefined}
-								>
-									<span class="max-w-full shrink-0 truncate"
-										>{resolveLocalizedResource(item, $i18n.language)}</span
-									>
-									{#if itemDescription}
-										<span class="min-w-0 truncate text-base-500 dark:text-base-400"
-											>{itemDescription}</span
-										>
-									{/if}
-								</span>
-								{#if item.is_global}<span class="text-[0.6875rem] text-base-500"
-										>{$i18n.t('Global')}</span
-									>{/if}
+								<span class="flex size-3.5 shrink-0 items-center justify-center" aria-hidden="true">
 								{#if item.is_global || (selectedIds !== null && selectedIds.includes(item.id))}
 									<svg
 										class="size-3.5 shrink-0 text-base-500 dark:text-base-400"
@@ -246,6 +231,24 @@
 										/>
 									</svg>
 								{/if}
+								</span>
+								<span
+									class="flex min-w-0 flex-1 items-baseline gap-1.5 overflow-hidden"
+									title={itemDescription || undefined}
+								>
+									<span class="min-w-0 max-w-full shrink-0 truncate"
+										>{resolveLocalizedResource(item, $i18n.language)}</span
+									>
+									{#if itemDescription}
+										<span class="min-w-0 truncate text-base-500 dark:text-base-400"
+											>{itemDescription}</span
+										>
+									{/if}
+								</span>
+								{#if item.is_global}<span class="shrink-0 text-[0.6875rem] text-base-500"
+										>{$i18n.t('Global')}</span
+									>{/if}
+
 							</button>
 							{#if defaultIds !== null && item.meta?.toggle && (item.is_global || selectedIds?.includes(item.id))}
 								<div class="pb-1 ps-5 pe-1">

@@ -1847,7 +1847,7 @@
 									{/if}
 									<ModelSettingsSection
 										label={$i18n.t('Tools')}
-										summary={$i18n.t('{{builtIn}} Built-in - {{custom}} Custom', { builtIn: capabilities.builtin_tools ? builtinToolCount : 0, custom: customToolCount })}
+										summary={(capabilities.builtin_tools ? builtinToolCount : 0) + customToolCount === 0 ? $i18n.t('None Selected') : $i18n.t('{{builtIn}} Built-in - {{custom}} Custom', { builtIn: capabilities.builtin_tools ? builtinToolCount : 0, custom: customToolCount })}
 										group
 										open={true}
 									>

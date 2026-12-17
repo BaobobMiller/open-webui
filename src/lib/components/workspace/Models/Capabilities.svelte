@@ -161,7 +161,9 @@
 			description={displayMode === 'combined'
 				? $i18n.t('Choose which features are available for this model, and which start enabled in new chats.')
 				: $i18n.t('Choose which features are available for this model.')}
-			summary={visibleCapabilities.filter((key) => effectiveCapabilities[key]).length === 1
+			summary={visibleCapabilities.filter((key) => effectiveCapabilities[key]).length === 0
+				? $i18n.t('No Features Selected')
+				: visibleCapabilities.filter((key) => effectiveCapabilities[key]).length === 1
 				? $i18n.t('{{count}} Feature', { count: 1 })
 				: $i18n.t('{{count}} Features', { count: visibleCapabilities.filter((key) => effectiveCapabilities[key]).length })}
 		>
@@ -195,7 +197,11 @@
 		<ModelSettingsSection
 			label={$i18n.t('Tool Preauthorization')}
 			description={$i18n.t('Choose which available tools start enabled in new chats. Existing tool approvals and permissions still apply.')}
-			summary={$i18n.t('{{count}} Enabled', { count: visibleDefaults.filter((key) => defaultFeatureIds.includes(key)).length })}
+			summary={visibleDefaults.length === 0
+				? $i18n.t('None Applicable')
+				: visibleDefaults.every((key) => !defaultFeatureIds.includes(key))
+					? $i18n.t('None Selected')
+					: $i18n.t('{{count}} Enabled', { count: visibleDefaults.filter((key) => defaultFeatureIds.includes(key)).length })}
 		>
 			{#if visibleDefaults.length > 0}
 				{@render defaultToggles()}

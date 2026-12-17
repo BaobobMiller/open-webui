@@ -152,7 +152,9 @@
 		description={$i18n.t(
 			'Choose which built-in tools this model can use when Built-in Tools is enabled.'
 		)}
-		summary={enabledCount === 1
+		summary={enabledCount === 0
+			? $i18n.t('No Tools Selected')
+			: enabledCount === 1
 			? $i18n.t('{{count}} Tool', { count: 1 })
 			: $i18n.t('{{count}} Tools', { count: enabledCount })}
 	>

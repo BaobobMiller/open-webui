@@ -6,14 +6,7 @@
 
 	import KnowledgeSelector from './Knowledge/KnowledgeSelector.svelte';
 	import FileItemModal from '$lib/components/common/FileItemModal.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ChatBubble from '$lib/components/icons/ChatBubble.svelte';
-	import Database from '$lib/components/icons/Database.svelte';
-	import DocumentPage from '$lib/components/icons/DocumentPage.svelte';
-	import Folder from '$lib/components/icons/Folder.svelte';
-	import PageEdit from '$lib/components/icons/PageEdit.svelte';
-	import XMark from '$lib/components/icons/XMark.svelte';
 
 	import { uploadFile } from '$lib/apis/files';
 
@@ -186,6 +179,7 @@
 		anchorElement={valueElement}
 		bind:show={showPicker}
 		inline
+		checkmarkSelection
 		{selectedItems}
 		{disabled}
 		on:select={(e) => {
@@ -195,6 +189,15 @@
 			) {
 				selectedItems = [...selectedItems, e.detail];
 			}
+		}}
+		on:deselect={(e) => {
+			if (!disabled) selectedItems = selectedItems.filter((_, idx) => idx !== e.detail);
+		}}
+		on:edit={(e) => {
+			if (disabled) return;
+			selectedItemIdx = e.detail;
+			showPicker = false;
+			showItemModal = true;
 		}}
 	>
 		<button
@@ -218,7 +221,9 @@
 				bind:this={valueElement}
 				class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100"
 			>
-				<span class="min-w-0 truncate">{selectedItems.length === 1
+				<span class="min-w-0 truncate">{selectedItems.length === 0
+					? $i18n.t('None Selected')
+					: selectedItems.length === 1
 					? $i18n.t('{{count}} Source', { count: selectedItems.length })
 					: $i18n.t('{{count}} Sources', { count: selectedItems.length })}</span>
 				{#if selectedItems.some((item) => item.status === 'uploading')}<Spinner
@@ -227,73 +232,6 @@
 			</span>
 			<ChevronRight className="size-3 shrink-0 text-base-400 transition-transform {showPicker ? 'rotate-90' : ''}" />
 		</button>
-		<div slot="selected">
-			<div class="flex flex-col pb-1">
-				{#if selectedItems?.length > 0}
-					<div class="flex flex-col">
-						{#each selectedItems as file, fileIdx}
-							<Tooltip content={file.description || file.name || file.id}>
-								<div
-									class="flex min-h-7 w-full items-center gap-2 rounded-xl px-2 py-1 text-xs font-normal text-base-900 hover:bg-base-50 dark:text-base-100 dark:hover:bg-base-800"
-								>
-									<button
-										{disabled}
-										type="button"
-										class="flex min-w-0 flex-1 items-center gap-2 text-start"
-										aria-label={$i18n.t('Edit')}
-										on:click={() => {
-											selectedItemIdx = fileIdx;
-											showPicker = false;
-											showItemModal = true;
-										}}
-									>
-										<div class="shrink-0 text-base-500 dark:text-base-400">
-											{#if file.status === 'uploading'}
-												<Spinner className="size-3.5" />
-											{:else if file.type === 'collection'}
-												<Database className="size-3.5" />
-											{:else if file.type === 'note'}
-												<PageEdit className="size-3.5" />
-											{:else if file.type === 'chat'}
-												<ChatBubble className="size-3.5" />
-											{:else if file.type === 'folder'}
-												<Folder className="size-3.5" />
-											{:else}
-												<DocumentPage className="size-3.5" />
-											{/if}
-										</div>
-
-										<div class="min-w-0 truncate">
-											{file.name || file.id}
-										</div>
-									</button>
-
-									{#if file.status === 'uploading'}
-										<div class="shrink-0 text-base-400 dark:text-base-500">
-											{$i18n.t('Uploading')}
-										</div>
-									{/if}
-
-									<button
-										{disabled}
-										type="button"
-										class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500"
-										aria-label={$i18n.t('Remove File')}
-										on:click={() => {
-											selectedItems = selectedItems.filter((_, idx) => idx !== fileIdx);
-										}}
-									>
-										<XMark className="size-3" />
-									</button>
-								</div>
-							</Tooltip>
-						{/each}
-					</div>
-				{/if}
-
-				<!-- {knowledge} -->
-			</div>
-		</div>
 		<div slot="actions" class="flex w-full items-center gap-3">
 			{#if selectedItems.length}
 				<button

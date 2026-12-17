@@ -218,7 +218,7 @@
 								)}
 							/>
 						</span>
-						<span class="min-w-0 text-xs text-base-900 dark:text-base-100">{$i18n.t('{{count}} Configured', { count: enabledCapabilities.length })}</span>
+						<span class="min-w-0 text-xs text-base-900 dark:text-base-100">{enabledCapabilities.length === 0 ? $i18n.t('No Features Selected') : $i18n.t('{{count}} Configured', { count: enabledCapabilities.length })}</span>
 						<ChevronRight
 							className={`size-3 text-base-400 transition-transform ${showCapabilities ? 'rotate-90' : ''}`}
 						/>
@@ -241,7 +241,7 @@
 
 				<ModelSettingsSection
 					label={$i18n.t('Tools')}
-					summary={$i18n.t('{{builtIn}} Built-in - {{custom}} Custom', { builtIn: defaultCapabilities.builtin_tools ? builtinToolCount : 0, custom: customToolCount })}
+					summary={(defaultCapabilities.builtin_tools ? builtinToolCount : 0) + customToolCount === 0 ? $i18n.t('None Selected') : $i18n.t('{{builtIn}} Built-in - {{custom}} Custom', { builtIn: defaultCapabilities.builtin_tools ? builtinToolCount : 0, custom: customToolCount })}
 					group
 					open={true}
 				>

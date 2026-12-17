@@ -17,6 +17,8 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 
 - **Settings hierarchy and inline picker layout.** Place navigation expansion markers next to expandable labels, align the Tools group summary with the other configuration rows, and underline section headings rather than child setting labels. Expand existing KnowledgeBase, Skills, Filters and Custom Tools selection panels in the page; preserve popup modes for other callers and retain all selection, search, visibility, upload and management handlers.
 
+- **Narrow model selection lists.** Show fixed leading selection checkmarks, keep in-page choices in source order, and nest KnowledgeBase attachments under their source categories. Retain attachment editing, uploads, search, global filter locks and existing saved references. Use descriptive empty-selection summaries, distinguishing unavailable preauthorization from available tools that have not been preauthorized. No tool execution or availability logic changes.
+
 ### Fixed
 
 - **Local Office document extraction — upstream backport.** Use the upstream DOCX and PPTX XML extraction implementations from dev revision b8a52ca31e5f, retaining the existing LangChain Document interface and file dispatch. Preserve other local loaders, external extraction options and existing dependencies. Manufacturing and document-level runtime verification are pending.
