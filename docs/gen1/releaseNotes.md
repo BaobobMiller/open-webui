@@ -21,7 +21,7 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 
 ### Fixed
 
-- **Deferred tool discovery — upstream backport.** Search now stems English word variants and recognizes plural acronyms such as IDs and URLs without splitting them incorrectly. Use the shared Okapi BM25 implementation for lexical ranking; retain the existing exact-name priority and raw token overlap. The existing 100-character introduction, complete tool definitions, tool dispatch and availability rules remain unchanged. The Development Standards Manual defines the two-part description and operational instruction format; individual tool rewrites and generic-model runtime verification remain pending.
+- **Deferred tool discovery — upstream backport.** Search now stems English word variants and recognizes plural acronyms such as IDs and URLs without splitting them incorrectly. Use the shared Okapi BM25 implementation for lexical ranking; retain the existing exact-name priority and raw token overlap. The 100-character introduction, dispatch and availability rules remain unchanged; the subsequent three-stage discovery protocol is described under Added. The Development Standards Manual defines the two-part description and operational instruction format; individual tool rewrites and generic-model runtime verification remain pending.
 
 - **Local Office document extraction — upstream backport.** Use the upstream DOCX and PPTX XML extraction implementations from dev revision b8a52ca31e5f, retaining the existing LangChain Document interface and file dispatch. Preserve other local loaders, external extraction options and existing dependencies. Manufacturing and document-level runtime verification are pending.
 
@@ -31,5 +31,7 @@ Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47d
 - **Development manufacturing.** Revision-specific wheels are built, unit-tested, packaged, verified and published with checksums and source manifests. The package contains these cumulative GEN 1 notes as well as the original Open WebUI release history and provisional manuals. Manufacturing success does not establish browser-level acceptance.
 
 ### Added
+
+- **Three-stage tool discovery and operation.** With deferred discovery active, search_tools returns names, abbreviated descriptions and direct/deferred status. Name wildcards, including `*` to list all available tools, bypass the keyword result limit. Keyword relevance still uses the configured ranking engine and complete descriptions. Use learn_tool_usage with exact tool names to retrieve full instructions and schemas before executing deferred tools with call_tool. Preserve existing 100-character limit, tool execution, permissions, and availability. Generic-model runtime acceptance remains pending.
 
 - **Local education.** The GEN 1 Development Standards Manual and initial Educational Manual accompany the package. They document settings navigation, structural presentation, parameter controls and development conventions. The full contextual help system, appearance editor, and tool invocation/governance repairs are not yet implemented.

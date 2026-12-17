@@ -3868,20 +3868,37 @@ async def search_tools(
     __user__: dict = None,
 ) -> str:
     """
-    Discover available tools by capability and return their full definitions.
-    Pass the exact tool name when you already know it.
-    Invoke results with call_tool(calls=[{"tool_name": "exact_name", "params": "{}"}, ...]).
-    Each params value is a JSON-encoded object matching that tool's parameters.
-    Batch independent calls together. Do not call deferred tools directly by name.
+    Find tools by keyword, exact name or wildcard; use learn_tool_usage to read full instructions.
 
-    :param query: Keywords describing the capability you need (e.g. "jira create issue"), or an exact tool name
-    :param count: Maximum number of results to return (default: 5, max: 20)
-    :return: JSON with the definitions of the matching tools, which can then be invoked through call_tool
+    Purpose and prerequisites: discover available direct and deferred tools by capability or name.
+    Search before concluding a capability is unavailable.
+
+    Parameters: query is a nonempty keyword query, exact tool name, or name wildcard pattern.
+    Use "*" for a complete inventory, "search*" for a prefix, "*web*" for a substring,
+    and "?" for a single character. Wildcards match names case-insensitively.
+    Count limits ranked keyword results only (default 5, maximum 20); exact and wildcard matches are not truncated.
+
+    Operational sequence: identify the capability, search, examine the returned names and abbreviated
+    descriptions, then call learn_tool_usage with the exact names needed. Read the complete instructions
+    before invoking unfamiliar tools. Execute deferred tools via call_tool; invoke direct tools normally.
+
+    Results: JSON with matching names, abbreviated descriptions, and a deferred flag indicating invocation mode.
+
+    Errors and recovery: an empty query is not a list request; use "*". If keyword search returns no
+    matches, refine the keywords or use a name wildcard. Never invent tool names or arguments.
+
+    :param query: Nonempty keywords, exact tool name, or wildcard name pattern (* or ?).
+    :param count: Maximum ranked keyword matches (default 5, maximum 20); ignored for exact and wildcard searches.
+    :return: JSON with matching tool names, abbreviated descriptions and deferred flags, not full definitions.
     """
-    from open_webui.utils.tool_search import ToolSearchError, rank_deferred_tools
+    from open_webui.utils.tool_search import (
+        ToolSearchError, available_tool_specs, rank_deferred_tools, summarize_tool_matches,
+    )
 
-    tools = __metadata__['tools']
-    candidates = {name: tools[name]['spec'] for name in __metadata__['deferred_tools']}
+    metadata = __metadata__ or {}
+    candidates = available_tool_specs(metadata)
+    if not query or not query.strip():
+        return JSONCodec.dumps({'tools': [], 'message': 'Use a nonempty query or "*" to list all available tools.'})
     try:
         matches = await rank_deferred_tools(
             query,
@@ -3894,9 +3911,43 @@ async def search_tools(
         return JSONCodec.dumps({'error': str(error)})
     if not matches:
         return JSONCodec.dumps(
-            {'tools': [], 'message': 'No matching tools found. Try different keywords or the exact tool name.'}
+            {'tools': [], 'message': 'No matching tools found. Try different keywords or a name wildcard.'}
         )
-    return JSONCodec.dumps({'tools': [candidates[name] for name in matches]})
+    return JSONCodec.dumps({'tools': summarize_tool_matches(matches, candidates, set(metadata.get('deferred_tools') or []))})
+
+
+async def learn_tool_usage(
+    tool_names: list[str],
+    __metadata__: dict = None,
+) -> str:
+    """
+    Learn exact-name tool instructions after search_tools; execute deferred tools using call_tool.
+
+    Purpose and prerequisites: read complete operational instructions and parameter schemas for available
+    tools. Discover names with search_tools or use exact names you already know.
+
+    Parameters: tool_names is a nonempty list of exact tool names. Include all tools needed for the
+    operational chain. Wildcards and keyword queries belong in search_tools, not here.
+
+    Operational sequence: retrieve the definitions, read prerequisites, parameters, tool chains and
+    recovery instructions; then invoke deferred tools through call_tool with the exact names and
+    JSON-encoded parameter objects. Invoke direct tools normally. Wait for dependent results.
+
+    Results: JSON containing full definitions with deferred flags and an unavailable list of unmatched names.
+    No tool is executed by learning its usage.
+
+    Errors and recovery: if a name is unavailable, search_tools can locate alternatives. Do not infer
+    missing arguments or invent tool definitions.
+
+    :param tool_names: Nonempty list of exact available tool names; use search_tools for wildcard or keyword discovery.
+    :return: Full tool definitions including parameter schemas, deferred flags, and unavailable names.
+    """
+    from open_webui.utils.tool_search import available_tool_specs, learn_tool_definitions
+
+    metadata = __metadata__ or {}
+    return JSONCodec.dumps(
+        learn_tool_definitions(tool_names, available_tool_specs(metadata), set(metadata.get('deferred_tools') or []))
+    )
 
 
 # To-do tools

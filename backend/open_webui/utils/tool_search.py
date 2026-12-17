@@ -1,6 +1,7 @@
 """
 Tool search: large tool schemas are left out of the provider `tools` array. Fixed discovery instructions
-direct the model to `search_tools`, which returns matching definitions for invocation through `call_tool`.
+direct the model to `search_tools` for abbreviated results, `learn_tool_usage` for complete definitions,
+and `call_tool` for execution.
 Discovery does not change the provider `tools` array.
 """
 
@@ -24,6 +25,7 @@ from open_webui.utils.tool_calling import parse_arguments
 from snowballstemmer import stemmer
 
 SEARCH_TOOL_NAME = 'search_tools'
+LEARN_TOOL_NAME = 'learn_tool_usage'
 CALL_TOOL_NAME = 'call_tool'
 MAX_SEARCH_COUNT = 20
 DEFAULT_SEARCH_COUNT = 5
@@ -70,17 +72,57 @@ def select_deferred_tools(tools_dict: dict[str, dict], config: dict) -> list[str
     )
 
 
+def abbreviate_tool_description(spec: dict) -> str:
+    """The same normalized introduction for the manifest and search results."""
+    description = ' '.join(str(spec.get('description') or '').split())
+    # Angle brackets are dropped so a description cannot close the manifest early.
+    description = description.replace('<', '').replace('>', '')
+    if len(description) > LISTING_DESCRIPTION_MAX_CHARS:
+        description = description[: LISTING_DESCRIPTION_MAX_CHARS - 1].rstrip() + '…'
+    return description
+
+
 def build_deferred_tools_listing(tools_dict: dict[str, dict], deferred: list[str]) -> str:
     """One line per deferred tool, in sorted order so the prompt stays identical while the set is unchanged."""
     lines = []
     for name in sorted(deferred):
-        # Angle brackets are dropped so a description cannot close the manifest early.
-        description = ' '.join(str((tools_dict[name].get('spec') or {}).get('description') or '').split())
-        description = description.replace('<', '').replace('>', '')
-        if len(description) > LISTING_DESCRIPTION_MAX_CHARS:
-            description = description[: LISTING_DESCRIPTION_MAX_CHARS - 1].rstrip() + '…'
+        description = abbreviate_tool_description(tools_dict[name].get('spec') or {})
         lines.append(f'- {name}: {description}' if description else f'- {name}')
     return 'Deferred tools:\n' + '\n'.join(lines) + '\n'
+
+
+def available_tool_specs(metadata: dict) -> dict[str, dict]:
+    """Only definitions already authorized and exposed for this request; never load disabled tools."""
+    candidates = {
+        name: {**tool['spec'], 'name': name}
+        for name, tool in (metadata.get('tools') or {}).items()
+        if isinstance(tool.get('spec'), dict)
+    }
+    # Inlet-supplied direct function definitions also appear in the provider's tools array.
+    for name, spec in (metadata.get('tool_search_extra_specs') or {}).items():
+        candidates.setdefault(name, {**spec, 'name': name})
+    return candidates
+
+
+def summarize_tool_matches(matches: list[str], candidates: dict[str, dict], deferred: set[str]) -> list[dict]:
+    """Do not send full operational instructions or parameter schemas during discovery."""
+    return [
+        {'name': name, 'description': abbreviate_tool_description(candidates[name]), 'deferred': name in deferred}
+        for name in matches
+    ]
+
+
+def learn_tool_definitions(tool_names: list[str], candidates: dict[str, dict], deferred: set[str]) -> dict:
+    """Retrieve exact, currently available definitions, never wildcard or relevance matches."""
+    if not isinstance(tool_names, list) or not tool_names or any(
+        not isinstance(name, str) or not name.strip() for name in tool_names
+    ):
+        return {'error': 'Provide a non-empty list of exact tool names.'}
+    names = list(dict.fromkeys(tool_names))
+    return {
+        'tools': [{**candidates[name], 'deferred': name in deferred} for name in names if name in candidates],
+        'unavailable': [name for name in names if name not in candidates],
+    }
 
 
 async def apply_tool_search(
@@ -93,12 +135,12 @@ async def apply_tool_search(
 ) -> set[str]:
     """Add discovery and dispatch when tools can be deferred; return names to omit from provider tools."""
     names = set(tools_dict) | {(tool.get('function') or tool).get('name') for tool in extra_tools or []}
-    config = not names.intersection({SEARCH_TOOL_NAME, CALL_TOOL_NAME}) and await get_tool_search_config()
+    config = not names.intersection({SEARCH_TOOL_NAME, LEARN_TOOL_NAME, CALL_TOOL_NAME}) and await get_tool_search_config()
     deferred = select_deferred_tools(tools_dict, config) if config else []
     if not deferred:
         return set()
 
-    from open_webui.tools.builtin import search_tools
+    from open_webui.tools.builtin import learn_tool_usage, search_tools
     from open_webui.utils.tools import (
         get_async_tool_function_and_apply_extra_params,
         get_builtin_function_introspection,
@@ -106,14 +148,21 @@ async def apply_tool_search(
     )
 
     metadata['deferred_tools'] = deferred
+    metadata['tool_search_extra_specs'] = {
+        tool['function']['name']: tool['function']
+        for tool in extra_tools or []
+        if isinstance(tool.get('function'), dict) and tool['function'].get('name')
+    }
     form_data['messages'] = add_or_update_system_message(
         '<available_tools>\n'
-        f'Use `{SEARCH_TOOL_NAME}` to discover available capabilities with a short keyword query or an exact '
-        'tool name and get the full definitions of matching tools. '
-        f'Then use `{CALL_TOOL_NAME}` with a `calls` array of one or more objects, each with `tool_name` '
-        'set to the exact tool name and `params` set to a JSON-encoded object containing its arguments. '
-        'Batch independent calls together; wait for results before calling tools that depend on them. '
-        'Do not call deferred tools directly. '
+        f'Use `{SEARCH_TOOL_NAME}` to find available tools by capability keywords, exact name or wildcard '
+        'pattern (* lists every available tool). Search returns abbreviated descriptions and whether each tool is deferred. '
+        f'Use `{LEARN_TOOL_NAME}` with a tool_names array of exact names to read complete instructions and '
+        'parameter schemas; use it directly when you already know the names. '
+        f'Then use `{CALL_TOOL_NAME}` for deferred tools with a calls array of objects, each with tool_name '
+        'set to the exact tool name and params set to a JSON-encoded object containing its arguments. '
+        'Invoke directly available tools normally. Batch independent calls together; wait for results before '
+        'calling tools that depend on them. Do not call deferred tools directly. '
         'Never tell the user a capability is unavailable without searching first.\n'
         f'{build_deferred_tools_listing(tools_dict, deferred) if config["list_tools"] else ""}'
         '</available_tools>',
@@ -131,6 +180,17 @@ async def apply_tool_search(
         'spec': get_builtin_tool_spec(search_tools),
         'type': 'builtin',
     }
+    tools_dict[LEARN_TOOL_NAME] = {
+        'tool_id': f'builtin:{LEARN_TOOL_NAME}',
+        'hidden': True,
+        'callable': await get_async_tool_function_and_apply_extra_params(
+            learn_tool_usage,
+            {**(extra_params or {}), '__metadata__': metadata},
+            get_builtin_function_introspection(learn_tool_usage),
+        ),
+        'spec': get_builtin_tool_spec(learn_tool_usage),
+        'type': 'builtin',
+    }
     # Middleware resolves this before approvals and execution, preserving the target tool's behavior.
     tools_dict[CALL_TOOL_NAME] = {
         'tool_id': f'builtin:{CALL_TOOL_NAME}',
@@ -139,9 +199,17 @@ async def apply_tool_search(
         'spec': {
             'name': CALL_TOOL_NAME,
             'description': (
-                'Invoke one or more tools found by search_tools in a single batch. Each call uses the exact '
-                'tool name and a JSON object string of arguments matching its definition. Use "{}" for no '
-                'arguments. Calls keep individual approvals and results; execution is not atomic.'
+                'Execute deferred tools after search_tools discovery and learn_tool_usage instruction retrieval.\n\n'
+                'Purpose and prerequisites: invoke one or more deferred tools using their complete definitions. '
+                'Use search_tools if the capability is unknown; use learn_tool_usage with exact tool names '
+                'to read instructions before executing unfamiliar tools.\n'
+                'Parameters: calls is a non-empty array; each entry contains tool_name (exact name) and '
+                'params (JSON-encoded object of that tool\'s arguments). Use "{}" for no arguments.\n'
+                'Operational sequence: batch independent calls; wait for dependent results before the next call. '
+                'Invoke directly available tools normally.\n'
+                'Results: each call retains its individual approvals and results; execution is not atomic.\n'
+                'Errors and recovery: inspect each result and correct invalid arguments or rediscover an unavailable '
+                'tool. Do not invoke discovery or learning tools through call_tool.'
             ),
             'strict': True,
             'parameters': {
@@ -153,7 +221,7 @@ async def apply_tool_search(
                         'items': {
                             'type': 'object',
                             'properties': {
-                                'tool_name': {'type': 'string', 'description': 'Exact name from search_tools.'},
+                                'tool_name': {'type': 'string', 'description': 'Exact tool name from search_tools or learn_tool_usage.'},
                                 'params': {'type': 'string', 'description': 'JSON-encoded object of arguments.'},
                             },
                             'required': ['tool_name', 'params'],
@@ -228,8 +296,8 @@ def resolve_tool_call(tool_call: dict, tools: dict[str, dict]) -> str | None:
                 name, params = inner['tool_name'], inner['params']
         if not isinstance(name, str) or not name.strip():
             raise ValueError('tool_name must be a non-empty string.')
-        if name in {SEARCH_TOOL_NAME, CALL_TOOL_NAME}:
-            raise ValueError('call_tool cannot invoke search_tools or itself.')
+        if name in {SEARCH_TOOL_NAME, LEARN_TOOL_NAME, CALL_TOOL_NAME}:
+            raise ValueError('call_tool cannot invoke search_tools, learn_tool_usage or itself.')
         if name not in tools:
             raise ValueError(f'Tool "{name}" is not available. Search for an available tool.')
         params = parse_arguments(params)
@@ -568,6 +636,9 @@ async def rank_deferred_tools(
         return []
     if query in candidates:
         return [query]
+    if '*' in query or '?' in query:
+        pattern = query.casefold()
+        return sorted(name for name in candidates if fnmatch.fnmatchcase(name.casefold(), pattern))
     count = max(1, min(count, MAX_SEARCH_COUNT))
     engine = await Config.get('chat.tool_search.engine', 'bm25')
     if engine == 'bm25':
