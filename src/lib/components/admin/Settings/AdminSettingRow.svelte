@@ -11,7 +11,7 @@
 
 <div class="bao-setting-item">
 	<div
-		class="bao-setting-item-row group/setting-row has-[button[id$=-control]:enabled]:[&_label]:cursor-pointer has-[button[id$=-control]:disabled]:[&_label]:cursor-not-allowed flex min-h-7 items-center justify-between gap-4 {className}"
+		class="bao-setting-item-row group/setting-row has-[button[id$=-control]:enabled]:[&_label]:cursor-pointer has-[button[id$=-control]:disabled]:[&_label]:cursor-not-allowed flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-1 {className}"
 	>
 		<label
 			for={`${labelId}-control`}
@@ -21,7 +21,7 @@
 			<slot name="label">{label}</slot>
 		</label>
 	
-		<div class="min-w-0">
+		<div class="min-w-0 max-w-full shrink-0">
 			<slot {labelId} />
 		</div>
 	</div>

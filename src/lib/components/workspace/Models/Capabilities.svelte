@@ -11,6 +11,8 @@
 
 	type Capability =
 		| 'vision'
+		| 'audio_input'
+		| 'video_input'
 		| 'file_upload'
 		| 'file_context'
 		| 'web_search'
@@ -22,12 +24,23 @@
 		| 'citations'
 		| 'status_updates'
 		| 'memory'
+		| 'follow_up_generation'
+		| 'title_generation'
+		| 'tags_generation'
 		| 'builtin_tools';
 	let capabilityLabels: Record<Capability, { label: string; description: string; enabled?: boolean }>;
 	$: capabilityLabels = {
 		vision: {
 			label: $i18n.t('settings.admin.models.capabilities.vision.label'),
 			description: $i18n.t('settings.admin.models.capabilities.vision.description')
+		},
+		audio_input: {
+			label: $i18n.t('settings.admin.models.capabilities.audioInput.label'),
+			description: $i18n.t('settings.admin.models.capabilities.audioInput.description')
+		},
+		video_input: {
+			label: $i18n.t('settings.admin.models.capabilities.videoInput.label'),
+			description: $i18n.t('settings.admin.models.capabilities.videoInput.description')
 		},
 		file_upload: {
 			label: $i18n.t('settings.admin.models.capabilities.fileUpload.label'),
@@ -77,6 +90,21 @@
 			label: $i18n.t('settings.admin.models.capabilities.memory.label'),
 			description: $i18n.t('settings.admin.models.capabilities.memory.description'),
 			enabled: $config?.features?.enable_memories
+		},
+		follow_up_generation: {
+			label: $i18n.t('settings.admin.models.capabilities.followUpGeneration.label'),
+			description: $i18n.t('settings.admin.models.capabilities.followUpGeneration.description'),
+			enabled: $config?.features?.enable_follow_up_generation
+		},
+		title_generation: {
+			label: $i18n.t('settings.admin.models.capabilities.titleGeneration.label'),
+			description: $i18n.t('settings.admin.models.capabilities.titleGeneration.description'),
+			enabled: $config?.features?.enable_title_generation
+		},
+		tags_generation: {
+			label: $i18n.t('settings.admin.models.capabilities.tagsGeneration.label'),
+			description: $i18n.t('settings.admin.models.capabilities.tagsGeneration.description'),
+			enabled: $config?.features?.enable_tags_generation
 		},
 		builtin_tools: {
 			label: $i18n.t('settings.admin.models.capabilities.builtinTools.label'),

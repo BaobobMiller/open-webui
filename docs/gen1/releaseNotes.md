@@ -1,6 +1,8 @@
 # GEN 1 cumulative release notes
 
-Baseline: Open WebUI v0.14.0, source revision f8e9e6cef585b4bb83029d717ac4bef47ddb2a28. This entry describes the cumulative GEN 1 changes from that baseline, not just changes in the last manufacturing run. Keep the existing upstream history separate.
+Upstream release foundation: Open WebUI v0.14.1, source revision 1a60bc562b5f002cefe136332f30d54bfefac7c5. GEN 1 changes are cumulative from v0.14.0, including Build 51 (e68a5aabfe51). Keep the existing upstream history separate.
+
+- **0.14.1 integration candidate.** Import the upstream release, reconcile overlapping UI and backend changes, and preserve the GEN 1 three-stage discovery chain and approved descriptions. Retain the structured settings navigation, native release-notes dialog, inline knowledge selection and custom UI. Upstream dependencies already include the stemmer and shared BM25, so adopt its consistent manifests and locks. Full manufacturing and runtime acceptance pending. Upstream folder memories now belong to the folder and may be visible to other authorized folder members; review existing shared-folder contents and access before deployment.
 
 ### Changed
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy, getContext, createEventDispatcher, tick } from 'svelte';
+	import { config, user } from '$lib/stores';
 	import { searchNotes } from '$lib/apis/notes';
 	import { searchKnowledgeBases, searchKnowledgeFiles } from '$lib/apis/knowledge';
 
@@ -30,6 +31,7 @@
 
 	$: if (disabled && show) show = false;
 	let query = '';
+	let resultsMessage = '';
 	let searchDebounceTimer: ReturnType<typeof setTimeout>;
 
 	let noteItems: any[] = [];
@@ -53,7 +55,7 @@
 		{ key: 'folder', label: 'Folders' },
 		{ key: 'other', label: 'Other' }
 	];
-	$: availableItems = [...noteItems, ...knowledgeItems, ...fileItems];
+	$: availableItems = [...(canUseNotes ? noteItems : []), ...knowledgeItems, ...fileItems];
 	$: checkedItems = checkmarkSelection
 		? [...availableItems, ...selectedItems.filter((item) =>
 			!availableItems.some((available) => sameItem(available, item)) && matchesQuery(item, query))]
@@ -65,7 +67,11 @@
 			: category(item) === group.key)
 	})).filter((group) => group.items.length > 0);
 
-	$: items = [...noteItems, ...knowledgeItems, ...fileItems].filter(
+	$: canUseNotes =
+		($config?.features?.enable_notes ?? false) &&
+		($user?.role === 'admin' || ($user?.permissions?.features?.notes ?? true));
+
+	$: items = [...(canUseNotes ? noteItems : []), ...knowledgeItems, ...fileItems].filter(
 		(item) =>
 			!selectedItems.some((selected) => selected.id === item.id && selected.type === item.type)
 	);
@@ -81,13 +87,22 @@
 		clearTimeout(searchDebounceTimer);
 	});
 
-	const getItems = () => {
-		getNoteItems();
-		getKnowledgeItems();
-		getKnowledgeFileItems();
+	const getItems = async () => {
+		await Promise.all([getNoteItems(), getKnowledgeItems(), getKnowledgeFileItems()]);
+		await tick();
+		const count = checkmarkSelection ? checkedItems.length : items.length;
+		resultsMessage = !query
+			? ''
+			: count === 0
+				? $i18n.t('No knowledge found')
+				: count === 1
+					? $i18n.t('1 item')
+					: $i18n.t('{{count}} items', { count });
 	};
 
 	const getNoteItems = async () => {
+		if (!canUseNotes) return;
+
 		const res = await searchNotes(localStorage.token, query).catch(() => {
 			return null;
 		});
@@ -168,6 +183,7 @@
 	>
 		<div class="flex items-center gap-2 px-2 py-1">
 			<Search className="size-3.5 text-base-500" />
+			<div class="sr-only" aria-live="polite" aria-atomic="true">{resultsMessage}</div>
 			<input
 				bind:this={inputElement}
 				bind:value={query}
@@ -196,7 +212,7 @@
 									<div class="flex min-w-0 items-center gap-1">
 										<button type="button" {disabled} aria-pressed={selected}
 											class="flex min-h-7 min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-1 text-start text-xs hover:bg-base-50 dark:hover:bg-base-800"
-											title={item.description || item.name || item.id}
+											title={selected && selectedItems[selectedIndex]?.status === 'error' ? selectedItems[selectedIndex]?.error : item.description || item.name || item.id}
 											on:click={() => {
 												if (disabled) return;
 												if (selected) dispatch('deselect', selectedIndex);
@@ -214,6 +230,8 @@
 											{#if selected && selectedItems[selectedIndex]?.status === 'uploading'}
 												<Spinner className="size-3.5 shrink-0" />
 												<span class="min-w-0 truncate text-base-400">{$i18n.t('Uploading')}</span>
+											{:else if selected && selectedItems[selectedIndex]?.status === 'error'}
+												<span class="min-w-0 truncate text-base-400">{$i18n.t('Failed')}</span>
 											{/if}
 										</button>
 										{#if selected}

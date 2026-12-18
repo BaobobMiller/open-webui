@@ -401,7 +401,7 @@
 							</div>
 						</div>
 					{:else if webConfig.WEB_SEARCH_ENGINE === 'perplexity_search'}
-						<div class="mb-2.5 flex w-full flex-col">
+						<div class="flex w-full flex-col">
 							<div>
 								<label
 									for="perplexity-search-api-url"
@@ -466,7 +466,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mb-2.5 flex w-full flex-col">
+							<div class="mt-2 flex w-full flex-col">
 								<label
 									for="searxng-language"
 									class=" self-left text-xs text-base-800 dark:text-base-200 mb-1 block"
@@ -490,7 +490,7 @@
 							</div>
 						</div>
 					{:else if webConfig.WEB_SEARCH_ENGINE === 'yacy'}
-						<div class="mb-2.5 flex w-full flex-col">
+						<div class="flex w-full flex-col">
 							<div>
 								<label
 									for="yacy-query-url"
@@ -558,7 +558,7 @@
 									bind:value={webConfig.GOOGLE_PSE_API_KEY}
 								/>
 							</div>
-							<div class="mt-1.5">
+							<div class="mt-2">
 								<label
 									for="google-pse-engine-id"
 									class=" self-center text-xs text-base-800 dark:text-base-200 mb-1 block"
@@ -607,7 +607,7 @@
 									bind:value={webConfig.BRAVE_SEARCH_API_KEY}
 								/>
 							</div>
-							<div class="mt-1.5">
+							<div class="mt-2">
 								<label
 									for="brave-context-tokens"
 									class=" self-center text-xs text-base-800 dark:text-base-200 mb-1 block"
@@ -715,7 +715,7 @@
 									bind:value={webConfig.SERPHOUSE_API_KEY}
 								/>
 							</div>
-							<div class="mt-1.5">
+							<div class="mt-2">
 								<label
 									for="serphouse-domain"
 									class=" self-center text-xs text-base-800 dark:text-base-200 mb-1 block"
@@ -752,7 +752,7 @@
 							</div>
 						</div>
 					{:else if webConfig.WEB_SEARCH_ENGINE === 'tavily'}
-						<div class="mb-2.5 flex w-full flex-col">
+						<div class="flex w-full flex-col">
 							<div>
 								<div class=" self-center text-xs text-base-800 dark:text-base-200 mb-1">
 									{$i18n.t('settings.admin.web.tavilyApiKey.label')}
@@ -800,7 +800,7 @@
 								/>
 							</div>
 							<AdminSettingField
-								className="mt-1.5"
+								className="mt-2"
 								label={$i18n.t('Market')}
 								forId="staan-market"
 								description={$i18n.t('Region and language of the search results, e.g. en-us.')}
@@ -813,7 +813,7 @@
 								/>
 							</AdminSettingField>
 							<AdminSettingField
-								className="mt-1.5"
+								className="mt-2"
 								label={$i18n.t('Max Snippets')}
 								description={$i18n.t(
 									'Maximum extra snippets returned per result. Set to 0 to disable them.'
@@ -843,7 +843,7 @@
 									bind:value={webConfig.SEARCHAPI_API_KEY}
 								/>
 							</div>
-							<div class="mt-1.5">
+							<div class="mt-2">
 								<label
 									for="searchapi-engine"
 									class=" self-center text-xs text-base-800 dark:text-base-200 mb-1 block"
@@ -878,7 +878,7 @@
 									bind:value={webConfig.SERPAPI_API_KEY}
 								/>
 							</div>
-							<div class="mt-1.5">
+							<div class="mt-2">
 								<label
 									for="serpapi-engine"
 									class=" self-center text-xs text-base-800 dark:text-base-200 mb-1 block"
@@ -986,7 +986,7 @@
 								/>
 							</div>
 							<AdminSettingField
-								className="mt-1.5"
+								className="mt-2"
 								label={$i18n.t('settings.admin.web.maxContentLength.label')}
 								description={$i18n.t('settings.admin.web.maxContentLength.description')}
 								forId="exa-max-content-length"
@@ -1003,7 +1003,7 @@
 							</AdminSettingField>
 						</div>
 					{:else if webConfig.WEB_SEARCH_ENGINE === 'perplexity'}
-						<div class="mb-2.5 flex w-full flex-col">
+						<div class="flex w-full flex-col">
 							<div>
 								<div class=" self-center text-xs text-base-800 dark:text-base-200 mb-1">
 									{$i18n.t('settings.admin.web.perplexityApiKey.label')}
@@ -1017,7 +1017,7 @@
 							</div>
 						</div>
 
-						<div class="mb-2.5 flex w-full flex-col">
+						<div class="flex w-full flex-col">
 							<div>
 								<label
 									for="perplexity-model"
@@ -1116,7 +1116,7 @@
 							</div>
 						</div>
 					{:else if webConfig.WEB_SEARCH_ENGINE === 'sougou'}
-						<div class="mb-2.5 flex w-full flex-col">
+						<div class="flex w-full flex-col">
 							<div>
 								<div class=" self-center text-xs text-base-800 dark:text-base-200 mb-1">
 									{$i18n.t('settings.admin.web.sougouSearchApiSid.label')}
@@ -1272,7 +1272,7 @@
 								/>
 							</div>
 
-							<div class="mb-2.5">
+							<div class="mt-2">
 								<div class=" mb-1 text-xs text-base-800 dark:text-base-200">
 									{$i18n.t('settings.admin.web.yandexWebSearchConfig.label')}
 								</div>
