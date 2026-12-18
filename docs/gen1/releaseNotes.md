@@ -23,6 +23,8 @@ Upstream release foundation: Open WebUI v0.14.1, source revision 1a60bc562b5f002
 
 ### Fixed
 
+- **Admin Models scrolling.** Provide a master scroll area for the entire Models page, including router models, model defaults and advanced sections. Retain a separately scrollable model list within the page, bounded to 60% of viewport height so expanded sections cannot collapse the list or become unreachable. Physical UI acceptance pending.
+
 - **Deferred tool discovery — upstream backport.** Search now stems English word variants and recognizes plural acronyms such as IDs and URLs without splitting them incorrectly. Use the shared Okapi BM25 implementation for lexical ranking; retain the existing exact-name priority and raw token overlap. The 100-character introduction, dispatch and availability rules remain unchanged; the subsequent three-stage discovery protocol is described under Added. The Development Standards Manual defines the two-part description and operational instruction format; individual tool rewrites and generic-model runtime verification remain pending.
 
 - **Local Office document extraction — upstream backport.** Use the upstream DOCX and PPTX XML extraction implementations from dev revision b8a52ca31e5f, retaining the existing LangChain Document interface and file dispatch. Preserve other local loaders, external extraction options and existing dependencies. Manufacturing and document-level runtime verification are pending.
