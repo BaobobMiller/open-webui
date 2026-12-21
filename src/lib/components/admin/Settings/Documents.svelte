@@ -907,7 +907,7 @@
 							{$i18n.t('settings.admin.documents.headerVariables.label')}
 						</button>
 						{#if showExternalDocumentLoaderHeadersHint}
-							<div class="mt-1 text-[0.6875rem] leading-5 text-base-500 dark:text-base-400">
+							<div class="bao-setting-description text-[0.6875rem] leading-5 text-base-500 dark:text-base-400">
 								<div>{$i18n.t('No additional headers are sent unless configured.')}</div>
 								<div>
 									{$i18n.t('Example')}:
@@ -1644,6 +1644,7 @@
 						</AdminSettingRow>
 
 						{#if RAGConfig.ENABLE_RAG_HYBRID_SEARCH === true}
+							<div class="bao-setting-children">
 							<AdminSettingRow
 								label={$i18n.t('settings.admin.documents.enrichHybridSearchText.label')}
 								description={$i18n.t('settings.admin.documents.enrichHybridSearchText.description')}
@@ -1732,6 +1733,7 @@
 									bind:value={RAGConfig.RAG_RERANKING_MODEL}
 								/>
 							</AdminSettingField>
+							</div>
 						{/if}
 
 						<AdminSettingRow
@@ -1767,6 +1769,7 @@
 						</AdminSettingRow>
 
 						{#if RAGConfig.ENABLE_RAG_HYBRID_SEARCH === true}
+							<div class="bao-setting-children">
 							<AdminSettingRow
 								label={$i18n.t('settings.admin.documents.topKReranker.label')}
 								description={$i18n.t('settings.admin.documents.topKReranker.description')}
@@ -1850,6 +1853,7 @@
 									/>
 								</div>
 							{/if}
+							</div>
 						{/if}
 					{/if}
 				{/if}
