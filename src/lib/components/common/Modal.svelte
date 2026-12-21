@@ -10,7 +10,7 @@
 	export let show = true;
 	export let size = 'md';
 	export let containerClassName = 'p-3';
-	export let className = 'bg-base-0 dark:bg-base-900 rounded-3xl';
+	export let className = 'bao-modal-default';
 	export let onRequestClose: (() => void) | null = null;
 	export let ariaLabel: string | undefined = undefined;
 	export let autofocus = false;
@@ -30,21 +30,21 @@
 			return 'w-full';
 		}
 		if (size === 'xs') {
-			return 'w-[16rem]';
+			return 'bao-modal-width-xs';
 		} else if (size === 'sm') {
-			return 'w-[30rem]';
+			return 'bao-modal-width-sm';
 		} else if (size === 'md') {
-			return 'w-[42rem]';
+			return 'bao-modal-width-md';
 		} else if (size === 'lg') {
-			return 'w-[56rem]';
+			return 'bao-modal-width-lg';
 		} else if (size === 'xl') {
-			return 'w-[70rem]';
+			return 'bao-modal-width-xl';
 		} else if (size === '2xl') {
-			return 'w-[84rem]';
+			return 'bao-modal-width-2xl';
 		} else if (size === '3xl') {
-			return 'w-[100rem]';
+			return 'bao-modal-width-3xl';
 		} else {
-			return 'w-[56rem]';
+			return 'bao-modal-width-lg';
 		}
 	};
 
@@ -200,7 +200,7 @@
 		<div
 			class="m-auto max-w-full {sizeToWidth(size)} {size !== 'full'
 				? 'mx-2'
-				: ''} shadow-3xl min-h-fit scrollbar-hidden {className} border border-base-0 dark:border-base-850"
+				: ''} shadow-3xl min-h-fit scrollbar-hidden {className} bao-modal-frame"
 			in:flyAndScale|global
 			on:mousedown={(e) => {
 				e.stopPropagation();
