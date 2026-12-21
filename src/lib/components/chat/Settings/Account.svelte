@@ -601,7 +601,7 @@
 				</UserSettingRow>
 
 				{#if showAPIKeys}
-					<div class="flex flex-col gap-2">
+					<div class="bao-setting-children">
 						{#if canUseApiKeys({ user: $user, config: $config })}
 							<UserSettingField
 								label={$i18n.t('settings.personal.account.apiKey.label')}
