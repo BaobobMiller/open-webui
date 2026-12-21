@@ -151,20 +151,14 @@
 			description={$i18n.t(
 				'Choose which features are available for this model, and which start enabled in new chats.'
 			)}
+			summary={enabledCapabilityIds.length === 0
+				? $i18n.t('No Features Selected')
+				: enabledCapabilityIds.length === 1
+					? $i18n.t('{{count}} Feature', { count: 1 })
+					: $i18n.t('{{count}} Features', { count: enabledCapabilityIds.length })}
 		>
-			<span slot="summary" class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100">
-				<span class="min-w-0 truncate"
-					>{enabledCapabilityIds
-						.slice(0, 3)
-						.map((key) => capabilityLabels[key].label)
-						.join(', ') || $i18n.t('None')}</span
-				>
-				{#if enabledCapabilityIds.length > 3}<span class="shrink-0 text-base-500"
-						>+{enabledCapabilityIds.length - 3}</span
-					>{/if}
-			</span>
 			{#if visibleCapabilities.length > 0}
-				<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+				<div class="flex flex-col">
 					{#each visibleCapabilities as key}
 						<ModelSettingToggle
 							label={capabilityLabels[key].label}
@@ -184,7 +178,7 @@
 				>
 					{$i18n.t('Start enabled in new chats')}
 				</p>
-				<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+				<div class="flex flex-col">
 					{#each visibleDefaults as key}
 						<ModelSettingToggle
 							label={capabilityLabels[key].label}
