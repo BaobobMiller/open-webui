@@ -22,11 +22,11 @@
 
 	$: outerClass =
 		variant === 'settings'
-			? `${outerClassName} h-7 items-center rounded-lg border border-base-100/50 bg-base-50/40 px-2 transition-colors focus-within:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:focus-within:border-blue-500`
+			? `${outerClassName} bao-setting-input-container bao-setting-input-single items-center`
 			: outerClassName;
 	$: inputBaseClass =
 		variant === 'settings'
-			? 'min-w-0 flex-1 bg-transparent text-xs text-base-700 outline-hidden placeholder:text-base-300 disabled:text-base-500 dark:text-base-300 dark:placeholder:text-base-700'
+			? 'bao-setting-input-inner min-w-0 flex-1 bg-transparent disabled:text-base-500'
 			: 'w-full bg-transparent py-0.5 text-sm outline-hidden';
 	$: resolvedInputClass = `${inputBaseClass} ${variant === 'plain' ? className : ''} ${inputClassName} ${
 		show ? '' : 'password'
