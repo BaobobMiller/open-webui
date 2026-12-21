@@ -1834,6 +1834,7 @@
 										>
 											<TypeaheadSelector
 												id="model-subagents"
+												countKind="models"
 												label={$i18n.t('Models')}
 												items={($baseModels ?? [])
 													.filter((model) => !('owner_id' in model && model.owner_id))
