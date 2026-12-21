@@ -4,7 +4,7 @@
 	import { createEventDispatcher, getContext, tick } from 'svelte';
 	import { get } from 'svelte/store';
 	import { mobile } from '$lib/stores';
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
+	import ModelPickerPresentation from './ModelPickerPresentation.svelte';
 	import Search from '$lib/components/icons/Search.svelte';
 	import ChevronRight from '$lib/components/icons/ChevronRight.svelte';
 	import TTSVoiceInput from './TTSVoiceInput.svelte';
@@ -36,7 +36,9 @@
 	export let className = 'w-full';
 	export let selectedIds: string[] | null = null;
 	export let defaultIds: string[] | null = null;
-	export let variant: 'inline' | 'dropdown' = 'inline';
+	export let variant: 'inline' | 'dropdown' | 'expanded' = 'inline';
+	export let countKind: 'tools' | 'skills' | 'filters' | 'actions' | 'models' | null = null;
+	export let selectedCount = 0;
 
 	const i18n: any = getContext('i18n');
 	const appLayout = getContext<AppLayoutContext | undefined>('appLayout');
@@ -48,7 +50,7 @@
 	}>();
 	let value = '';
 	let show = false;
-	let dropdown: Dropdown;
+	let dropdown: ModelPickerPresentation;
 	let inputElement: HTMLInputElement | null = null;
 	let valueElement: HTMLElement | null = null;
 
@@ -75,7 +77,15 @@
 			...(selectedIds ?? [])
 		])
 	].map((id) => items.find((item) => item.id === id) ?? { id, name: id });
-	$: sortedItems = [...matchedItems].sort(
+	$: selectedCount = selectedItems.length;
+	$: countLabels = {
+		tools: selectedCount === 0 ? $i18n.t('No Tools Selected') : selectedCount === 1 ? $i18n.t('{{count}} Tool', { count: selectedCount }) : $i18n.t('{{count}} Tools', { count: selectedCount }),
+		skills: selectedCount === 0 ? $i18n.t('No Skills Selected') : selectedCount === 1 ? $i18n.t('{{count}} Skill', { count: selectedCount }) : $i18n.t('{{count}} Skills', { count: selectedCount }),
+		filters: selectedCount === 0 ? $i18n.t('No Filters Selected') : selectedCount === 1 ? $i18n.t('{{count}} Filter', { count: selectedCount }) : $i18n.t('{{count}} Filters', { count: selectedCount }),
+		actions: selectedCount === 0 ? $i18n.t('No Actions Selected') : selectedCount === 1 ? $i18n.t('{{count}} Action', { count: selectedCount }) : $i18n.t('{{count}} Actions', { count: selectedCount }),
+		models: selectedCount === 0 ? $i18n.t('No Models Selected') : selectedCount === 1 ? $i18n.t('{{count}} Model', { count: selectedCount }) : $i18n.t('{{count}} Models', { count: selectedCount })
+	};
+	$: sortedItems = variant === 'expanded' ? matchedItems : [...matchedItems].sort(
 		(a, b) =>
 			Number(b.is_global || selectedIds?.includes(b.id) || false) -
 			Number(a.is_global || selectedIds?.includes(a.id) || false)
@@ -84,7 +94,7 @@
 		.slice(0, 3)
 		.map((item) => resolveLocalizedResource(item, $i18n.language))
 		.join(', ');
-	$: if (variant === 'dropdown' && show) {
+	$: if ((variant === 'dropdown' || variant === 'expanded') && show) {
 		tick().then(() => {
 			if (!get(mobile)) inputElement?.focus();
 		});
@@ -111,9 +121,10 @@
 	};
 </script>
 
-{#if variant === 'dropdown'}
-	<Dropdown
+{#if variant === 'dropdown' || variant === 'expanded'}
+	<ModelPickerPresentation
 		bind:this={dropdown}
+		inline={variant === 'expanded'}
 		anchorElement={valueElement}
 		bind:show
 		onOpenChange={(state) => {
@@ -127,6 +138,7 @@
 			type="button"
 			{disabled}
 			aria-expanded={show}
+			on:click={() => { if (variant === 'expanded' && !disabled) show = !show; }}
 			aria-label={label ? undefined : triggerLabel || placeholder}
 			class={label
 				? 'grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal disabled:cursor-default sm:grid-cols-[8rem_minmax(0,1fr)_auto]'
@@ -140,8 +152,8 @@
 					bind:this={valueElement}
 					class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100"
 				>
-					<span class="min-w-0 truncate">{summary || $i18n.t('None')}</span>
-					{#if selectedItems.length > 3}<span class="shrink-0 text-base-500"
+					<span class="min-w-0 truncate">{countKind ? countLabels[countKind] : summary || $i18n.t('None')}</span>
+					{#if !countKind && selectedItems.length > 3}<span class="shrink-0 text-base-500"
 							>+{selectedItems.length - 3}</span
 						>{/if}
 				</span>
@@ -151,7 +163,7 @@
 
 		<div slot="content">
 			<div
-				class="flex w-96 max-w-[calc(100vw-2rem)] flex-col rounded-xl border border-base-200 bg-base-0 p-1 text-base-900 shadow-lg dark:border-base-800 dark:bg-base-850 dark:text-base-100"
+				class="flex flex-col text-base-900 dark:text-base-100 {variant === 'expanded' ? 'w-full min-w-0' : 'w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850'}"
 			>
 				<div class="sr-only" aria-live="polite" aria-atomic="true">
 					{#if query}
@@ -176,7 +188,7 @@
 					/>
 				</div>
 
-				<div class="flex max-h-64 flex-col gap-0.5 overflow-y-auto">
+				<div class="flex min-w-0 flex-col gap-0.5 {variant === 'expanded' ? '' : 'max-h-64 overflow-y-auto'}">
 					{#if selectedIds !== null && matchedItems.some((item) => !item.is_global)}
 						<button
 							type="button"
@@ -209,28 +221,14 @@
 								type="button"
 								class="flex min-h-7 w-full items-center justify-between gap-2 rounded-xl px-2 py-1 text-start text-xs hover:bg-base-50 dark:hover:bg-base-800 selected-command-option-button"
 								disabled={disabled || item.is_global}
-								role="menuitemcheckbox"
-								aria-checked={item.is_global || (selectedIds?.includes(item.id) ?? false)}
+								role={variant === 'dropdown' ? 'menuitemcheckbox' : undefined}
+								aria-checked={variant === 'dropdown' ? item.is_global || (selectedIds?.includes(item.id) ?? false) : undefined}
+								aria-pressed={variant === 'expanded' ? item.is_global || (selectedIds?.includes(item.id) ?? false) : undefined}
 								on:click={() => {
 									selectItem(item);
 								}}
 							>
-								<span
-									class="flex min-w-0 flex-1 items-baseline gap-1.5 overflow-hidden"
-									title={itemDescription || undefined}
-								>
-									<span class="max-w-full shrink-0 truncate"
-										>{resolveLocalizedResource(item, $i18n.language)}</span
-									>
-									{#if itemDescription}
-										<span class="min-w-0 truncate text-base-500 dark:text-base-400"
-											>{itemDescription}</span
-										>
-									{/if}
-								</span>
-								{#if item.is_global}<span class="text-[0.6875rem] text-base-500"
-										>{$i18n.t('Global')}</span
-									>{/if}
+								<span class="flex size-3.5 shrink-0 items-center justify-center" aria-hidden="true">
 								{#if item.is_global || (selectedIds !== null && selectedIds.includes(item.id))}
 									<svg
 										class="size-3.5 shrink-0 text-base-500 dark:text-base-400"
@@ -248,6 +246,24 @@
 										/>
 									</svg>
 								{/if}
+								</span>
+								<span
+									class="flex min-w-0 flex-1 gap-1.5 {variant === 'expanded' ? 'flex-col items-start' : 'items-baseline overflow-hidden'}"
+									title={itemDescription || undefined}
+								>
+									<span class="max-w-full {variant === 'expanded' ? 'break-words text-wrap' : 'shrink-0 truncate'}"
+										>{resolveLocalizedResource(item, $i18n.language)}</span
+									>
+									{#if itemDescription}
+										<span class="min-w-0 text-base-500 dark:text-base-400 {variant === 'expanded' ? 'break-words text-wrap' : 'truncate'}"
+											>{itemDescription}</span
+										>
+									{/if}
+								</span>
+								{#if item.is_global}<span class="shrink-0 text-[0.6875rem] text-base-500"
+										>{$i18n.t('Global')}</span
+									>{/if}
+
 							</button>
 							{#if defaultIds !== null && item.meta?.toggle && (item.is_global || selectedIds?.includes(item.id))}
 								<div class="pb-1 ps-5 pe-1">
@@ -308,7 +324,7 @@
 				</div>
 			</div>
 		</div>
-	</Dropdown>
+	</ModelPickerPresentation>
 {:else}
 	<div class="mb-1 block">
 		<TTSVoiceInput
