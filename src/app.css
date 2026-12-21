@@ -27,6 +27,23 @@
 	--bao-list-marker-space: 1.25em;
 	--bao-description-gap: 0;
 	--bao-sibling-gap: 0.5rem;
+	--bao-setting-font-size: 0.75rem;
+	--bao-setting-description-size: 0.6875rem;
+	--bao-setting-heading-size: 0.8125rem;
+	--bao-setting-heading-weight: 450;
+	--bao-setting-heading-decoration: underline;
+	--bao-setting-heading-underline-offset: 0.25rem;
+	--bao-setting-row-height: 1.75rem;
+	--bao-setting-row-gap: 0.625rem;
+	--bao-setting-section-gap: 2rem;
+	--bao-setting-heading-gap: 0.75rem;
+	--bao-setting-control-radius: 0.5rem;
+	--bao-setting-control-padding: 0.5rem;
+	--bao-setting-disclosure-radius: 0.375rem;
+	--bao-setting-disclosure-label-width: 7rem;
+	--bao-setting-disclosure-label-width-wide: 8rem;
+	--bao-setting-disclosure-padding-inline: 0.25rem;
+	--bao-setting-disclosure-padding-block: 0.375rem;
 }
 
 html {
@@ -1463,6 +1480,79 @@ html.high-contrast:not(.dark) .shimmer::after {
 .bao-settings-legacy-item {
 	padding-inline-start: calc(0.5rem + 3 * var(--bao-nesting-indent));
 }
+
+/* Shared setting presentation. Admin and personal defaults can use the same tokens.
+ * Scope-specific and responsive layout variants do not duplicate typography or controls. */
+@layer components {
+	.bao-setting-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-block-size: var(--bao-setting-row-height);
+		gap: var(--bao-setting-row-gap);
+	}
+	.bao-setting-row-wrap {
+		flex-wrap: wrap;
+		column-gap: calc(var(--bao-setting-row-gap) * 1.6);
+		row-gap: calc(var(--bao-setting-row-gap) * 0.4);
+	}
+	.bao-setting-label {
+		@apply min-w-0 text-base-800 dark:text-base-200 transition-colors duration-150;
+		font-size: var(--bao-setting-font-size);
+	}
+	.bao-setting-row:hover .bao-setting-label,
+	.bao-setting-row:focus-within .bao-setting-label {
+		@apply text-base-900 dark:text-white;
+	}
+	.bao-setting-row:has(button[id$="-control"]:enabled) label { cursor: pointer; }
+	.bao-setting-row:has(button[id$="-control"]:disabled) label { cursor: not-allowed; }
+	.bao-setting-help {
+		@apply text-base-500 dark:text-base-400;
+		font-size: var(--bao-setting-description-size);
+	}
+	.bao-setting-section { inline-size: 100%; min-inline-size: 0; }
+	.bao-setting-section-spaced { margin-block-start: var(--bao-setting-section-gap); }
+	.bao-setting-section-heading {
+		@apply text-base-900 dark:text-base-100;
+		font-size: var(--bao-setting-heading-size);
+		font-weight: var(--bao-setting-heading-weight);
+		text-decoration-line: var(--bao-setting-heading-decoration);
+		text-underline-offset: var(--bao-setting-heading-underline-offset);
+		margin-block-end: var(--bao-setting-heading-gap);
+	}
+	.bao-setting-heading-label {
+		text-decoration-line: var(--bao-setting-heading-decoration);
+		text-underline-offset: var(--bao-setting-heading-underline-offset);
+	}
+	.bao-setting-input {
+		@apply w-full border border-base-100/50 bg-base-50/40 text-base-700 outline-hidden transition-colors placeholder:text-base-300 focus:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:placeholder:text-base-700 dark:focus:border-blue-500;
+		border-radius: var(--bao-setting-control-radius);
+		padding-inline: var(--bao-setting-control-padding);
+		font-size: var(--bao-setting-font-size);
+	}
+	.bao-setting-input-single { block-size: var(--bao-setting-row-height); }
+	.bao-setting-input-auto { padding-block: var(--bao-setting-disclosure-padding-block); }
+	.bao-setting-disclosure {
+		@apply w-full items-center text-start font-normal focus-visible:outline focus-visible:outline-2;
+		gap: calc(var(--bao-sibling-gap));
+		border-radius: var(--bao-setting-disclosure-radius);
+		padding-inline: var(--bao-setting-disclosure-padding-inline);
+		padding-block: var(--bao-setting-disclosure-padding-block);
+		font-size: var(--bao-setting-font-size);
+	}
+	.bao-setting-disclosure-grid {
+		display: grid;
+		grid-template-columns: var(--bao-setting-disclosure-label-width) minmax(0, 1fr) auto;
+	}
+	.bao-setting-disclosure-heading { display: flex; justify-content: flex-start; }
+	.bao-setting-disclosure-arrow { @apply size-3 shrink-0 text-base-400 transition-transform; }
+	@media (min-width: 640px) {
+		.bao-setting-disclosure-grid {
+			grid-template-columns: var(--bao-setting-disclosure-label-width-wide) minmax(0, 1fr) auto;
+		}
+	}
+}
+
 /* Shared reading/composition defaults. Do not indent inline-only text, task controls,
  * code, table cell content or controls inside embedded applications. */
 :is(.markdown-prose, .document-markdown, .input-prose, .input-prose-sm) :where(p):not(:where(li p, td p, th p, pre p, .task-content p, .not-prose p)) {
