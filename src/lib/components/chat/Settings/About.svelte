@@ -175,7 +175,7 @@
 					<span class="capitalize">{$config?.license_metadata?.organization_name}</span>
 				</div>
 			{:else}
-				<div class="flex flex-wrap gap-x-1.5 gap-y-1 text-xs text-base-500 dark:text-base-400">
+				<div class="bao-link-row text-xs">
 					{#each communityLinks as [label, href], idx}
 						{#if idx > 0}<span aria-hidden="true">·</span>{/if}
 						<a class="hover:text-base-700 dark:hover:text-base-400" {href} target="_blank"
@@ -195,13 +195,13 @@
 		{/if}
 
 		<UserSettingSection>
-			<details class="text-xs text-base-400 dark:text-base-600">
+			<details class="text-xs">
 				<summary
-					class="w-fit cursor-pointer list-none hover:text-base-500 [&::-webkit-details-marker]:hidden"
+					class="w-fit cursor-pointer text-xs text-base-800 dark:text-base-200"
 				>
 					{$i18n.t('Third-party notices')}
 				</summary>
-				<div class="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px]">
+				<div class="bao-nested flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs">
 					{#each licenses as { name, version, license, url }}
 						<a class="hover:text-base-500" href={url} target="_blank"
 							>{name}{version ? ` ${version}` : ''}{license ? ` · ${license}` : ''}</a
@@ -209,21 +209,21 @@
 					{/each}
 				</div>
 				<a
-					class="mt-2 block w-fit text-[10px] hover:text-base-500"
+					class="bao-nested block w-fit text-xs hover:text-base-500"
 					href="https://github.com/open-webui/open-webui"
 					target="_blank"
 					>{$i18n.t('Full license texts ship with Open WebUI and alongside each package.')}</a
 				>
 			</details>
 
-			<div class="text-xs text-base-400 dark:text-base-600">
+			<div class="bao-setting-description text-xs text-base-500 dark:text-base-400">
 				{$i18n.t('Created by')}
 				<a href="https://github.com/tjbck" target="_blank">Tim J. Baek</a>
 				<span aria-hidden="true">·</span>
 				Per aspera ad astra
 			</div>
 
-			<div class="text-xs text-base-500 dark:text-base-400">
+			<footer class="bao-inline-footer text-xs text-base-500 dark:text-base-400">
 				<!-- LICENSE covers this Open WebUI copyright attribution.
 				Do not alter, remove, obscure, or replace it except as LICENSE permits:
 				https://docs.openwebui.com/license. -->
@@ -233,7 +233,7 @@
 				<a href="https://github.com/open-webui/open-webui/blob/main/LICENSE" target="_blank"
 					>{$i18n.t('All rights reserved.')}</a
 				>
-			</div>
+			</footer>
 
 			<!-- LICENSE covers this Open WebUI logo.
 			Do not alter, remove, obscure, or replace it except as LICENSE permits:
