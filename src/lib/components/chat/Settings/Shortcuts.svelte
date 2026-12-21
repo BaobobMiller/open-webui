@@ -162,7 +162,7 @@
 		<!-- $i18n.t('settings.personal.shortcuts.command.label') -->
 		{#each Object.entries(categorizedShortcuts) as [category, items], categoryIndex}
 			<UserSettingSection title={$i18n.t(category)}>
-				<div role="list" aria-label={$i18n.t(category)} class="flex flex-col gap-2">
+				<div role="list" aria-label={$i18n.t(category)} class="bao-setting-item-list">
 					<!-- {$i18n.t('Chat')} -->
 					<!-- {$i18n.t('Global')} -->
 					<!-- {$i18n.t('Input')} -->
@@ -213,8 +213,8 @@
 						{@const configurable = isConfigurableShortcut(id)}
 						{@const chord = configurable ? $keybindings[id] : ''}
 						{@const conflict = configurable ? getConflict(id, chord) : null}
-						<div role="listitem" class="flex flex-col gap-2">
-							<div class="flex min-h-7 w-full items-center justify-between gap-3">
+						<div role="listitem" class="bao-setting-item">
+							<div class="bao-setting-item-row flex min-h-7 w-full items-center justify-between gap-3">
 								<ShortcutItem {id} {shortcut} {isMac} compact />
 
 								<div class="flex w-[9.5rem] shrink-0 items-center justify-end gap-1">
@@ -272,7 +272,7 @@
 								</div>
 							</div>
 							{#if shortcut.description || shortcut.tooltip}
-								<p class="-mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+								<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
 									{[
 										shortcut.description?.($i18n.t),
 										shortcut.tooltip ? $i18n.t(shortcut.tooltip) : ''
