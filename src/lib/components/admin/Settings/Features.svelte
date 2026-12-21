@@ -296,6 +296,7 @@
 					<Switch bind:state={adminConfig.ENABLE_CHANNELS} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_CHANNELS}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.general.encryptedChannels.label')}
 						description={$i18n.t('settings.admin.general.encryptedChannels.description')}
@@ -318,6 +319,7 @@
 							<option value="channel">{$i18n.t('Channel')}</option>
 						</SettingsSelect>
 					</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.general.teams.label')}
@@ -362,6 +364,7 @@
 					<Switch bind:state={adminConfig.ENABLE_CALENDAR} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_CALENDAR}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.general.calendarSubscriptions.label')}
 						description={$i18n.t('settings.admin.general.calendarSubscriptions.description')}
@@ -389,6 +392,7 @@
 					>
 						<Switch bind:state={adminConfig.ENABLE_CALENDAR_CALDAV} ariaLabelledbyId={labelId} />
 					</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.general.automations.label')}
@@ -398,6 +402,7 @@
 					<Switch bind:state={adminConfig.ENABLE_AUTOMATIONS} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_AUTOMATIONS}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.general.automationWebhooks.label')}
 						description={$i18n.t('settings.admin.general.automationWebhooks.description')}
@@ -422,6 +427,7 @@
 							bind:value={adminConfig.AUTOMATION_CODE_TIMEOUT}
 						/>
 					</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.general.apps.label')}
@@ -448,6 +454,7 @@
 					<Switch bind:state={adminConfig.ENABLE_FOLDERS} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_FOLDERS}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.general.folderMaxFileCount.label')}
 						description={$i18n.t('settings.admin.general.folderMaxFileCount.description')}
@@ -462,6 +469,7 @@
 							bind:value={adminConfig.FOLDER_MAX_FILE_COUNT}
 						/>
 					</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.general.memories.label')}
@@ -471,6 +479,7 @@
 					<Switch bind:state={adminConfig.ENABLE_MEMORIES} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_MEMORIES}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.general.memorySystemContext.label')}
 						description={$i18n.t('settings.admin.general.memorySystemContext.description')}
@@ -482,6 +491,7 @@
 							ariaLabelledbyId={labelId}
 						/>
 					</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.general.comments.label')}
@@ -541,6 +551,7 @@
 					<Switch bind:state={chatConfig.ENABLE_CONTEXT_COMPACTION} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if chatConfig.ENABLE_CONTEXT_COMPACTION}
+					<div class="bao-setting-children">
 					<AdminSettingField
 						label={$i18n.t('settings.admin.interface.contextCompactionModel.label')}
 						description={$i18n.t('settings.admin.interface.contextCompactionModel.description')}
@@ -634,6 +645,7 @@
 							<code>{'{{CURRENT_DATE}}'}</code>
 						</div>
 					</AdminSettingField>
+					</div>
 				{/if}
 			</AdminSettingSection>
 
@@ -678,6 +690,7 @@
 					<Switch bind:state={adminConfig.ENABLE_TOOL_SANDBOX} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if adminConfig.ENABLE_TOOL_SANDBOX}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.general.toolSandboxEngine.label')}
 						description={$i18n.t('settings.admin.general.toolSandboxEngine.description')}
@@ -688,6 +701,7 @@
 							<option value="monty">Monty</option>
 						</SettingsSelect>
 					</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.interface.toolCallLabels.label')}
@@ -711,6 +725,7 @@
 					/>
 				</AdminSettingRow>
 				{#if chatConfig.ENABLE_PROGRAMMATIC_TOOL_CALLING}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.interface.programmaticToolCallingTimeout.label')}
 						description={$i18n.t(
@@ -729,6 +744,7 @@
 							/>
 						</div>
 					</AdminSettingRow>
+					</div>
 				{/if}
 				<AdminSettingField
 					label={$i18n.t('settings.admin.interface.visualizationPrompt.label')}
@@ -755,6 +771,7 @@
 					<Switch bind:state={chatConfig.ENABLE_TOOL_PERMISSIONS} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if chatConfig.ENABLE_TOOL_PERMISSIONS}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.interface.toolPermissionsAuto.label')}
 						description={$i18n.t('settings.admin.interface.toolPermissionsAuto.description')}
@@ -766,6 +783,7 @@
 						/>
 					</AdminSettingRow>
 					{#if chatConfig.ENABLE_TOOL_PERMISSIONS_AUTO}
+						<div class="bao-setting-children">
 						<AdminSettingRow
 							label={$i18n.t('settings.admin.interface.toolPermissionsAutoEngine.label')}
 							let:labelId
@@ -856,6 +874,8 @@
 								placeholder={defaultPermissionsPrompt}
 							/>
 						</AdminSettingField>
+					</div>
+						</div>
 					{/if}
 				{/if}
 				<AdminSettingRow
@@ -870,6 +890,7 @@
 					<Switch bind:state={chatConfig.ENABLE_TOOL_SEARCH} ariaLabelledbyId={labelId} />
 				</AdminSettingRow>
 				{#if chatConfig.ENABLE_TOOL_SEARCH}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.interface.toolSearchEngine.label')}
 						description={$i18n.t('settings.admin.interface.toolSearchEngine.description')}
@@ -1048,6 +1069,7 @@
 							autocomplete="off"
 						/>
 					</AdminSettingField>
+					</div>
 				{/if}
 			</AdminSettingSection>
 
