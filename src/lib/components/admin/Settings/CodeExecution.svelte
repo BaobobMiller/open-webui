@@ -115,6 +115,7 @@
 				</AdminSettingRow>
 
 				{#if config.ENABLE_CODE_EXECUTION}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.codeExecution.codeExecutionEngine.label')}
 						description={config.CODE_EXECUTION_ENGINE === 'jupyter'
@@ -222,6 +223,7 @@
 							/>
 						</AdminSettingRow>
 					{/if}
+					</div>
 				{/if}
 			</AdminSettingSection>
 
@@ -237,6 +239,7 @@
 				</AdminSettingRow>
 
 				{#if config.ENABLE_CODE_INTERPRETER}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.codeExecution.codeInterpreterEngine.label')}
 						description={config.CODE_INTERPRETER_ENGINE === 'jupyter'
@@ -362,6 +365,7 @@
 							)}
 						/>
 					</AdminSettingField>
+					</div>
 				{/if}
 			</AdminSettingSection>
 		{/if}
