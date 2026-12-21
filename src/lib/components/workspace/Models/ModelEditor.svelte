@@ -64,7 +64,6 @@
 	import AccessControl from '../common/AccessControl.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import ChevronLeft from '$lib/components/icons/ChevronLeft.svelte';
-	import ChevronRight from '$lib/components/icons/ChevronRight.svelte';
 	import ModelSettingsSection from './ModelSettingsSection.svelte';
 	import ProviderDetails from './ProviderDetails.svelte';
 	import LanguageModeSelect from '$lib/components/common/LanguageModeSelect.svelte';
@@ -1633,36 +1632,18 @@
 								</div>
 								<!-- Previous labels retained for i18n extraction: {$i18n.t('Model Params')} -->
 								<div class="mt-2 space-y-0.5">
-									<button
-										type="button"
-										class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal focus-visible:outline focus-visible:outline-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
-										aria-expanded={showAdvanced}
-										on:click={() => (showAdvanced = !showAdvanced)}
+									<ModelSettingsSection
+										bind:open={showAdvanced}
+										label={$i18n.t('Advanced Params')}
+										description={$i18n.t(
+											'Override generation settings such as temperature, token limits, and sampling. Unmodified settings use the provider defaults.'
+										)}
+										summary={modifiedParamCount ? $i18n.t('{{count}} modified', { count: modifiedParamCount }) : $i18n.t('Default')}
 									>
-										<span class="font-normal text-base-600 dark:text-base-400"
-											><ModelSettingsLabel
-												label={$i18n.t('Advanced Params')}
-												description={$i18n.t(
-													'Override generation settings such as temperature, token limits, and sampling. Unmodified settings use the provider defaults.'
-												)}
-											/></span
-										>
-										<span class="text-base-900 dark:text-base-100">
-											<!-- Previous non-plural key retained for i18n extraction: {$i18n.t('{{count}} modified')} -->
-											{modifiedParamCount
-												? $i18n.t('{{count}} modified', { count: modifiedParamCount })
-												: $i18n.t('Default')}
-										</span>
-										<ChevronRight
-											className={`size-3 text-base-400 transition-transform ${showAdvanced ? 'rotate-90' : ''}`}
-										/>
-									</button>
-
-									{#if showAdvanced}
-										<fieldset disabled={readOnly} class="min-w-0 my-2 bao-nested">
+										<fieldset disabled={readOnly} class="min-w-0 my-2">
 											<AdvancedParams admin={true} custom={true} layout="grid" bind:params />
 										</fieldset>
-									{/if}
+									</ModelSettingsSection>
 									<fieldset disabled={readOnly} class="min-w-0">
 										{#if !editingLocale}
 											<ModelControls bind:controls={params.model_controls} />
