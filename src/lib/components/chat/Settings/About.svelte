@@ -1,14 +1,11 @@
 <script lang="ts">
 	import { getAccessToken } from '$lib/stores/session';
-	import { getVersionUpdates } from '$lib/apis';
 	import { getOllamaVersion } from '$lib/apis/ollama';
-	import { WEBUI_BASE_URL, WEBUI_BUILD_CHANNEL, WEBUI_VERSION } from '$lib/constants';
-	import { WEBUI_NAME, config, settings, showChangelog } from '$lib/stores';
-	import { compareVersion } from '$lib/utils';
+	import { WEBUI_BASE_URL } from '$lib/constants';
+	import { WEBUI_NAME, config } from '$lib/stores';
 	import { onMount, getContext } from 'svelte';
 
-	import BuildVersion from '$lib/components/common/BuildVersion.svelte';
-	import UserSettingRow from './UserSettingRow.svelte';
+	import ApplicationVersionEntry from '$lib/components/common/ApplicationVersionEntry.svelte';
 	import UserSettingSection from './UserSettingSection.svelte';
 	import NightSky from './About/NightSky.svelte';
 	import SponsorNotice from '$lib/components/admin/Users/SponsorNotice.svelte';
@@ -25,11 +22,6 @@
 			!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	};
 
-	let updateAvailable = null;
-	let version = {
-		current: '',
-		latest: ''
-	};
 	// Settings search reads these keys from the locale file, which i18n:parse cannot see: $i18n.t('settings.personal.about.sections.community.title')
 	const communityLinks = [
 		['GitHub', 'https://github.com/open-webui/open-webui'],
@@ -60,107 +52,25 @@
 		}
 	].sort((a, b) => a.name.replace('@', '').localeCompare(b.name.replace('@', '')));
 
-	const actionButtonClass =
-		'text-xs text-base-500 transition-colors hover:text-base-900 dark:text-base-500 dark:hover:text-base-0';
-
-	const checkForVersionUpdates = async () => {
-		updateAvailable = null;
-		version = await getVersionUpdates(getAccessToken()).catch((error) => {
-			return {
-				current: WEBUI_VERSION,
-				latest: null
-			};
-		});
-
-		console.log(version);
-
-		updateAvailable = compareVersion(version.latest, version.current);
-		console.log(updateAvailable);
-	};
-
 	onMount(async () => {
 		ollamaVersion = await getOllamaVersion(getAccessToken()).catch((error) => {
 			return '';
 		});
-
-		if (WEBUI_BUILD_CHANNEL === 'main' && $config?.features?.enable_version_update_check) {
-			checkForVersionUpdates();
-		}
 	});
 </script>
 
 <div id="tab-about" class="relative flex flex-col h-full justify-between text-sm">
 	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 		<UserSettingSection title={$i18n.t('settings.personal.about.title')} first>
-			<UserSettingRow>
-				<div slot="label" class="flex flex-col gap-1 text-xs text-base-800 dark:text-base-200">
-					<!-- LICENSE covers this Open WebUI About identifier.
-					Do not alter, remove, obscure, or replace it except as LICENSE permits:
-					https://docs.openwebui.com/license. -->
-					<div>
-						{`${$WEBUI_NAME} ${$i18n.t('settings.personal.about.sections.version.title')}`}
-					</div>
-					<div
-						class="flex flex-wrap {($settings?.highContrastMode ?? false)
-							? 'items-center'
-							: ''} gap-1 text-base-500 dark:text-base-400"
-					>
-						<BuildVersion />
-
-						{#if WEBUI_BUILD_CHANNEL === 'main' && $config?.features?.enable_version_update_check}
-							{#if version.latest === null}
-								<span>{$i18n.t('Could not check for updates')}</span>
-							{:else}
-								<a
-									class={($settings?.highContrastMode ?? false)
-										? 'inline-flex min-h-6 items-center'
-										: ''}
-									href="https://github.com/open-webui/open-webui/releases/tag/v{version.latest}"
-									target="_blank"
-								>
-									{updateAvailable === null
-										? $i18n.t('Checking for updates...')
-										: updateAvailable
-											? `(v${version.latest} ${$i18n.t('available!')})`
-											: $i18n.t('(latest)')}
-								</a>
-							{/if}
-						{/if}
-
-						<span class="text-base-400 dark:text-base-600">
-							· {$i18n.t('Released under the')}
-							<a
-								class="hover:text-base-500"
-								href="https://github.com/open-webui/open-webui/blob/main/LICENSE"
-								target="_blank">Open WebUI License</a
-							>
-						</span>
-					</div>
-				</div>
-
-				<div class="flex items-center gap-3">
-					{#if WEBUI_BUILD_CHANNEL === 'main' && $config?.features?.enable_version_update_check}
-						<button
-							class={actionButtonClass}
-							on:click={() => {
-								checkForVersionUpdates();
-							}}
-						>
-							{$i18n.t('settings.personal.about.checkForUpdates.label')}
-						</button>
-					{/if}
-
-					<button
-						class={actionButtonClass}
-						on:click={() => {
-							showChangelog.set(true);
-						}}
-					>
-						<!-- $i18n.t('settings.personal.about.seeWhatSNew.description') -->
-						{$i18n.t('settings.personal.about.seeWhatSNew.label')}
-					</button>
-				</div>
-			</UserSettingRow>
+			<!-- LICENSE covers this Open WebUI About identifier.
+			Do not alter, remove, obscure, or replace it except as LICENSE permits:
+			https://docs.openwebui.com/license. -->
+			<ApplicationVersionEntry
+				label={`${$WEBUI_NAME} ${$i18n.t('settings.personal.about.sections.version.title')}`}
+				seeWhatsNewLabel={$i18n.t('settings.personal.about.seeWhatSNew.label')}
+				checkUpdatesLabel={$i18n.t('settings.personal.about.checkForUpdates.label')}
+				showLicense
+			/>
 
 			{#if $config?.license_metadata}
 				<!-- LICENSE covers this Open WebUI license attribution.
