@@ -3,6 +3,7 @@
 
 	export let label = '';
 	export let description = '';
+	export let heading = false;
 </script>
 
 {#if description}
@@ -13,10 +14,10 @@
 		allowHTML={false}
 	>
 		<span
-			class="cursor-help underline decoration-dotted decoration-base-400/70 underline-offset-4 dark:decoration-base-500"
+			class="cursor-help {heading ? 'underline underline-offset-4' : ''}"
 			>{label}</span
 		>
 	</Tooltip>
 {:else}
-	<span>{label}</span>
+	<span class={heading ? 'underline underline-offset-4' : ''}>{label}</span>
 {/if}
