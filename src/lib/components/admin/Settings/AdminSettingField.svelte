@@ -7,13 +7,13 @@
 
 <div class="bao-setting-item {className}">
 	{#if label}
-		<label class="text-xs text-base-800 dark:text-base-200" for={forId || undefined}>
+		<label class="bao-setting-label" for={forId || undefined}>
 			{label}
 		</label>
 	{/if}
 
 	{#if description}
-		<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
+		<p class="bao-setting-description bao-setting-help">
 			{description}
 		</p>
 	{/if}
