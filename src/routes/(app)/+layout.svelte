@@ -17,6 +17,7 @@
 	import { getBanners } from '$lib/apis/configs';
 	import { getMachines } from '$lib/apis/machines';
 	import { setAppFontFamily, setTextScale } from '$lib/utils/text-scale';
+	import { applyPresentation } from '$lib/utils/presentation';
 
 	import { WEBUI_VERSION, WEBUI_API_BASE_URL, WEBUI_BUILD_CHANNEL } from '$lib/constants';
 	import { compareVersion } from '$lib/utils';
@@ -80,6 +81,7 @@
 
 	let version;
 	let handledSettingsUrl = '';
+	$: applyPresentation($settings?.presentation);
 
 	const clearChatInputStorage = () => {
 		const chatInputKeys = Object.keys(localStorage).filter((key) => key.startsWith('chat-input'));
