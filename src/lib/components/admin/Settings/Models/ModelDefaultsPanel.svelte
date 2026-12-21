@@ -1,9 +1,8 @@
 <script>
 	import { getAccessToken } from '$lib/stores/session';
 	import { getContext, onMount, tick } from 'svelte';
-	import ChevronRight from '$lib/components/icons/ChevronRight.svelte';
 	import { countModifiedParameters } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
-	import ModelSettingsLabel from '$lib/components/workspace/Models/ModelSettingsLabel.svelte';
+	import ModelSettingsSection from '$lib/components/workspace/Models/ModelSettingsSection.svelte';
 	import { toast } from 'svelte-sonner';
 
 	const i18n = getContext('i18n');
@@ -175,55 +174,28 @@
 </script>
 
 <div class="shrink-0 -mx-1">
-	<button
-		class="flex w-full items-center justify-start gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal text-base-600 focus-visible:outline focus-visible:outline-2 dark:text-base-400"
-		type="button"
-		aria-expanded={expanded}
-		on:click={() => (expanded = !expanded)}
+	<ModelSettingsSection
+		heading
+		bind:open={expanded}
+		label={$i18n.t('settings.admin.models.defaults.modelDefaults.label')}
+		description={$i18n.t(
+			'Set default capabilities, parameters, and prompt suggestions for models. Individual model settings can override these defaults.'
+		)}
 	>
-		<ModelSettingsLabel
-			heading
-			label={$i18n.t('settings.admin.models.defaults.modelDefaults.label')}
-			description={$i18n.t(
-				'Set default capabilities, parameters, and prompt suggestions for models. Individual model settings can override these defaults.'
-			)}
-		/>
-		<ChevronRight
-			className={`size-3 text-base-400 transition-transform ${expanded ? 'rotate-90' : ''}`}
-		/>
-	</button>
-
-	{#if expanded}
 		{#if loading}
 			<div class="py-1 text-xs text-base-500 dark:text-base-400">{$i18n.t('Loading...')}</div>
 		{:else}
-			<div class="space-y-0 ps-3">
-				<div>
-					<button
-						class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start font-normal focus-visible:outline focus-visible:outline-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
-						type="button"
-						aria-expanded={showCapabilities}
-						on:click={() => {
-							showCapabilities = !showCapabilities;
-						}}
-					>
-						<span class="text-xs text-base-800 dark:text-base-200">
-							<ModelSettingsLabel
-								label={$i18n.t('settings.admin.models.defaults.modelCapabilities.label')}
-								description={$i18n.t(
-									'Set default capabilities, enabled features, and built-in tools for models. Individual models can override these settings.'
-								)}
-							/>
-						</span>
-						<span class="min-w-0 text-xs text-base-900 dark:text-base-100">{enabledCapabilities.length === 0 ? $i18n.t('No Features Selected') : $i18n.t('{{count}} Configured', { count: enabledCapabilities.length })}</span>
-						<ChevronRight
-							className={`size-3 text-base-400 transition-transform ${showCapabilities ? 'rotate-90' : ''}`}
-						/>
-					</button>
-
-					{#if showCapabilities}
+			<div class="bao-setting-item-list">
+				<ModelSettingsSection
+					bind:open={showCapabilities}
+					label={$i18n.t('settings.admin.models.defaults.modelCapabilities.label')}
+					description={$i18n.t(
+						'Set default capabilities, enabled features, and built-in tools for models. Individual models can override these settings.'
+					)}
+					summary={enabledCapabilities.length === 0 ? $i18n.t('No Features Selected') : $i18n.t('{{count}} Configured', { count: enabledCapabilities.length })}
+				>
 						<div
-							class="bao-nested max-h-[24rem] overflow-y-auto pb-2 pe-1 scrollbar-hover"
+							class="max-h-[24rem] overflow-y-auto pb-2 pe-1 scrollbar-hover"
 							on:click={updateDirty}
 							on:change={updateDirty}
 						>
@@ -234,8 +206,7 @@
 								bind:builtinTools
 							/>
 						</div>
-					{/if}
-				</div>
+				</ModelSettingsSection>
 
 				<ToolsSelector bind:selectedToolIds={toolIds} tools={$tools ?? []} />
 
@@ -248,67 +219,34 @@
 					/>
 				{/if}
 
-				<div>
-					<button
-						class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start font-normal focus-visible:outline focus-visible:outline-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
-						type="button"
-						aria-expanded={showParameters}
-						on:click={() => {
-							showParameters = !showParameters;
-						}}
-					>
-						<span class="text-xs text-base-800 dark:text-base-200">
-							<ModelSettingsLabel
-								label={$i18n.t('settings.admin.models.defaults.modelParameters.label')}
-								description={$i18n.t(
-									'Set default generation parameters for models, such as temperature and token limits. Individual models can override these settings.'
-								)}
-							/>
-						</span>
-						<span class="min-w-0 text-xs text-base-900 dark:text-base-100">{modifiedParamCount ? $i18n.t('{{count}} Modified', { count: modifiedParamCount }) : $i18n.t('Default')}</span>
-						<ChevronRight
-							className={`size-3 text-base-400 transition-transform ${showParameters ? 'rotate-90' : ''}`}
-						/>
-					</button>
-
-					{#if showParameters}
+				<ModelSettingsSection
+					bind:open={showParameters}
+					label={$i18n.t('settings.admin.models.defaults.modelParameters.label')}
+					description={$i18n.t(
+						'Set default generation parameters for models, such as temperature and token limits. Individual models can override these settings.'
+					)}
+					summary={modifiedParamCount ? $i18n.t('{{count}} Modified', { count: modifiedParamCount }) : $i18n.t('Default')}
+				>
 						<div
-							class="bao-nested max-h-[24rem] overflow-y-auto pb-2 pe-1 scrollbar-hover"
+							class="max-h-[24rem] overflow-y-auto pb-2 pe-1 scrollbar-hover"
 							on:click={updateDirty}
 							on:change={updateDirty}
 							on:input={updateDirty}
 						>
 							<AdvancedParams admin={true} custom={true} bind:params={defaultParams} />
 						</div>
-					{/if}
-				</div>
+				</ModelSettingsSection>
 
-				<div>
-					<button
-						class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start font-normal focus-visible:outline focus-visible:outline-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
-						type="button"
-						aria-expanded={showPromptSuggestions}
-						on:click={() => {
-							showPromptSuggestions = !showPromptSuggestions;
-						}}
-					>
-						<span class="text-xs text-base-800 dark:text-base-200">
-							<ModelSettingsLabel
-								label={$i18n.t('settings.admin.models.defaults.promptSuggestions.label')}
-								description={$i18n.t(
-									'Set the starter prompts shown in new chats when a model uses default prompt suggestions.'
-								)}
-							/>
-						</span>
-						<span class="min-w-0 text-xs text-base-900 dark:text-base-100">{useDefaultPromptSuggestions ? $i18n.t('Default') : promptSuggestions.length === 1 ? $i18n.t('{{count}} Prompt', { count: 1 }) : $i18n.t('{{count}} Prompts', { count: promptSuggestions.length })}</span>
-						<ChevronRight
-							className={`size-3 text-base-400 transition-transform ${showPromptSuggestions ? 'rotate-90' : ''}`}
-						/>
-					</button>
-
-					{#if showPromptSuggestions}
+				<ModelSettingsSection
+					bind:open={showPromptSuggestions}
+					label={$i18n.t('settings.admin.models.defaults.promptSuggestions.label')}
+					description={$i18n.t(
+						'Set the starter prompts shown in new chats when a model uses default prompt suggestions.'
+					)}
+					summary={useDefaultPromptSuggestions ? $i18n.t('Default') : promptSuggestions.length === 1 ? $i18n.t('{{count}} Prompt', { count: 1 }) : $i18n.t('{{count}} Prompts', { count: promptSuggestions.length })}
+				>
 						<div
-							class="bao-nested max-h-[24rem] space-y-2 overflow-y-auto pb-2 pe-1 scrollbar-hover"
+							class="max-h-[24rem] space-y-2 overflow-y-auto pb-2 pe-1 scrollbar-hover"
 							on:click={updateDirty}
 							on:change={updateDirty}
 							on:input={updateDirty}
@@ -343,9 +281,8 @@
 								/>
 							</LocalizedPromptSuggestions>
 						</div>
-					{/if}
-				</div>
+				</ModelSettingsSection>
 			</div>
 		{/if}
-	{/if}
+	</ModelSettingsSection>
 </div>
