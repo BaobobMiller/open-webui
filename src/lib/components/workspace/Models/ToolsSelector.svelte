@@ -34,7 +34,8 @@
 	workspaceHref={$user?.role === 'admin' || $user?.permissions?.workspace?.tools
 		? '/workspace/tools'
 		: ''}
-	variant="dropdown"
+	countKind="tools"
+	variant="expanded"
 	on:select={(e) => {
 		selectedToolIds = selectedToolIds.includes(e.detail.id)
 			? selectedToolIds.filter((id) => id !== e.detail.id)
