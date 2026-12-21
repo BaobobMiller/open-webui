@@ -377,9 +377,9 @@
 									<option value={engine}>{engine}</option>
 								{/if}
 							{/each}
-					</div>
 						</SettingsSelect>
 					</AdminSettingRow>
+					</div>
 				{/if}
 
 				{#if webConfig.ENABLE_WEB_SEARCH && webConfig.WEB_SEARCH_ENGINE !== ''}
