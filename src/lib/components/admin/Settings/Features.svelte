@@ -874,9 +874,9 @@
 								placeholder={defaultPermissionsPrompt}
 							/>
 						</AdminSettingField>
-					</div>
 						</div>
 					{/if}
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.interface.toolSearch.label')}
