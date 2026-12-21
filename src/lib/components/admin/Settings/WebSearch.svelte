@@ -326,6 +326,7 @@
 				</AdminSettingRow>
 
 				{#if webConfig.ENABLE_WEB_SEARCH}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.web.webSearchConfirmation.label')}
 						description={$i18n.t('settings.admin.web.webSearchConfirmation.description')}
@@ -338,6 +339,7 @@
 					</AdminSettingRow>
 
 					{#if webConfig.ENABLE_WEB_SEARCH_CONFIRMATION}
+						<div class="bao-setting-children">
 						<AdminSettingField
 							label={$i18n.t('settings.admin.web.webSearchConfirmationContent.label')}
 							description={$i18n.t('settings.admin.web.webSearchConfirmationContent.description')}
@@ -351,6 +353,7 @@
 								maxSize={200}
 							/>
 						</AdminSettingField>
+						</div>
 					{/if}
 
 					<AdminSettingRow
@@ -374,6 +377,7 @@
 									<option value={engine}>{engine}</option>
 								{/if}
 							{/each}
+					</div>
 						</SettingsSelect>
 					</AdminSettingRow>
 				{/if}
@@ -1485,6 +1489,7 @@
 				</AdminSettingRow>
 
 				{#if webConfig.ENABLE_WEB_SEARCH}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.web.bypassWebLoader.label')}
 						description={$i18n.t('settings.admin.web.bypassWebLoader.description')}
@@ -1495,6 +1500,7 @@
 							ariaLabelledbyId={labelId}
 						/>
 					</AdminSettingRow>
+					</div>
 				{/if}
 
 				<AdminSettingRow
@@ -1529,6 +1535,7 @@
 				</AdminSettingRow>
 
 				{#if webConfig.WEB_LOADER_ENGINE === 'exa'}
+					<div class="bao-setting-children">
 					{#if webConfig.ENABLE_WEB_SEARCH && webConfig.WEB_SEARCH_ENGINE === 'exa'}
 						<p class="text-xs text-base-500 dark:text-base-400">
 							{$i18n.t('Exa search and web loading share the API key configured above.')}
@@ -1542,6 +1549,7 @@
 							/>
 						</AdminSettingField>
 					{/if}
+					</div>
 				{/if}
 
 				{#if ['', 'safe_web', 'exa'].includes(webConfig.WEB_LOADER_ENGINE)}
