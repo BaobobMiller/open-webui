@@ -62,7 +62,9 @@
 	};
 
 	const saveDefaultInterfaceSettings = (updated: Record<string, any>) => {
-		defaultInterfaceSettings = { ...defaultInterfaceSettings, ...updated };
+		const next = { ...defaultInterfaceSettings, ...updated };
+		if (updated.presentation === null) delete next.presentation;
+		defaultInterfaceSettings = next;
 	};
 
 	const getDefaultInterfaceSettings = () => {
