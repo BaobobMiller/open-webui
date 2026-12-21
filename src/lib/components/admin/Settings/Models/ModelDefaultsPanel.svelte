@@ -219,7 +219,7 @@
 
 					{#if showCapabilities}
 						<div
-							class="max-h-[24rem] overflow-y-auto pb-2 ps-3 pe-1 scrollbar-hover"
+							class="bao-nested max-h-[24rem] overflow-y-auto pb-2 pe-1 scrollbar-hover"
 							on:click={updateDirty}
 							on:change={updateDirty}
 						>
