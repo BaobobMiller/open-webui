@@ -302,6 +302,7 @@
 				</AdminSettingRow>
 
 				{#if adminConfig?.ENABLE_API_KEYS}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.authentication.apiKeyEndpointRestrictions.label')}
 						description={$i18n.t(
@@ -316,6 +317,7 @@
 					</AdminSettingRow>
 
 					{#if adminConfig?.ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS}
+						<div class="bao-setting-children">
 						<AdminSettingField
 							label={$i18n.t('settings.admin.authentication.allowedEndpoints.label')}
 							description={$i18n.t('settings.admin.authentication.allowedEndpoints.description')}
@@ -336,6 +338,8 @@
 								{$i18n.t('To learn more about available endpoints, visit our documentation.')}
 							</a>
 						</AdminSettingField>
+					</div>
+						</div>
 					{/if}
 				{/if}
 
@@ -402,6 +406,7 @@
 					{$i18n.t('Changes sign out all devices. Users enroll on their next sign-in.')}
 				</p>
 				{#if adminConfig.ENABLE_MFA}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						let:labelId
 						label={$i18n.t('Allow OAuth sign-in without an authenticator')}
@@ -420,6 +425,7 @@
 							ariaLabel={$i18n.t('Allow trusted-header sign-in without an authenticator')}
 						/></AdminSettingRow
 					>
+					</div>
 				{/if}
 			</AdminSettingSection>
 
@@ -435,6 +441,7 @@
 				</AdminSettingRow>
 
 				{#if adminConfig.SHOW_ADMIN_DETAILS}
+					<div class="bao-setting-children">
 					<AdminSettingField
 						label={$i18n.t('settings.admin.authentication.adminContactEmail.label')}
 						description={$i18n.t('settings.admin.authentication.adminContactEmail.description')}
@@ -448,6 +455,7 @@
 							bind:value={adminConfig.ADMIN_EMAIL}
 						/>
 					</AdminSettingField>
+					</div>
 				{/if}
 
 				<AdminSettingField
@@ -492,6 +500,7 @@
 			</AdminSettingRow>
 
 			{#if ENABLE_LDAP}
+				<div class="bao-setting-children">
 				<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
 					<AdminSettingField
 						label={$i18n.t('settings.admin.authentication.label.label')}
@@ -678,6 +687,7 @@
 				</AdminSettingRow>
 
 				{#if LDAP_SERVER.use_tls}
+					<div class="bao-setting-children">
 					<AdminSettingField
 						label={$i18n.t('settings.admin.authentication.certificatePath.label')}
 						description={$i18n.t('settings.admin.authentication.certificatePath.description')}
@@ -713,6 +723,7 @@
 							/>
 						</Tooltip>
 					</AdminSettingField>
+					</div>
 				{/if}
 
 				<!-- LICENSE covers this Open WebUI wordmark.
@@ -727,6 +738,7 @@
 				</AdminSettingRow>
 
 				{#if LDAP_SERVER.enable_group_management}
+					<div class="bao-setting-children">
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.authentication.enableGroupCreation.label')}
 						description={$i18n.t('settings.admin.authentication.enableGroupCreation.description')}
@@ -747,8 +759,10 @@
 								placeholder="memberOf"
 								bind:value={LDAP_SERVER.attribute_for_groups}
 							/>
+				</div>
 						</Tooltip>
 					</AdminSettingField>
+					</div>
 				{/if}
 			{/if}
 		</AdminSettingSection>
@@ -781,6 +795,7 @@
 					</AdminSettingRow>
 
 					{#if oauthConfig.ENABLE_OAUTH}
+						<div class="bao-setting-children">
 						<p class="text-xs text-base-500 dark:text-base-400">
 							{$i18n.t(
 								'Restart all Open WebUI instances to apply changes to the provider connection settings.'
@@ -982,6 +997,7 @@
 						</AdminSettingRow>
 
 						{#if oauthConfig.ENABLE_OAUTH_ROLE_MANAGEMENT}
+							<div class="bao-setting-children">
 							<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
 								<AdminSettingField
 									label={$i18n.t('settings.admin.authentication.rolesClaim.label')}
@@ -1022,6 +1038,7 @@
 									bind:value={oauthConfig.OAUTH_ALLOWED_ROLES}
 								/>
 							</AdminSettingField>
+							</div>
 						{/if}
 
 						<!-- LICENSE covers this Open WebUI wordmark.
@@ -1041,6 +1058,7 @@
 						</AdminSettingRow>
 
 						{#if oauthConfig.ENABLE_OAUTH_GROUP_MANAGEMENT}
+							<div class="bao-setting-children">
 							<AdminSettingRow
 								label={$i18n.t('settings.admin.authentication.enableOauthGroupCreation.label')}
 								description={$i18n.t(
@@ -1081,6 +1099,7 @@
 									/>
 								</AdminSettingField>
 							</div>
+							</div>
 						{/if}
 
 						<AdminSettingRow
@@ -1111,6 +1130,7 @@
 							let:labelId
 						>
 							<Switch
+						</div>
 								bind:state={oauthConfig.OAUTH_UPDATE_PICTURE_ON_LOGIN}
 								ariaLabelledbyId={labelId}
 							/>
