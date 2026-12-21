@@ -15,6 +15,7 @@
 	import { getUserPosition } from '$lib/utils';
 	import { normalizeAppFontFamily, setAppFontFamily, setTextScale } from '$lib/utils/text-scale';
 	import InterfaceSettingsSection from './InterfaceSettingsSection.svelte';
+	import PresentationSettings from './PresentationSettings.svelte';
 
 	import Minus from '$lib/components/icons/Minus.svelte';
 	import Plus from '$lib/components/icons/Plus.svelte';
@@ -546,6 +547,12 @@
 
 <!-- Embedded, the sections are collapsible rows stacked without gaps, like the model editor. -->
 <div class="flex flex-col {externalSettings ? '' : 'gap-2'}">
+	<PresentationSettings
+		admin={externalSettings}
+		overrides={externalSettings ? settingsValue?.presentation : personalSettingsValue?.presentation}
+		administratorDefaults={defaultSettings.presentation}
+		savePresentation={(presentation) => saveSettings({ presentation })}
+	/>
 	<InterfaceSettingsSection
 		title={$i18n.t('settings.personal.interface.sections.ui.title')}
 		headingClass={firstSectionHeadingClass}
