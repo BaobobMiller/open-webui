@@ -207,7 +207,7 @@
 			{disabled}
 			aria-expanded={showPicker}
 			on:click={() => { if (!disabled) showPicker = !showPicker; }}
-			class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal disabled:cursor-default sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
+			class="bao-setting-disclosure bao-setting-disclosure-grid disabled:cursor-default"
 		>
 			<span class="text-base-600 dark:text-base-400"
 				><slot name="label"
@@ -232,7 +232,7 @@
 						className="size-3.5 shrink-0"
 					/>{/if}
 			</span>
-			<ChevronRight className="size-3 shrink-0 text-base-400 transition-transform {showPicker ? 'rotate-90' : ''}" />
+			<ChevronRight className="bao-setting-disclosure-arrow {showPicker ? 'rotate-90' : ''}" />
 		</button>
 		<div slot="selected">
 			<div bind:this={listElement} class="flex flex-col pb-1">
