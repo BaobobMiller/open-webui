@@ -30,7 +30,7 @@
 		WEBUI_URL: $i18n.t('settings.admin.general.webuiUrl.label')
 	};
 	const inputClass =
-		'w-full h-7 rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-xs text-base-700 outline-hidden transition-colors placeholder:text-base-300 focus:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:placeholder:text-base-700 dark:focus:border-blue-500';
+		'bao-setting-input bao-setting-input-single';
 	const updateHandler = async () => {
 		if (saving) return;
 		saving = true;
