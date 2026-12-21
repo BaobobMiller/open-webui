@@ -31,6 +31,7 @@
 	emptyLabel={$i18n.t('No actions found')}
 	emptyHint={$i18n.t('Add actions in the Functions workspace.')}
 	workspaceHref={$user?.role === 'admin' ? '/settings/admin/functions' : ''}
+	countKind="actions"
 	variant="dropdown"
 	on:select={(e) => {
 		selectedActionIds = selectedActionIds.includes(e.detail.id)
