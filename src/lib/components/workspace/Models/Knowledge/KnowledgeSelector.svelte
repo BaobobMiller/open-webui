@@ -7,7 +7,7 @@
 
 	import { decodeString } from '$lib/utils';
 
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
+	import ModelPickerPresentation from '../ModelPickerPresentation.svelte';
 	import Search from '$lib/components/icons/Search.svelte';
 	import Database from '$lib/components/icons/Database.svelte';
 	import PageEdit from '$lib/components/icons/PageEdit.svelte';
@@ -22,7 +22,8 @@
 	export let anchorElement: HTMLElement | null = null;
 	export let align: 'start' | 'end' = 'start';
 	export let selectedItems = [];
-	let dropdown: Dropdown;
+	export let inline = false;
+	let dropdown: ModelPickerPresentation;
 	export const close = () => dropdown.close();
 	export let disabled = false;
 	let inputElement: HTMLInputElement | null = null;
@@ -125,8 +126,9 @@
 	});
 </script>
 
-<Dropdown
+<ModelPickerPresentation
 	bind:this={dropdown}
+	{inline}
 	{anchorElement}
 	{align}
 	bind:show
@@ -148,7 +150,7 @@
 	<slot />
 	<div
 		slot="content"
-		class="flex w-96 max-w-[calc(100vw-2rem)] flex-col rounded-xl border border-base-200 bg-base-0 p-1 text-base-900 shadow-lg dark:border-base-800 dark:bg-base-850 dark:text-base-100"
+		class="flex flex-col text-base-900 dark:text-base-100 {inline ? 'w-full min-w-0' : 'w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850'}"
 	>
 		<div class="flex items-center gap-2 px-2 py-1">
 			<Search className="size-3.5 text-base-500" />
@@ -162,7 +164,7 @@
 				placeholder={$i18n.t('Search knowledge')}
 			/>
 		</div>
-		<div class="max-h-72 overflow-y-auto">
+		<div class={inline ? 'min-w-0' : 'max-h-72 overflow-y-auto'}>
 			{#if selectedItems.length && $$slots.selected}
 				<div class="px-2 py-1 text-[0.6875rem] text-base-500 dark:text-base-400">
 					{$i18n.t('Selected')}
@@ -183,7 +185,7 @@
 							{item.type === 'note'
 								? $i18n.t('Notes')
 								: item.type === 'collection'
-									? $i18n.t('Knowledge')
+									? $i18n.t('KnowledgeBase')
 									: $i18n.t('Files')}
 						</div>
 					{/if}
@@ -203,7 +205,7 @@
 									className="size-3.5"
 								/>{:else}<DocumentPage className="size-3.5" />{/if}
 						</span>
-						<span class="truncate">{decodeString(item.name)}</span>
+						<span class={inline ? 'min-w-0 break-words text-wrap' : 'truncate'}>{decodeString(item.name)}</span>
 					</button>
 				{/each}
 			{/if}
@@ -214,4 +216,4 @@
 			<slot name="actions" />
 		</div>
 	</div>
-</Dropdown>
+</ModelPickerPresentation>
