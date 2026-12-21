@@ -925,7 +925,7 @@
 				/>
 			{/if}
 
-			<div class="flex min-h-0 flex-1 flex-col space-y-1">
+			<div class="flex min-h-0 flex-1 flex-col space-y-1 overflow-y-auto scrollbar-hover pe-1.5">
 				<div class="flex shrink-0 items-center w-full gap-2">
 					<div class="flex min-w-0 flex-1 items-center gap-1.5">
 						<Search className="size-3.5 shrink-0 text-base-400 dark:text-base-600" />
@@ -1138,9 +1138,9 @@
 				</div>
 
 				<div
-					class="my-0.5 min-h-0 flex-1 space-y-px {filteredModels.length > 0
-						? 'overflow-y-auto scrollbar-hover -ms-2.5 pe-1.5'
-						: 'overflow-hidden'}"
+					class="my-0.5 flex-1 space-y-px {filteredModels.length > 0
+						? 'min-h-32 overflow-y-auto scrollbar-hover pe-1.5'
+						: 'min-h-0 overflow-hidden'}"
 					id="model-list"
 					bind:this={modelListElement}
 				>
