@@ -9,8 +9,9 @@
 	const labelId = `admin-setting-${uuidv4()}`;
 </script>
 
+<div class="bao-setting-item">
 <div
-	class="group/setting-row has-[button[id$=-control]:enabled]:[&_label]:cursor-pointer has-[button[id$=-control]:disabled]:[&_label]:cursor-not-allowed flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-1 {className}"
+	class="bao-setting-item-row group/setting-row has-[button[id$=-control]:enabled]:[&_label]:cursor-pointer has-[button[id$=-control]:disabled]:[&_label]:cursor-not-allowed flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-1 {className}"
 >
 	<label
 		for={`${labelId}-control`}
@@ -26,7 +27,8 @@
 </div>
 
 {#if description}
-	<p class="-mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+	<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
 		{description}
 	</p>
 {/if}
+</div>
