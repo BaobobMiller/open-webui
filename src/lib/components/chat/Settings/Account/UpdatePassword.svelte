@@ -50,7 +50,7 @@
 </script>
 
 <form
-	class="flex flex-col text-sm"
+	class="bao-setting-item text-sm"
 	on:submit|preventDefault={() => {
 		updatePasswordHandler();
 	}}
@@ -69,18 +69,18 @@
 			}}>{show ? $i18n.t('Hide') : $i18n.t('Show')}</button
 		>
 	</UserSettingRow>
-	<p class="mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+	<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
 		{$i18n.t('settings.personal.account.changePassword.description')}
 	</p>
 
 	{#if show}
-		<div class="py-2.5 space-y-2.5">
+		<div class="bao-setting-children">
 			<div class="flex flex-col w-full">
 				<div class="mb-1 text-xs text-base-800 dark:text-base-200">
 					{$i18n.t('settings.personal.account.currentPassword.label')}
 				</div>
 
-				<div class="flex-1">
+				<div class="bao-nested">
 					<SensitiveInput
 						variant="settings"
 						type="password"
@@ -97,7 +97,7 @@
 					{$i18n.t('settings.personal.account.newPassword.label')}
 				</div>
 
-				<div class="flex-1">
+				<div class="bao-nested">
 					<SensitiveInput
 						variant="settings"
 						type="password"
@@ -114,7 +114,7 @@
 					{$i18n.t('settings.personal.account.confirmPassword.label')}
 				</div>
 
-				<div class="flex-1">
+				<div class="bao-nested">
 					<SensitiveInput
 						variant="settings"
 						type="password"
