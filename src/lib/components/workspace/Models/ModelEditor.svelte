@@ -49,6 +49,7 @@
 	import { uploadFile, deleteFileById } from '$lib/apis/files';
 
 	import AdvancedParams from '$lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
+	import { countModifiedParameters } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import ModelControls from '$lib/components/admin/Settings/Models/ModelControls.svelte';
 	import ModelSelector from '$lib/components/chat/ModelSelector/Selector.svelte';
 	import Tags from '$lib/components/common/Tags.svelte';
@@ -252,13 +253,7 @@
 		$baseModels.find((entry) => entry.id === (info.base_model_id || id)) ??
 		(info.base_model_id ? null : model);
 
-	$: modifiedParamCount = Object.entries(params).reduce((count, [key, value]) => {
-		if (key === 'system' || key === 'model_controls') return count;
-		if (key === 'custom_params') {
-			return count + Object.keys(value ?? {}).filter((name) => name.trim()).length;
-		}
-		return count + (value != null && value !== '' ? 1 : 0);
-	}, 0);
+	$: modifiedParamCount = countModifiedParameters(params);
 
 	let knowledge = [];
 	let toolIds = [];
@@ -1664,7 +1659,7 @@
 									</button>
 
 									{#if showAdvanced}
-										<fieldset disabled={readOnly} class="min-w-0 my-2 ps-3">
+										<fieldset disabled={readOnly} class="min-w-0 my-2 bao-nested">
 											<AdvancedParams admin={true} custom={true} layout="grid" bind:params />
 										</fieldset>
 									{/if}
