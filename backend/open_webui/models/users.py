@@ -127,6 +127,7 @@ class InterfaceSettings(BaseModel):
     backgroundImageUrl: str | None = None
     fontFamily: str | None = None
     textScale: float | None = None
+    presentation: dict[str, float | str] | None = None
     title: InterfaceTitleSettings | None = None
     imageCompressionSize: InterfaceImageCompressionSize | None = None
     floatingActionButtons: list[InterfaceFloatingActionButton] | None = None
