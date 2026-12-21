@@ -74,7 +74,7 @@
 							}}>{show ? $i18n.t('Hide') : $i18n.t('Manage')}</button
 						>{/if}
 				</UserSettingRow>
-				<p class="text-[0.6875rem] text-base-500 dark:text-base-400">
+				<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
 					{status.enabled
 						? $i18n.t('{{COUNT}} recovery codes remaining', {
 								COUNT: status.recovery_codes_remaining
@@ -82,7 +82,7 @@
 						: $i18n.t('Managed by your administrator.')}
 				</p>
 				{#if show && status.required && status.enabled}
-					<div class="w-full sm:max-w-md space-y-2.5 py-1">
+					<div class="bao-nested sm:max-w-md space-y-2.5 py-1">
 						<p class="text-[0.6875rem] leading-4 text-base-500 dark:text-base-400">
 							{$i18n.t('Verify with a fresh code. Changes sign out all devices.')}
 						</p>
