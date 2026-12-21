@@ -22,41 +22,76 @@
 :root {
 	--app-text-scale: 1;
 	/* Platform 1 provisional structural defaults; independent of the user's font scale. */
-	--bao-nesting-indent: 0.75rem;
-	--bao-paragraph-first-line: 1em;
-	--bao-list-marker-space: 1.25em;
-	--bao-description-gap: 0;
-	--bao-sibling-gap: 0.5rem;
-	--bao-setting-font-size: 0.75rem;
-	--bao-setting-description-size: 0.6875rem;
-	--bao-setting-heading-size: 0.8125rem;
-	--bao-setting-heading-weight: 450;
-	--bao-setting-heading-decoration: underline;
-	--bao-setting-heading-underline-offset: 0.25rem;
-	--bao-setting-row-height: 1.75rem;
-	--bao-setting-row-gap: 0.625rem;
-	--bao-setting-section-gap: 2rem;
-	--bao-setting-heading-gap: 0.75rem;
-	--bao-setting-control-radius: 0.5rem;
-	--bao-setting-control-padding: 0.5rem;
-	--bao-setting-disclosure-radius: 0.375rem;
-	--bao-setting-disclosure-label-width: 7rem;
-	--bao-setting-disclosure-label-width-wide: 8rem;
-	--bao-setting-disclosure-padding-inline: 0.25rem;
-	--bao-setting-disclosure-padding-block: 0.375rem;
-	--bao-setting-compact-heading-gap: 0.25rem;
-	--bao-setting-compact-section-gap: 1.5rem;
-	--bao-setting-select-padding-end: 2rem;
-	--bao-setting-select-padding-start: 0.625rem;
-	--bao-modal-radius: 1.5rem;
-	--bao-modal-border-width: 1px;
-	--bao-modal-width-xs: 16rem;
-	--bao-modal-width-sm: 30rem;
-	--bao-modal-width-md: 42rem;
-	--bao-modal-width-lg: 56rem;
-	--bao-modal-width-xl: 70rem;
-	--bao-modal-width-2xl: 84rem;
-	--bao-modal-width-3xl: 100rem;
+	--bao-default-nesting-indent: 0.75rem;
+	--bao-nesting-indent: var(--bao-default-nesting-indent);
+	--bao-default-paragraph-first-line: 1em;
+	--bao-paragraph-first-line: var(--bao-default-paragraph-first-line);
+	--bao-default-list-marker-space: 1.25em;
+	--bao-list-marker-space: var(--bao-default-list-marker-space);
+	--bao-default-description-gap: 0;
+	--bao-description-gap: var(--bao-default-description-gap);
+	--bao-default-sibling-gap: 0.5rem;
+	--bao-sibling-gap: var(--bao-default-sibling-gap);
+	--bao-default-setting-font-size: 0.75rem;
+	--bao-setting-font-size: var(--bao-default-setting-font-size);
+	--bao-default-setting-description-size: 0.6875rem;
+	--bao-setting-description-size: var(--bao-default-setting-description-size);
+	--bao-default-setting-heading-size: 0.8125rem;
+	--bao-setting-heading-size: var(--bao-default-setting-heading-size);
+	--bao-default-setting-heading-weight: 450;
+	--bao-setting-heading-weight: var(--bao-default-setting-heading-weight);
+	--bao-default-setting-heading-decoration: underline;
+	--bao-setting-heading-decoration: var(--bao-default-setting-heading-decoration);
+	--bao-default-setting-heading-underline-offset: 0.25rem;
+	--bao-setting-heading-underline-offset: var(--bao-default-setting-heading-underline-offset);
+	--bao-default-setting-row-height: 1.75rem;
+	--bao-setting-row-height: var(--bao-default-setting-row-height);
+	--bao-default-setting-row-gap: 0.625rem;
+	--bao-setting-row-gap: var(--bao-default-setting-row-gap);
+	--bao-default-setting-section-gap: 2rem;
+	--bao-setting-section-gap: var(--bao-default-setting-section-gap);
+	--bao-default-setting-heading-gap: 0.75rem;
+	--bao-setting-heading-gap: var(--bao-default-setting-heading-gap);
+	--bao-default-setting-control-radius: 0.5rem;
+	--bao-setting-control-radius: var(--bao-default-setting-control-radius);
+	--bao-default-setting-control-padding: 0.5rem;
+	--bao-setting-control-padding: var(--bao-default-setting-control-padding);
+	--bao-default-setting-disclosure-radius: 0.375rem;
+	--bao-setting-disclosure-radius: var(--bao-default-setting-disclosure-radius);
+	--bao-default-setting-disclosure-label-width: 7rem;
+	--bao-setting-disclosure-label-width: var(--bao-default-setting-disclosure-label-width);
+	--bao-default-setting-disclosure-label-width-wide: 8rem;
+	--bao-setting-disclosure-label-width-wide: var(--bao-default-setting-disclosure-label-width-wide);
+	--bao-default-setting-disclosure-padding-inline: 0.25rem;
+	--bao-setting-disclosure-padding-inline: var(--bao-default-setting-disclosure-padding-inline);
+	--bao-default-setting-disclosure-padding-block: 0.375rem;
+	--bao-setting-disclosure-padding-block: var(--bao-default-setting-disclosure-padding-block);
+	--bao-default-setting-compact-heading-gap: 0.25rem;
+	--bao-setting-compact-heading-gap: var(--bao-default-setting-compact-heading-gap);
+	--bao-default-setting-compact-section-gap: 1.5rem;
+	--bao-setting-compact-section-gap: var(--bao-default-setting-compact-section-gap);
+	--bao-default-setting-select-padding-end: 2rem;
+	--bao-setting-select-padding-end: var(--bao-default-setting-select-padding-end);
+	--bao-default-setting-select-padding-start: 0.625rem;
+	--bao-setting-select-padding-start: var(--bao-default-setting-select-padding-start);
+	--bao-default-modal-radius: 1.5rem;
+	--bao-modal-radius: var(--bao-default-modal-radius);
+	--bao-default-modal-border-width: 1px;
+	--bao-modal-border-width: var(--bao-default-modal-border-width);
+	--bao-default-modal-width-xs: 16rem;
+	--bao-modal-width-xs: var(--bao-default-modal-width-xs);
+	--bao-default-modal-width-sm: 30rem;
+	--bao-modal-width-sm: var(--bao-default-modal-width-sm);
+	--bao-default-modal-width-md: 42rem;
+	--bao-modal-width-md: var(--bao-default-modal-width-md);
+	--bao-default-modal-width-lg: 56rem;
+	--bao-modal-width-lg: var(--bao-default-modal-width-lg);
+	--bao-default-modal-width-xl: 70rem;
+	--bao-modal-width-xl: var(--bao-default-modal-width-xl);
+	--bao-default-modal-width-2xl: 84rem;
+	--bao-modal-width-2xl: var(--bao-default-modal-width-2xl);
+	--bao-default-modal-width-3xl: 100rem;
+	--bao-modal-width-3xl: var(--bao-default-modal-width-3xl);
 }
 
 html {
@@ -1630,7 +1665,7 @@ html.high-contrast:not(.dark) .shimmer::after {
 	max-inline-size: calc(100% - var(--bao-nesting-indent));
 }
 @media (max-width: 480px) {
-	:root { --bao-nesting-indent: 0.5rem; }
+	:root { --bao-default-nesting-indent: 0.5rem; }
 }
 
 /* Platform 1 master hyperlink presentation. Provisional palette; change these tokens once,
