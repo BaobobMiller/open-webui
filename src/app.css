@@ -21,6 +21,12 @@
 /* --app-text-scale is updated via the UI Scale slider (Interface.svelte) */
 :root {
 	--app-text-scale: 1;
+	/* Platform 1 provisional structural defaults; independent of the user's font scale. */
+	--bao-nesting-indent: 0.75rem;
+	--bao-paragraph-first-line: 1em;
+	--bao-list-marker-space: 1.25em;
+	--bao-description-gap: 0;
+	--bao-sibling-gap: 0.5rem;
 }
 
 html {
@@ -1410,4 +1416,153 @@ html.high-contrast:not(.dark) .shimmer::after {
 .office-preview table td:focus {
 	outline: 2px solid rgba(59, 130, 246, 0.5);
 	outline-offset: -2px;
+}
+
+/* Platform 1 shared structural presentation. Use semantic parent/child wrappers, not whitespace.
+ * Logical properties preserve writing direction. A child inherits exactly one additional level. */
+.bao-nested {
+	margin-inline-start: var(--bao-nesting-indent);
+	min-inline-size: 0;
+}
+/* The item owns its description; only sibling items receive inter-item spacing.
+ * Wrapped description lines align with one another, not with the parent label. */
+.bao-setting-item {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+	row-gap: var(--bao-description-gap);
+}
+.bao-setting-children {
+	margin-inline-start: var(--bao-nesting-indent);
+	min-inline-size: 0;
+	display: flex;
+	flex-direction: column;
+	row-gap: var(--bao-sibling-gap);
+}
+.bao-setting-item-list {
+	display: flex;
+	flex-direction: column;
+	row-gap: var(--bao-sibling-gap);
+}
+.bao-setting-description {
+	margin-block: var(--bao-description-gap) 0;
+	margin-inline: var(--bao-nesting-indent) 0;
+	text-indent: 0;
+	overflow-wrap: anywhere;
+}
+.bao-setting-item:has(> .bao-setting-description) > .bao-setting-item-row,
+:has(> .bao-setting-description) > .bao-setting-item-row {
+	min-block-size: 0;
+}
+.bao-settings-group-heading {
+	padding-inline-start: calc(0.5rem + var(--bao-nesting-indent));
+}
+.bao-settings-page-item {
+	padding-inline-start: calc(0.5rem + 2 * var(--bao-nesting-indent));
+}
+.bao-settings-legacy-item {
+	padding-inline-start: calc(0.5rem + 3 * var(--bao-nesting-indent));
+}
+/* Shared reading/composition defaults. Do not indent inline-only text, task controls,
+ * code, table cell content or controls inside embedded applications. */
+:is(.markdown-prose, .document-markdown, .input-prose, .input-prose-sm) :where(p):not(:where(li p, td p, th p, pre p, .task-content p, .not-prose p)) {
+	text-indent: var(--bao-paragraph-first-line);
+}
+:is(.markdown-prose, .document-markdown, .input-prose, .input-prose-sm) :where(ul, ol):not(:where([data-type='taskList'], .not-prose ul, .not-prose ol)) {
+	margin-inline-start: var(--bao-nesting-indent);
+	padding-inline-start: var(--bao-list-marker-space);
+}
+:is(.markdown-prose, .document-markdown, .input-prose, .input-prose-sm) :where(blockquote):not(:where(.not-prose blockquote)) {
+	margin-inline-start: var(--bao-nesting-indent);
+}
+:is(.markdown-prose, .document-markdown, .input-prose, .input-prose-sm) :where(th):not(:where(.not-prose th)) {
+	text-decoration: underline;
+	text-underline-offset: 0.12em;
+}
+.bao-prose-table {
+	margin-inline-start: var(--bao-nesting-indent);
+	max-inline-size: calc(100% - var(--bao-nesting-indent));
+}
+:is(.document-markdown, .input-prose, .input-prose-sm) :where(table):not(:where(.not-prose table, .bao-prose-table table)) {
+	margin-inline-start: var(--bao-nesting-indent);
+	max-inline-size: calc(100% - var(--bao-nesting-indent));
+}
+@media (max-width: 480px) {
+	:root { --bao-nesting-indent: 0.5rem; }
+}
+
+/* Platform 1 master hyperlink presentation. Provisional palette; change these tokens once,
+ * not each link. Native anchors are styled automatically, including rendered Markdown.
+ * Explicit structural navigation and button-like controls keep their control presentation. */
+:root {
+	--bao-link-color: #1559a6;
+	--bao-link-hover-color: #0c4388;
+	--bao-link-visited-color: var(--bao-link-color);
+	--bao-link-weight: 700;
+	--bao-link-decoration: underline;
+	--bao-link-underline-offset: 0.14em;
+	--bao-link-focus-color: var(--bao-link-color);
+}
+html.dark {
+	--bao-link-color: #8bbcff;
+	--bao-link-hover-color: #bad8ff;
+}
+html.high-contrast:not(.dark) {
+	--bao-link-color: #08458c;
+	--bao-link-hover-color: #062e64;
+}
+html.high-contrast.dark {
+	--bao-link-color: #b5d7ff;
+	--bao-link-hover-color: #e3efff;
+}
+a:any-link:not(:where([role='button'], [role='tab'], [role='menuitem'], [data-bao-link-variant='control'], #sidebar a, .app-dropdown-menu a, nav a)),
+.bao-link-action {
+	color: var(--bao-link-color);
+	font-weight: var(--bao-link-weight);
+	text-decoration-line: var(--bao-link-decoration);
+	text-underline-offset: var(--bao-link-underline-offset);
+}
+a:visited:not(:where([role='button'], [role='tab'], [role='menuitem'], [data-bao-link-variant='control'], #sidebar a, .app-dropdown-menu a, nav a)) {
+	color: var(--bao-link-visited-color);
+}
+a:any-link:not(:where([role='button'], [role='tab'], [role='menuitem'], [data-bao-link-variant='control'], #sidebar a, .app-dropdown-menu a, nav a)):hover,
+.bao-link-action:hover {
+	color: var(--bao-link-hover-color);
+}
+a:any-link:not(:where([role='button'], [role='tab'], [role='menuitem'], [data-bao-link-variant='control'], #sidebar a, .app-dropdown-menu a, nav a)):focus-visible,
+.bao-link-action:focus-visible {
+	outline: 2px solid var(--bao-link-focus-color);
+	outline-offset: 2px;
+}
+.bao-link-action { cursor: pointer; }
+.bao-link-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	column-gap: 0.75rem;
+	row-gap: 0.25rem;
+	text-align: center;
+}
+.bao-version-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+	min-inline-size: 0;
+}
+.bao-version-action {
+	margin-inline-start: auto;
+	flex-shrink: 0;
+	text-align: end;
+	white-space: nowrap;
+}
+.bao-inline-footer {
+	margin-block-start: var(--bao-sibling-gap);
+	text-align: center;
+	font-weight: normal;
+}
+@media (max-width: 480px) {
+	.bao-version-row { flex-wrap: wrap; }
+	.bao-version-action { max-inline-size: 100%; white-space: normal; }
 }
