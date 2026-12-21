@@ -36,7 +36,8 @@
 	emptyLabel={$i18n.t('No filters found')}
 	emptyHint={$i18n.t('Add filters in the Functions workspace.')}
 	workspaceHref={$user?.role === 'admin' ? '/settings/admin/functions' : ''}
-	variant="dropdown"
+	countKind="filters"
+	variant="expanded"
 	on:select={(e) => {
 		selectedFilterIds = selectedFilterIds.includes(e.detail.id)
 			? selectedFilterIds.filter((id) => id !== e.detail.id)
