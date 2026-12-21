@@ -317,6 +317,7 @@
 					/>
 				</AdminSettingRow>
 				{#if systemModelConfig.ENABLE_TITLE_GENERATION}
+					<div class="bao-setting-children">
 					{@render taskModelField('TITLE_GENERATION_MODEL')}
 					<AdminSettingField
 						label={$i18n.t('settings.admin.interface.titleGenerationPrompt.label')}
@@ -331,6 +332,7 @@
 							)}
 						/>
 					</AdminSettingField>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.interface.followUpGeneration.label')}
@@ -343,6 +345,7 @@
 					/>
 				</AdminSettingRow>
 				{#if systemModelConfig.ENABLE_FOLLOW_UP_GENERATION}
+					<div class="bao-setting-children">
 					{@render taskModelField('FOLLOW_UP_GENERATION_MODEL')}
 					<AdminSettingField
 						label={$i18n.t('settings.admin.interface.followUpGenerationPrompt.label')}
@@ -357,6 +360,7 @@
 							)}
 						/>
 					</AdminSettingField>
+					</div>
 				{/if}
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.interface.tagsGeneration.label')}
@@ -369,6 +373,7 @@
 					/>
 				</AdminSettingRow>
 				{#if systemModelConfig.ENABLE_TAGS_GENERATION}
+					<div class="bao-setting-children">
 					{@render taskModelField('TAGS_GENERATION_MODEL')}
 					<AdminSettingField
 						label={$i18n.t('settings.admin.interface.tagsGenerationPrompt.label')}
@@ -383,6 +388,7 @@
 							)}
 						/>
 					</AdminSettingField>
+					</div>
 				{/if}
 			</AdminSettingSection>
 
@@ -435,6 +441,7 @@
 					/>
 				</AdminSettingRow>
 				{#if systemModelConfig.ENABLE_AUTOCOMPLETE_GENERATION}
+					<div class="bao-setting-children">
 					{@render taskModelField('AUTOCOMPLETE_GENERATION_MODEL')}
 					<AdminSettingRow
 						label={$i18n.t('settings.admin.interface.autocompleteGenerationInputMaxLength.label')}
@@ -469,6 +476,7 @@
 							)}
 						/>
 					</AdminSettingField>
+					</div>
 				{/if}
 			</AdminSettingSection>
 
@@ -495,6 +503,7 @@
 					/>
 				</AdminSettingRow>
 				{#if systemModelConfig.ENABLE_VOICE_MODE_PROMPT}
+					<div class="bao-setting-children">
 					<AdminSettingField
 						label={$i18n.t('settings.admin.interface.promptTemplate.label')}
 						description={$i18n.t('settings.admin.interface.promptTemplate.description')}
@@ -508,6 +517,7 @@
 							)}
 						/>
 					</AdminSettingField>
+					</div>
 				{/if}
 				<AdminSettingField
 					label={$i18n.t('settings.admin.interface.toolsFunctionCallingPrompt.label')}
