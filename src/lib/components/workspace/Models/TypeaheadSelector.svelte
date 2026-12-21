@@ -145,7 +145,7 @@
 							>+{selectedItems.length - 3}</span
 						>{/if}
 				</span>
-				<ChevronRight className="size-3 text-base-400" />
+				<ChevronRight className="size-3 shrink-0 text-base-400 transition-transform {show ? 'rotate-90' : ''}" />
 			{:else}<span class="truncate">{triggerLabel || placeholder}</span>{/if}
 		</button>
 
@@ -216,7 +216,7 @@
 								}}
 							>
 								<span
-									class="flex min-w-0 flex-1 items-baseline gap-1.5"
+									class="flex min-w-0 flex-1 items-baseline gap-1.5 overflow-hidden"
 									title={itemDescription || undefined}
 								>
 									<span class="max-w-full shrink-0 truncate"
