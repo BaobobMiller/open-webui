@@ -138,10 +138,8 @@
 	const settingLabelClass =
 		'bao-setting-label';
 	const settingControlClass = 'flex shrink-0 items-center justify-end gap-1.5';
-	const sectionHeadingClass =
-		'mt-6 mb-1';
-	const firstSectionHeadingClass =
-		'mb-1';
+	const sectionHeadingClass = 'bao-setting-heading-compact bao-setting-heading-compact-spaced';
+	const firstSectionHeadingClass = 'bao-setting-heading-compact';
 	const settingDescriptionClass = 'bao-setting-description bao-setting-help';
 	const actionButtonClass =
 		'text-xs text-base-600 transition-colors hover:text-base-900 dark:text-base-400 dark:hover:text-base-0';
