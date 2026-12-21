@@ -1561,6 +1561,9 @@ html.high-contrast:not(.dark) .shimmer::after {
 		block-size: var(--bao-setting-row-height);
 		padding-inline: var(--bao-setting-select-padding-start) var(--bao-setting-select-padding-end);
 	}
+	.bao-setting-field-label { display: block; margin-block-end: var(--bao-setting-compact-heading-gap); }
+	.bao-setting-field-group { display: flex; flex-direction: column; inline-size: 100%; margin-block-end: var(--bao-sibling-gap); }
+	.bao-setting-field-spaced { margin-block-start: var(--bao-sibling-gap); }
 	.bao-setting-heading-compact { margin-block-end: var(--bao-setting-compact-heading-gap); }
 	.bao-setting-heading-compact-spaced { margin-block-start: var(--bao-setting-compact-section-gap); }
 	.bao-modal-default {
