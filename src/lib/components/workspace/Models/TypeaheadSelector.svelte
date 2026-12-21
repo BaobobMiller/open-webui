@@ -141,7 +141,7 @@
 			on:click={() => { if (variant === 'expanded' && !disabled) show = !show; }}
 			aria-label={label ? undefined : triggerLabel || placeholder}
 			class={label
-				? 'grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal disabled:cursor-default sm:grid-cols-[8rem_minmax(0,1fr)_auto]'
+				? 'bao-setting-disclosure bao-setting-disclosure-grid disabled:cursor-default'
 				: 'flex min-w-0 items-center bg-transparent text-xs text-base-500 hover:text-base-700 dark:text-base-400 dark:hover:text-base-300'}
 		>
 			{#if label}
@@ -157,7 +157,7 @@
 							>+{selectedItems.length - 3}</span
 						>{/if}
 				</span>
-				<ChevronRight className="size-3 shrink-0 text-base-400 transition-transform {show ? 'rotate-90' : ''}" />
+				<ChevronRight className="bao-setting-disclosure-arrow {show ? 'rotate-90' : ''}" />
 			{:else}<span class="truncate">{triggerLabel || placeholder}</span>{/if}
 		</button>
 
