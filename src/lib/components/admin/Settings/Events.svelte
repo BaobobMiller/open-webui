@@ -716,7 +716,7 @@
 				<div class="text-xs text-base-800 dark:text-base-200">
 					{$i18n.t('settings.admin.general.events.webhooks.label')}
 				</div>
-				<div class="mt-1.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+				<div class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
 					{$i18n.t('settings.admin.general.events.webhooks.description')}
 				</div>
 			</div>
