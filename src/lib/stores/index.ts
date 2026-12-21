@@ -478,6 +478,7 @@ type Settings = {
 	imageCompression?: boolean;
 	imageCompressionSize?: any;
 	textScale?: number;
+	presentation?: Record<string, number | string>;
 	fontFamily?: string | null;
 	widescreenMode?: null;
 	largeTextAsFile?: boolean;
