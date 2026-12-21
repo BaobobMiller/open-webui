@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getContext } from 'svelte';
+	import SettingSection from './SettingSection.svelte';
 	import ModelSettingsSection from '$lib/components/workspace/Models/ModelSettingsSection.svelte';
 
 	const i18n: any = getContext('i18n');
@@ -16,14 +17,11 @@
 		label={title}
 		summary={configured ? `${configured} ${$i18n.t('settings configured')}` : ''}
 	>
-		<div class="flex flex-col gap-2">
+		<div class="bao-setting-item-list">
 			<slot />
 		</div>
 	</ModelSettingsSection>
 {:else}
 	<!-- Shared structural presentation. -->
-	<section class="min-w-0">
-		<h3 class="{headingClass} underline underline-offset-4">{title}</h3>
-		<div class="flex flex-col gap-2 {title ? 'bao-nested' : ''}"><slot /></div>
-	</section>
+	<SettingSection {title} first {headingClass}><slot /></SettingSection>
 {/if}
