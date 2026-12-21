@@ -22,7 +22,7 @@
 		title={placeholder || undefined}
 		{required}
 		{disabled}
-		class="h-7 w-full max-w-full appearance-none truncate rounded-lg border border-base-100/50 !bg-base-50/40 ps-2.5 pe-8 text-start text-xs text-base-700 outline-hidden transition-colors ![background-image:none] [appearance:none] [field-sizing:content] [-webkit-appearance:none] focus:border-blue-400 disabled:opacity-50 dark:border-base-0/[0.04] dark:!bg-base-0/[0.03] dark:text-base-300 dark:focus:border-blue-500 {selectClassName}"
+		class="bao-setting-select max-w-full appearance-none truncate !bg-base-50/40 text-start ![background-image:none] [appearance:none] [field-sizing:content] [-webkit-appearance:none] disabled:opacity-50 dark:!bg-base-0/[0.03] {selectClassName}"
 		on:change
 		on:keydown
 		on:blur
