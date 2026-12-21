@@ -233,7 +233,7 @@
 					on:change={toggleNotifications}
 				/>
 			</UserSettingRow>
-			<p class="-mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+			<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
 				{$i18n.t('Allow browser notifications for completed responses.')}
 			</p>
 
