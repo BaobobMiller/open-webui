@@ -190,6 +190,7 @@
 		bind:this={picker}
 		anchorElement={valueElement}
 		bind:show={showPicker}
+		inline
 		{selectedItems}
 		{disabled}
 		on:select={(e) => {
@@ -205,12 +206,13 @@
 			type="button"
 			{disabled}
 			aria-expanded={showPicker}
+			on:click={() => { if (!disabled) showPicker = !showPicker; }}
 			class="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal disabled:cursor-default sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
 		>
 			<span class="text-base-600 dark:text-base-400"
 				><slot name="label"
 					><ModelSettingsLabel
-						label={$i18n.t('Knowledge')}
+						label={$i18n.t('KnowledgeBase')}
 						description={$i18n.t(
 							'Attach knowledge bases, notes, or files for this model to reference in chats.'
 						)}
@@ -221,20 +223,16 @@
 				bind:this={valueElement}
 				class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100"
 			>
-				<span class="min-w-0 truncate"
-					>{selectedItems
-						.slice(0, 3)
-						.map((item) => item.name || item.id)
-						.join(', ') || $i18n.t('None')}</span
-				>
-				{#if selectedItems.length > 3}<span class="shrink-0 text-base-500"
-						>+{selectedItems.length - 3}</span
-					>{/if}
+				<span class="min-w-0 truncate">{selectedItems.length === 0
+					? $i18n.t('None Selected')
+					: selectedItems.length === 1
+					? $i18n.t('{{count}} Source', { count: selectedItems.length })
+					: $i18n.t('{{count}} Sources', { count: selectedItems.length })}</span>
 				{#if selectedItems.some((item) => item.status === 'uploading')}<Spinner
 						className="size-3.5 shrink-0"
 					/>{/if}
 			</span>
-			<ChevronRight className="size-3 text-base-400" />
+			<ChevronRight className="size-3 shrink-0 text-base-400 transition-transform {showPicker ? 'rotate-90' : ''}" />
 		</button>
 		<div slot="selected">
 			<div bind:this={listElement} class="flex flex-col pb-1">
@@ -276,7 +274,7 @@
 											{/if}
 										</div>
 
-										<div class="min-w-0 truncate">
+										<div class="min-w-0 break-words text-wrap">
 											{file.name || file.id}
 										</div>
 									</button>
