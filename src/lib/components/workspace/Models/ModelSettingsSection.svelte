@@ -19,10 +19,10 @@
 			<span class="truncate text-base-900 dark:text-base-100" title={summary}>{summary}</span>
 		</slot>
 		<ChevronRight
-			className="size-3 text-base-400 transition-transform group-open/setting:rotate-90"
+			className="size-3 shrink-0 text-base-400 transition-transform group-open/setting:rotate-90"
 		/>
 	</summary>
 	{#if open}
-		<div class="pb-2 ps-3 pt-1"><slot /></div>
+		<div class="bao-nested pb-2 pt-1"><slot /></div>
 	{/if}
 </details>
