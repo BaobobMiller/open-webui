@@ -1293,14 +1293,14 @@
 												{/if}
 												{#if !readOnly}
 													<div
-														class="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/header:opacity-100 [@media(hover:hover)]:group-focus-within/header:opacity-100 absolute bottom-full end-3 mb-1 md:static md:mb-0 flex shrink-0 items-center gap-1 text-xs"
+														class="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/header:opacity-100 [@media(hover:hover)]:group-focus-within/header:opacity-100 absolute bottom-full end-3 mb-1 md:static md:mb-0 flex shrink-0 items-center gap-1 bao-editor-input-text"
 													>
 														{#if loading}<Spinner />{/if}
 														<!-- Previous labels retained for i18n extraction: {$i18n.t('Background Image')} -->
 														{#if backgroundPreview || info.meta.background_image_url}
 															<button
 																type="button"
-																class="rounded-md px-1 py-1 text-xs font-normal text-base-500 transition hover:text-base-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:text-base-400 dark:hover:text-base-300"
+																class="rounded-md px-1 py-1 bao-editor-input-text font-normal text-base-500 transition hover:text-base-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:text-base-400 dark:hover:text-base-300"
 																disabled={loading}
 																title={$i18n.t(
 																	'PNG, JPEG, WebP, or GIF. Up to 5 MiB and 25 megapixels.'
@@ -1309,7 +1309,7 @@
 															>
 															<button
 																type="button"
-																class="rounded-md px-1 py-1 text-xs font-normal text-base-500 transition hover:text-base-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:text-base-400 dark:hover:text-base-300"
+																class="rounded-md px-1 py-1 bao-editor-input-text font-normal text-base-500 transition hover:text-base-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:text-base-400 dark:hover:text-base-300"
 																disabled={loading}
 																on:click={() => {
 																	clearBackgroundPreview();
@@ -1320,7 +1320,7 @@
 														{:else}
 															<button
 																type="button"
-																class="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-base-500 transition hover:text-base-700 disabled:opacity-50 dark:text-base-400 dark:hover:text-base-300"
+																class="flex items-center gap-1.5 rounded-md px-2 py-1 bao-editor-input-text text-base-500 transition hover:text-base-700 disabled:opacity-50 dark:text-base-400 dark:hover:text-base-300"
 																disabled={loading}
 																title={$i18n.t(
 																	'PNG, JPEG, WebP, or GIF. Up to 5 MiB and 25 megapixels.'
@@ -1336,7 +1336,7 @@
 											</div>
 
 											{#if editingLocale}
-												<div class="mt-1 flex items-center justify-end gap-3 text-[0.6875rem]">
+												<div class="mt-1 flex items-center justify-end gap-3 bao-editor-field-description">
 													<div
 														class="flex shrink-0 items-center gap-2 text-base-500 dark:text-base-400"
 													>
@@ -1370,12 +1370,12 @@
 								<div>
 									<div class="mb-1 flex w-full items-center justify-between">
 										{#if editingLocale}
-											<div class="self-center text-xs font-normal text-base-600 dark:text-base-400">
+											<div class="self-center bao-editor-input-text font-normal text-base-600 dark:text-base-400">
 												{$i18n.t('Description ({{language}})', {
 													language: editingLocaleLabel || editingLocale
 												})}
 											</div>
-											<div class="flex items-center gap-2 text-xs text-base-500 dark:text-base-400">
+											<div class="flex items-center gap-2 bao-editor-input-text text-base-500 dark:text-base-400">
 												<button
 													type="button"
 													on:click={() =>
@@ -1394,7 +1394,7 @@
 											aria-label={enableDescription ? $i18n.t('Custom description enabled') : $i18n.t('Default description enabled')}
 											-->
 											<button
-												class="grid w-full grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 rounded-sm text-start text-xs font-normal text-base-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid-cols-[8rem_minmax(0,1fr)]"
+												class="bao-editor-field-grid w-full items-center rounded-sm text-start text-xs font-normal text-base-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
 												type="button"
 												aria-pressed={enableDescription ? 'true' : 'false'}
 												on:click={() => {
@@ -1439,9 +1439,9 @@
 								<div class="flex min-w-0 flex-col gap-2">
 									{#if preset}
 										<div
-											class="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]"
+											class="bao-editor-field-grid min-w-0 items-center"
 										>
-											<div class="text-xs font-normal text-base-600 dark:text-base-400">
+											<div class="bao-editor-input-text font-normal text-base-600 dark:text-base-400">
 												<ModelSettingsLabel
 													label={$i18n.t('Base Model (From)')}
 													description={$i18n.t(
@@ -1466,9 +1466,9 @@
 									{/if}
 
 									<div
-										class="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]"
+										class="bao-editor-field-grid min-w-0 items-start"
 									>
-										<div class="pt-1 text-xs font-normal text-base-600 dark:text-base-400">
+										<div class="pt-1 bao-editor-input-text font-normal text-base-600 dark:text-base-400">
 											<ModelSettingsLabel
 												label={$i18n.t('Tags')}
 												description={$i18n.t(
@@ -1508,7 +1508,7 @@
 							<section class="mt-4">
 								<div class="space-y-2 px-1">
 									<div
-										class="flex items-center justify-between gap-2 text-xs font-normal text-base-600 dark:text-base-400"
+										class="flex items-center justify-between gap-2 bao-editor-input-text font-normal text-base-600 dark:text-base-400"
 									>
 										<ModelSettingsLabel
 											label={$i18n.t('System Prompt')}
@@ -1543,11 +1543,11 @@
 											{#if chatVariablesPreview.fields.length > 0 || chatVariablesPreview.userFields.length > 0 || chatVariablesPreview.warnings.length > 0}
 												<div class="mt-2 border-t border-base-100/60 pt-2 dark:border-base-850/60">
 													<div class="mb-1.5 flex items-center justify-between gap-2">
-														<div class="text-xs font-normal text-base-600 dark:text-base-400">
+														<div class="bao-editor-input-text font-normal text-base-600 dark:text-base-400">
 															{$i18n.t('Detected Variables')}
 														</div>
 														{#if chatVariablesPreview.fields.length + chatVariablesPreview.userFields.length > 0}
-															<div class="text-[0.6875rem] text-base-400 dark:text-base-600">
+															<div class="bao-editor-field-description text-base-400 dark:text-base-600">
 																{chatVariablesPreview.fields.length +
 																	chatVariablesPreview.userFields.length}
 															</div>
@@ -1556,11 +1556,11 @@
 
 													{#if chatVariablesPreview.fields.length > 0}
 														<div
-															class="mb-1 text-[0.6875rem] font-normal text-base-600 dark:text-base-400"
+															class="mb-1 bao-editor-field-description font-normal text-base-600 dark:text-base-400"
 														>
 															{$i18n.t('Chat Variables')}
 														</div>
-														<div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
+														<div class="flex flex-wrap gap-x-3 gap-y-1.5 bao-editor-input-text">
 															{#each chatVariablesPreview.fields as field}
 																<div
 																	class="flex items-center gap-1 font-normal text-base-900 dark:text-base-100"
@@ -1577,11 +1577,11 @@
 
 													{#if chatVariablesPreview.userFields.length > 0}
 														<div
-															class="mb-1 mt-2 text-[0.6875rem] font-normal text-base-600 dark:text-base-400"
+															class="mb-1 mt-2 bao-editor-field-description font-normal text-base-600 dark:text-base-400"
 														>
 															{$i18n.t('User Variables')}
 														</div>
-														<div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
+														<div class="flex flex-wrap gap-x-3 gap-y-1.5 bao-editor-input-text">
 															{#each chatVariablesPreview.userFields as field}
 																<div
 																	class="flex items-center gap-1 font-normal text-base-900 dark:text-base-100"
@@ -1594,7 +1594,7 @@
 
 													{#if chatVariablesPreview.warnings.length > 0}
 														<div
-															class="mt-2 flex flex-col gap-1 text-xs text-amber-600 dark:text-amber-400"
+															class="mt-2 flex flex-col gap-1 bao-editor-input-text text-amber-600 dark:text-amber-400"
 														>
 															{#each chatVariablesPreview.warnings as warning}
 																<div>{warning}</div>
@@ -1619,7 +1619,7 @@
 									{/if}
 									{#if system.trim()}
 										<button
-											class="block text-xs text-base-500 transition hover:text-base-700 dark:hover:text-base-300"
+											class="block bao-editor-input-text text-base-500 transition hover:text-base-700 dark:hover:text-base-300"
 											type="button"
 											aria-expanded={showSystemPrompt}
 											on:click={() => {
@@ -1681,7 +1681,7 @@
 												{/each}
 												{#if customized}
 													<div
-														class="flex justify-end px-2 py-1 text-xs text-base-500 dark:text-base-400"
+														class="flex justify-end px-2 py-1 bao-editor-input-text text-base-500 dark:text-base-400"
 													>
 														<button
 															type="button"
@@ -1744,7 +1744,7 @@
 											</PromptSuggestions>
 										{:else}
 											<div
-												class="flex items-center justify-between gap-3 px-1 py-1 text-xs text-base-500 dark:text-base-400"
+												class="flex items-center justify-between gap-3 px-1 py-1 bao-editor-input-text text-base-500 dark:text-base-400"
 											>
 												<span>{$i18n.t('Using default prompt suggestions')}</span>
 												<button
@@ -1867,12 +1867,12 @@
 									>
 										{#if $config?.audio?.realtime?.enabled}
 											<div
-												class="grid min-h-8 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 px-1 text-xs sm:grid-cols-[8rem_minmax(0,1fr)]"
+												class="bao-editor-field-grid min-h-8 items-center px-1 text-xs"
 											>
 												<div class="flex min-w-0 items-center">
 													<label
 														for="realtime-voice-input"
-														class="self-center text-xs font-normal text-base-600 dark:text-base-400"
+														class="self-center bao-editor-input-text font-normal text-base-600 dark:text-base-400"
 													>
 														{$i18n.t('Realtime Voice')}
 													</label>
@@ -1892,12 +1892,12 @@
 											disabled={loading || readOnly}
 										/>
 										<div
-											class="grid min-h-8 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 px-1 text-xs sm:grid-cols-[8rem_minmax(0,1fr)]"
+											class="bao-editor-field-grid min-h-8 items-center px-1 text-xs"
 										>
 											<div class="flex min-w-0 items-center">
 												<label
 													for="tts-voice-input"
-													class="self-center text-xs font-normal text-base-600 dark:text-base-400"
+													class="self-center bao-editor-input-text font-normal text-base-600 dark:text-base-400"
 												>
 													{$i18n.t('TTS Voice')}
 												</label>
@@ -1940,7 +1940,7 @@
 								</div>
 							</fieldset>
 
-							<div class="my-2 text-xs text-base-400 dark:text-base-500">
+							<div class="my-2 bao-editor-input-text text-base-400 dark:text-base-500">
 								<div
 									class="flex w-full items-center gap-2 {($settings?.highContrastMode ?? false)
 										? ''
@@ -1948,7 +1948,7 @@
 								>
 									<button
 										type="button"
-										class="flex h-7 min-w-0 flex-1 items-center justify-between gap-3 rounded-sm text-start text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+										class="flex h-7 min-w-0 flex-1 items-center justify-between gap-3 rounded-sm text-start bao-editor-input-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
 										aria-expanded={showPreview}
 										on:click={() => (showPreview = !showPreview)}
 									>
@@ -1957,7 +1957,7 @@
 										>
 									</button>
 									<button
-										class="px-1.5 py-0.5 text-xs flex rounded-sm"
+										class="px-1.5 py-0.5 bao-editor-input-text flex rounded-sm"
 										type="button"
 										on:click={async () => {
 											const copied = await copyToClipboard(
@@ -1975,7 +1975,7 @@
 									<div class="pt-2">
 										<textarea
 											aria-label={$i18n.t('JSON Preview')}
-											class="w-full bg-transparent text-xs leading-5 outline-hidden resize-none font-normal text-base-900 dark:text-base-100"
+											class="w-full bg-transparent bao-editor-input-text leading-5 outline-hidden resize-none font-normal text-base-900 dark:text-base-100"
 											rows="8"
 											value={JSON.stringify(readOnly ? model : modelInfo, null, 2)}
 											disabled
@@ -2001,7 +2001,7 @@
 						type="text"
 						aria-label={$i18n.t('Commit message')}
 						placeholder={$i18n.t('Describe this change')}
-						class="min-w-0 flex-1 border-0 bg-transparent px-1 text-xs outline-hidden focus:ring-0"
+						class="min-w-0 flex-1 border-0 bg-transparent px-1 bao-editor-input-text outline-hidden focus:ring-0"
 						bind:value={commitMessage}
 					/>
 				{/if}
