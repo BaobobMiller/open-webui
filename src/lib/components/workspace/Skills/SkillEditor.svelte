@@ -360,9 +360,9 @@
 		class="flex h-full min-h-0 min-w-0 flex-col"
 		on:submit|preventDefault={submitHandler}
 	>
-		<div class="flex shrink-0 items-center justify-between gap-2">
+		<div class="bao-editor-toolbar">
 			<button
-				class="flex h-6 w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-md text-xs text-base-400 transition-colors duration-75 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+				class="bao-editor-version w-fit shrink-0 whitespace-nowrap text-base-400 transition-colors duration-75 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 				type="button"
 				on:click={() => {
 					goto('/workspace/skills');
@@ -621,7 +621,7 @@
 				<div class="ms-auto flex flex-wrap justify-end gap-2">
 					<button
 						type="button"
-						class="flex h-7 items-center rounded-lg bg-base-100 px-2.5 text-xs text-base-700 disabled:opacity-60 dark:bg-base-850 dark:text-base-200"
+						class="bao-editor-button bg-base-100 text-base-700 disabled:opacity-60 dark:bg-base-850 dark:text-base-200"
 						disabled={comparing || !!historyDiff}
 						on:click={compareToCurrent}
 						>{#if comparing}<Spinner className="me-1.5 size-3" />{/if}{$i18n.t(
@@ -630,7 +630,7 @@
 					>
 					{#if !disabled}<button
 							type="button"
-							class="flex h-7 items-center rounded-lg bg-base-900 px-2.5 text-xs text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+							class="bao-editor-button bg-base-900 text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 							on:click={setProductionVersion}>{$i18n.t('Set as Production')}</button
 						>{/if}
 				</div>
@@ -646,7 +646,7 @@
 					bind:value={commitMessage}
 				/>
 				<button
-					class="flex h-7 items-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+					class="bao-editor-button gap-1.5 bg-base-900 text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 					type="submit"
 					disabled={loading || !fileEditor}
 				>
