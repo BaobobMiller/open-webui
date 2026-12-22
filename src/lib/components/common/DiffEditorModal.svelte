@@ -521,7 +521,7 @@
 	>
 		<!-- svelte-ignore a11y-no-static-element-interactions -->
 		<div
-			class="diff-editor flex h-full min-h-0 flex-col text-xs"
+			class="diff-editor flex h-full min-h-0 flex-col bao-editor-input-text"
 			on:keydown|capture={preventSave}
 			on:keydown={(event) => {
 				if (
