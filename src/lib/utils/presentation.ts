@@ -563,6 +563,99 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"step": 0.125
 			}
 		]
+	},
+	{
+		"label": "Menus and dialog content",
+		"fields": [
+			{
+				"key": "menu-item-height",
+				"label": "Menu item height",
+				"unit": "rem",
+				"min": 1,
+				"max": 3,
+				"step": 0.0625
+			},
+			{
+				"key": "menu-font-size",
+				"label": "Menu text size",
+				"unit": "rem",
+				"min": 0.65,
+				"max": 1.5,
+				"step": 0.0125
+			},
+			{
+				"key": "menu-compact-font-size",
+				"label": "Compact menu text size",
+				"unit": "rem",
+				"min": 0.6,
+				"max": 1.25,
+				"step": 0.0125
+			},
+			{
+				"key": "menu-radius",
+				"label": "Menu corner radius",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "menu-padding",
+				"label": "Menu horizontal item padding",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "menu-frame-padding",
+				"label": "Menu frame padding",
+				"unit": "rem",
+				"min": 0,
+				"max": 1,
+				"step": 0.125
+			},
+			{
+				"key": "modal-confirm-width",
+				"label": "Confirmation dialog width",
+				"unit": "rem",
+				"min": 16,
+				"max": 60,
+				"step": 1
+			},
+			{
+				"key": "modal-content-padding",
+				"label": "Dialog horizontal content padding",
+				"unit": "rem",
+				"min": 0.25,
+				"max": 3,
+				"step": 0.125
+			},
+			{
+				"key": "modal-header-padding",
+				"label": "Dialog header top padding",
+				"unit": "rem",
+				"min": 0.25,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "modal-body-padding",
+				"label": "Dialog body bottom padding",
+				"unit": "rem",
+				"min": 0.25,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "editor-button-padding",
+				"label": "Editor button horizontal padding",
+				"unit": "rem",
+				"min": 0.25,
+				"max": 2,
+				"step": 0.125
+			}
+		]
 	}
 ];
 
