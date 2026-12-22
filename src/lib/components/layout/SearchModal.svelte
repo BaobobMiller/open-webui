@@ -441,7 +441,7 @@
 							on:click={() => applySuggestion(suggestion)}
 							><span class="min-w-0 truncate">{suggestion.label}</span
 							>{#if suggestion.description}<span
-									class="ms-auto truncate text-[0.6875rem] text-base-500 dark:text-base-400"
+									class="ms-auto truncate bao-editor-field-description text-base-500 dark:text-base-400"
 									>{suggestion.description}</span
 								>{/if}</button
 						>{/each}</DropdownMenu
@@ -486,7 +486,7 @@
 					<DropdownSub maxWidth={208} contentClass="w-52 font-normal">
 						<button
 							slot="trigger"
-							class="focus-ring flex h-[1.6875rem] w-full items-center gap-2 rounded-xl px-2 text-[0.8125rem] font-normal"
+							class="focus-ring bao-menu-item w-full font-normal"
 						>
 							<span>{$i18n.t('View')}</span>
 							<span class="ms-auto truncate text-base-500 dark:text-base-400"
@@ -521,7 +521,7 @@
 					>
 						<button
 							slot="trigger"
-							class="focus-ring flex h-[1.6875rem] w-full items-center gap-2 rounded-xl px-2 text-[0.8125rem] font-normal"
+							class="focus-ring bao-menu-item w-full font-normal"
 						>
 							<span>{$i18n.t('Location')}</span>
 							<span class="ms-auto truncate text-base-500 dark:text-base-400"
@@ -544,7 +544,7 @@
 							{#if (kind === 'all' || kind === group.type) && scopes.some((item) => item.kind === group.kind)}
 								<div
 									data-search-panel
-									class="px-2 pb-1 pt-2 text-[0.6875rem] text-base-500 dark:text-base-400"
+									class="px-2 pb-1 pt-2 bao-editor-field-description text-base-500 dark:text-base-400"
 								>
 									{$i18n.t(group.label)}
 								</div>
@@ -583,7 +583,7 @@
 					: 'flex'}"
 			>
 				<div
-					class="flex h-6 shrink-0 items-center justify-between px-2 text-[0.6875rem] text-base-500 dark:text-base-400"
+					class="flex h-6 shrink-0 items-center justify-between px-2 bao-editor-field-description text-base-500 dark:text-base-400"
 				>
 					<span id="workspace-search-results-label"
 						>{query.trim() ? $i18n.t('Results') : $i18n.t('Pinned & recent')}</span
@@ -620,7 +620,7 @@
 							aria-selected={selectedIndex === index}
 							tabindex="-1"
 							data-index={index}
-							class="flex min-h-8 cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-start font-normal transition-colors duration-75 {selectedIndex ===
+							class="bao-selector-row cursor-pointer py-1 text-start font-normal transition-colors duration-75 {selectedIndex ===
 							index
 								? selectionClass
 								: 'hover:bg-base-50/40 dark:hover:bg-base-800/40'}"
@@ -641,12 +641,12 @@
 									<span class="min-w-0 flex-1 truncate"
 										><HighlightedText text={result.title} {query} /></span
 									><span
-										class="hidden max-w-[35%] truncate text-[0.6875rem] text-base-500 dark:text-base-400 sm:block"
+										class="hidden max-w-[35%] truncate bao-editor-field-description text-base-500 dark:text-base-400 sm:block"
 										>{contextLabels.get(result.context) ?? result.context}</span
 									>{#if result.pinned}<Pin className="size-2.5 shrink-0 text-base-400" />{/if}
 								</div>
 								{#if query.trim() && result.snippet}<div
-										class="truncate text-xs leading-4 text-base-500 dark:text-base-400"
+										class="truncate bao-editor-input-text leading-4 text-base-500 dark:text-base-400"
 									>
 										<HighlightedText text={result.snippet} {query} />
 									</div>{/if}
@@ -662,7 +662,7 @@
 						<Spinner className="size-4" />
 					</div>{/if}
 				{#if error}<div
-						class="m-auto px-5 py-6 text-center text-xs text-base-500 dark:text-base-400"
+						class="m-auto px-5 py-6 text-center bao-editor-input-text text-base-500 dark:text-base-400"
 						role="alert"
 					>
 						<p>{error}</p>
@@ -673,10 +673,10 @@
 						>
 					</div>
 				{:else if !loading && !results.length}<div
-						class="m-auto px-5 py-6 text-center text-xs text-base-500 dark:text-base-400"
+						class="m-auto px-5 py-6 text-center bao-editor-input-text text-base-500 dark:text-base-400"
 					>
 						<p>{query ? $i18n.t('No matches found') : $i18n.t('Nothing here yet')}</p>
-						<p class="mt-1 text-[0.6875rem]">
+						<p class="mt-1 bao-editor-field-description">
 							{$i18n.t('Try another word or broaden your filters.')}
 						</p>
 						{#if kind !== 'all' || sharing !== 'all' || scope}<button
@@ -706,7 +706,7 @@
 					aria-label={$i18n.t('Result preview')}
 				>
 					<div
-						class="flex h-8 shrink-0 items-center justify-between px-2 text-[0.6875rem] text-base-500 dark:text-base-400"
+						class="flex h-8 shrink-0 items-center justify-between px-2 bao-editor-field-description text-base-500 dark:text-base-400"
 					>
 						<button
 							class={quietButton}
@@ -729,12 +729,12 @@
 					{:else}
 						<div class="min-h-0 flex-1 overflow-y-auto px-3 pb-3 scrollbar-hidden">
 							<h2 class="text-[0.8125rem] font-normal leading-5 break-words">{selected.title}</h2>
-							<div class="mt-1 text-[0.6875rem] text-base-500 dark:text-base-400">
+							<div class="mt-1 bao-editor-field-description text-base-500 dark:text-base-400">
 								{contextLabels.get(selected.context) ?? selected.context} · {formatSearchDate(
 									selected.updated_at
 								)}
 							</div>
-							<div class="mt-3 break-words text-xs leading-snug text-base-600 dark:text-base-300">
+							<div class="mt-3 break-words bao-editor-input-text leading-snug text-base-600 dark:text-base-300">
 								{#if selected.kind === 'note'}
 									<NotePreview id={selected.id.slice(5)} {query} />
 								{:else}
@@ -760,7 +760,7 @@
 								panel = null;
 								open();
 							}}
-							>{$i18n.t('Open result')}<span class="ms-auto text-xs text-base-400">↵</span></button
+							>{$i18n.t('Open result')}<span class="ms-auto bao-editor-input-text text-base-400">↵</span></button
 						><button
 							on:click={() => {
 								setPreview(!preview);
@@ -778,7 +778,7 @@
 		<div
 			class="flex h-8 shrink-0 items-center justify-between gap-2 border-t border-base-100/60 px-2 dark:border-base-800/40"
 		>
-			<span class="min-w-0 truncate ps-1 text-[0.6875rem] text-base-500 dark:text-base-400"
+			<span class="min-w-0 truncate ps-1 bao-editor-field-description text-base-500 dark:text-base-400"
 				>{selected
 					? (contextLabels.get(selected.context) ?? selected.context)
 					: $i18n.t('Workspace search')}</span
@@ -799,7 +799,7 @@
 					data-search-panel
 					aria-expanded={panel === 'actions'}
 					on:click={() => togglePanel('actions')}
-					>{$i18n.t('Actions')}<span class="text-[0.625rem] text-base-400">⌘K</span></button
+					>{$i18n.t('Actions')}<span class="bao-settings-caption text-base-400">⌘K</span></button
 				>
 			</div>
 		</div>
