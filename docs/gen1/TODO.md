@@ -53,3 +53,20 @@ For UI integration, compare `dev` against BOTH the corresponding mainstream sour
 ### Configuration session notes
 
 2026-12-22 — Backlog opened following first visual review of the local development installation. No UI implementation changes authorized in this session. Record configuration decisions and new findings incrementally here.
+
+2026-12-22 — Admin settings configuration review
+
+**Admin > General**
+- [ ] **UI-011 — Release notes link wording.** Change "See what's new" to "What's New". Preserve the link's functionality; coordinate with UI-005.
+
+**Admin > Authentication**
+- [ ] **UI-012 — Browser Session Max Age.** Move the term "Browser Session Max Age" out of the explanatory description into an on-hover tooltip as requested; rewrite the visible explanation using natural, properly formatted complete sentences. Explain the actual session duration behavior and units without inventing semantics.
+- [ ] **UI-013 — Pending User Overlay Title.** Replace "Leave empty for default" with the actual effective default title, following the precedent of Admin Contact Email. Resolve the actual default from the application source, including localization or fallback behavior as applicable.
+- [ ] **UI-014 — Pending User Overlay Content.** Apply the same effective-default disclosure to the overlay content. Do not modify either default while correcting its explanation.
+
+**Admin > Users / Groups**
+- Skipped for this configuration pass; not marked complete.
+
+**Admin > Features**
+- [ ] **UI-015 — Feature explanations and hover tooltips.** Review the feature settings individually. Supply informative on-hover explanations where the visible descriptions are insufficient: what the feature actually does, who or what participates, what it enables and any relevant prerequisites or consequences. Use complete, natural sentences and the shared tooltip system. In particular, investigate Teams: establish whether members are human accounts, AI agents or both, which items may be shared, the purpose of the feature, and how it differs from Groups and multi-agent functionality. Evaluate whether "Teams" is an accurate English label before proposing a rename; do not assume a different term or change behavior. 
+- Programmatic Tool Calling: under discussion; configuration choice pending.
