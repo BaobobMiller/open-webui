@@ -135,7 +135,7 @@
 
 <svelte:window on:keydown|capture={handleRecordingKeydown} />
 
-<div id="tab-shortcuts" class="flex h-full flex-col text-sm">
+<div id="tab-shortcuts" class="flex h-full flex-col bao-settings-page">
 	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 		<UserSettingSection title={$i18n.t('Shortcuts')} first>
 			<UserSettingRow
@@ -223,7 +223,7 @@
 											<span
 												id="shortcut-binding-{id}"
 												tabindex="-1"
-												class="inline-flex min-h-[1.125rem] items-center rounded-full bg-base-100 px-[0.4375rem] py-0.5 text-[0.625rem] leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
+												class="bao-settings-key"
 											>
 												{$i18n.t('Press keys...')}
 											</span>
@@ -251,7 +251,7 @@
 										{:else}
 											<button
 												id="shortcut-binding-{id}"
-												class="text-[0.625rem] text-base-500 transition hover:text-base-400 dark:text-base-600"
+												class="bao-settings-caption text-base-500 transition hover:text-base-400 dark:text-base-600"
 												on:click={() => startRecording(id)}
 											>
 												{$i18n.t('Unassigned')}
@@ -288,9 +288,9 @@
 		{/each}
 	</div>
 
-	<div class="shrink-0 flex justify-end pt-3 text-sm font-normal">
+	<div class="bao-settings-actions">
 		<button
-			class="text-xs text-base-500 transition-colors hover:text-base-900 dark:text-base-400 dark:hover:text-base-0"
+			class="bao-settings-text text-base-500 transition-colors hover:text-base-900 dark:text-base-400 dark:hover:text-base-0"
 			on:click={resetBindings}
 		>
 			{$i18n.t('settings.personal.shortcuts.resetDefaults.label')}
