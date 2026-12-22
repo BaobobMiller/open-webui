@@ -38,7 +38,7 @@
 <div class="flex items-center gap-2">
 	{#if changedKeys.length > 0}
 		<button
-			class="h-7 shrink-0 rounded-lg px-2 text-xs text-base-500 transition hover:text-base-900 dark:text-base-400 dark:hover:text-base-0"
+			class="h-7 shrink-0 rounded-lg px-2 bao-settings-text text-base-500 transition hover:text-base-900 dark:text-base-400 dark:hover:text-base-0"
 			type="button"
 			{disabled}
 			on:click={() => {
@@ -51,7 +51,7 @@
 
 	<button
 		bind:this={saveButton}
-		class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+		class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 		type="submit"
 		{disabled}
 		on:click={(event) => {
@@ -90,15 +90,15 @@
 	<div class="flex max-h-[60vh] flex-col gap-3 overflow-y-auto">
 		{#each changedKeys as key (key)}
 			<div class="flex flex-col gap-1">
-				<div class="flex items-baseline gap-1.5 text-xs text-base-800 dark:text-base-200">
+				<div class="flex items-baseline gap-1.5 bao-settings-text text-base-800 dark:text-base-200">
 					{labels[key] ?? key}
 					{#if labels[key]}
-						<span class="truncate font-mono text-[0.625rem] text-base-500 dark:text-base-400">
+						<span class="truncate font-mono bao-settings-caption text-base-500 dark:text-base-400">
 							{key}
 						</span>
 					{/if}
 				</div>
-				<div class="flex items-start gap-2 text-xs">
+				<div class="flex items-start gap-2 bao-settings-text">
 					<div
 						class="min-w-0 flex-1 rounded-lg bg-base-50 px-2 py-1 text-base-500 dark:bg-base-850 dark:text-base-400"
 					>
