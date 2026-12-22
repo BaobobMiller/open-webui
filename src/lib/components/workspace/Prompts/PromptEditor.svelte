@@ -456,7 +456,7 @@
 		inert={loading}
 		on:submit|preventDefault={submitHandler}
 	>
-		<div class="flex min-h-7 shrink-0 items-center justify-between gap-2">
+		<div class="bao-editor-toolbar min-h-7">
 			{#if modal}
 				<span class="text-xs text-base-500"
 					>{clone ? $i18n.t('Clone Prompt') : $i18n.t('Create Prompt')}</span
@@ -464,7 +464,7 @@
 			{:else}
 				<button
 					type="button"
-					class="flex h-6 w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-md text-xs text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+					class="bao-editor-version w-fit shrink-0 whitespace-nowrap text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 					on:click={() => goto('/workspace/prompts')}
 				>
 					<ChevronLeft className="size-3" strokeWidth="2" />{$i18n.t('Back')}
@@ -700,7 +700,7 @@
 				{#if !editingHistory}<div class="ms-auto flex flex-wrap justify-end gap-2">
 						<button
 							type="button"
-							class="flex h-7 items-center rounded-lg bg-base-100 px-2.5 text-xs text-base-700 disabled:opacity-60 dark:bg-base-850 dark:text-base-200"
+							class="bao-editor-button bg-base-100 text-base-700 disabled:opacity-60 dark:bg-base-850 dark:text-base-200"
 							disabled={comparing || !!historyDiff}
 							on:click={compareToCurrent}
 							>{#if comparing}<Spinner className="me-1.5 size-3" />{/if}{$i18n.t(
@@ -710,11 +710,11 @@
 						{#if !disabled}
 							<button
 								type="button"
-								class="flex h-7 items-center rounded-lg bg-base-100 px-2.5 text-xs text-base-700 dark:bg-base-850 dark:text-base-200"
+								class="bao-editor-button bg-base-100 text-base-700 dark:bg-base-850 dark:text-base-200"
 								on:click={editVersion}>{$i18n.t('Edit as new version')}</button
 							><button
 								type="button"
-								class="flex h-7 items-center rounded-lg bg-base-900 px-2.5 text-xs text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+								class="bao-editor-button bg-base-900 text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 								on:click={() => confirmDiscard(setAsProduction)}
 								>{$i18n.t('Set as Production')}</button
 							>
@@ -742,7 +742,7 @@
 						>{/if}
 					<button
 						type="submit"
-						class="flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+						class="bao-editor-button shrink-0 gap-1.5 bg-base-900 text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 						disabled={loading || !ready || historyLoading}
 					>
 						{edit ? $i18n.t('Save') : $i18n.t('Save & Create')}{#if loading}<Spinner
