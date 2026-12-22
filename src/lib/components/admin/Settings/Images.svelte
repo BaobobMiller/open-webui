@@ -144,7 +144,7 @@
 	}}
 />
 
-<form class="flex h-full flex-col justify-between text-sm" on:submit|preventDefault={saveHandler}>
+<form class="flex h-full flex-col justify-between bao-settings-page" on:submit|preventDefault={saveHandler}>
 	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 		{#if config}
 			<div class="flex flex-col">
@@ -168,14 +168,14 @@
 					{#if config.ENABLE_IMAGE_GENERATION || config.ENABLE_IMAGE_EDIT}
 						<div>
 							<div class="mb-2 flex items-center justify-between gap-4">
-								<div class="text-xs text-base-800 dark:text-base-200">
+								<div class="bao-settings-text text-base-800 dark:text-base-200">
 									{$i18n.t('settings.admin.images.manageImageConnections.label')}
 								</div>
 
 								<Tooltip content={$i18n.t('settings.admin.images.addConnection.label')}>
 									<button
 										aria-label={$i18n.t('settings.admin.images.addConnection.label')}
-										class="flex size-6 items-center justify-center rounded-lg text-base-400 transition-colors hover:bg-base-1000/5 hover:text-base-700 dark:text-base-600 dark:hover:bg-base-0/5 dark:hover:text-base-300"
+										class="bao-workspace-row-action transition-colors hover:bg-base-1000/5 hover:text-base-700 dark:text-base-600 dark:hover:bg-base-0/5 dark:hover:text-base-300"
 										on:click={() => {
 											showAddConnectionModal = true;
 										}}
@@ -267,7 +267,7 @@
 		{/if}
 	</div>
 
-	<div class="flex justify-end pt-3 text-sm font-normal">
+	<div class="bao-settings-actions">
 		<AdminSettingSaveButton
 			settings={config && { ...config, ...videoConfig }}
 			savedConfig={savedConfig && { ...savedConfig, ...videoSavedConfig }}
