@@ -1839,7 +1839,7 @@
 						}
 					}}
 				>
-					<div class="pb-1">
+					<div class="bao-navigation-primary">
 						<div id="pinned-menu-items-list">
 							{#each pinnedItems as itemId (itemId)}
 								{@const meta = getMenuItemMeta(itemId)}
@@ -1850,7 +1850,7 @@
 									>
 										<a
 											id="sidebar-new-chat-button"
-											class="group grow flex items-center space-x-2 rounded-xl h-7.5 px-2 hover:bg-base-100 dark:hover:bg-base-900 transition outline-none"
+											class="group grow bao-navigation-item hover:bg-base-100 dark:hover:bg-base-900 transition outline-none"
 											href="/"
 											draggable="false"
 											on:click={newChatHandler}
@@ -1861,7 +1861,7 @@
 											</div>
 
 											<div class="flex flex-1 self-center translate-y-[0.5px]">
-												<div class=" self-center text-[0.8125rem] leading-5">
+												<div class="self-center leading-5">
 													{$i18n.t('New Chat')}
 												</div>
 											</div>
@@ -1876,7 +1876,7 @@
 									>
 										<button
 											id="sidebar-search-button"
-											class="group grow flex items-center space-x-2 rounded-xl h-7.5 px-2 hover:bg-base-100 dark:hover:bg-base-900 transition outline-none"
+											class="group grow bao-navigation-item hover:bg-base-100 dark:hover:bg-base-900 transition outline-none"
 											on:click={() => {
 												showSearch.set(true);
 											}}
@@ -1888,7 +1888,7 @@
 											</div>
 
 											<div class="flex flex-1 self-center translate-y-[0.5px]">
-												<div class=" self-center text-[0.8125rem] leading-5">
+												<div class="self-center leading-5">
 													{$i18n.t('Search')}
 												</div>
 											</div>
@@ -1902,7 +1902,7 @@
 									>
 										<a
 											id="sidebar-{itemId}-button"
-											class="grow flex items-center space-x-2 rounded-xl h-7.5 px-2 transition hover:bg-base-100 dark:hover:bg-base-900"
+											class="grow bao-navigation-item transition hover:bg-base-100 dark:hover:bg-base-900"
 											href={meta.href}
 											on:click={itemClickHandler}
 											draggable="true"
@@ -1925,7 +1925,7 @@
 											</div>
 
 											<div class="flex self-center translate-y-[0.5px]">
-												<div class=" self-center text-[0.8125rem] leading-5">
+												<div class="self-center leading-5">
 													{$i18n.t(meta.label)}
 												</div>
 											</div>
@@ -1936,7 +1936,7 @@
 						</div>
 					</div>
 
-					<div class="flex flex-col space-y-1.5" use:sortableSections>
+					<div class="bao-navigation-sections" use:sortableSections>
 						{#each visibleSections as sectionId (sectionId)}
 							<div data-section-id={sectionId}>
 								{#if sectionId === 'pinned'}
