@@ -656,6 +656,27 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"step": 0.125
 			}
 		]
+	},
+	{
+		"label": "Settings pages",
+		"fields": [
+			{
+				"key": "settings-page-font-size",
+				"label": "Settings page base text size",
+				"unit": "rem",
+				"min": 0.65,
+				"max": 1.5,
+				"step": 0.0125
+			},
+			{
+				"key": "settings-caption-size",
+				"label": "Settings small caption text size",
+				"unit": "rem",
+				"min": 0.5,
+				"max": 1.25,
+				"step": 0.0125
+			}
+		]
 	}
 ];
 
