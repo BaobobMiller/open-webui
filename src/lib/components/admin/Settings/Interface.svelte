@@ -7,7 +7,7 @@
 	import { getAdminConfig, updateAdminConfig } from '$lib/apis/auths';
 	import { setBanners, setInterfaceVisibility } from '$lib/apis/configs';
 	import InterfaceSettings from '$lib/components/common/InterfaceSettings.svelte';
-	import ChevronRight from '$lib/components/icons/ChevronRight.svelte';
+	import ModelSettingsSection from '$lib/components/workspace/Models/ModelSettingsSection.svelte';
 	import LanguageModeSelect from '$lib/components/common/LanguageModeSelect.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import Plus from '$lib/components/icons/Plus.svelte';
@@ -144,43 +144,19 @@
 			<VisibilitySettings bind:visibility />
 
 			<AdminSettingSection title={$i18n.t('settings.admin.general.sections.ui.title')}>
-				<div>
-					<button
-						class="group/setting-row flex min-h-7 w-full items-center justify-between gap-2.5 text-start"
-						type="button"
-						aria-expanded={showUserUiDefaults}
-						on:click={() => (showUserUiDefaults = !showUserUiDefaults)}
-					>
-						<span
-							class="min-w-0 text-xs text-base-800 transition-colors duration-150 group-hover/setting-row:text-base-900 dark:text-base-200 dark:group-hover/setting-row:text-white"
-						>
-							{$i18n.t('Default Interface Settings')}
-						</span>
-						<span class="flex shrink-0 items-center gap-2 text-xs text-base-500 dark:text-base-400">
-							{#if configuredDefaults}
-								<span>{configuredDefaults} {$i18n.t('settings configured')}</span>
-							{/if}
-							<ChevronRight
-								className="size-3 text-base-400 transition-transform {showUserUiDefaults
-									? 'rotate-90'
-									: ''}"
-							/>
-						</span>
-					</button>
-					<p class="mt-1.5 text-[0.6875rem] text-base-500 dark:text-base-400">
-						{$i18n.t(
-							'Set system-wide interface defaults for every account. Personal settings override these defaults.'
-						)}
-					</p>
-
-					{#if showUserUiDefaults}
-						<div class="mt-2 ps-3">
+				<ModelSettingsSection
+					bind:open={showUserUiDefaults}
+					label={$i18n.t('Default Interface Settings')}
+					description={$i18n.t('Set system-wide interface defaults for every account. Personal settings override these defaults.')}
+					summary={configuredDefaults ? `${configuredDefaults} ${$i18n.t('settings configured')}` : $i18n.t('Default')}
+				>
+						<div class="bao-setting-item-list">
 							<InterfaceSettings
 								settingsValue={defaultInterfaceSettings}
 								saveSettings={saveDefaultInterfaceSettings}
 							/>
 							{#if configuredDefaults > 0}
-								<div class="mt-2 flex justify-end">
+								<div class="bao-setting-field-spaced flex justify-end">
 									<button
 										class="text-[0.6875rem] text-base-500 transition-colors hover:text-base-900 dark:text-base-400 dark:hover:text-base-0"
 										type="button"
@@ -191,8 +167,7 @@
 								</div>
 							{/if}
 						</div>
-					{/if}
-				</div>
+				</ModelSettingsSection>
 
 				<div>
 					<div class="mb-1 flex min-h-7 w-full items-center justify-between gap-2">
