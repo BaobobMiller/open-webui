@@ -28,7 +28,7 @@
 
 <Modal bind:show ariaLabel={$i18n.t('Open directory')} size="md">
 	<div class="px-2 py-4">
-		<div class="mb-3 flex items-center justify-between gap-2 px-2 text-sm">
+		<div class="bao-editor-toolbar mb-3 px-2 bao-settings-page">
 			<span class="flex-1">{$i18n.t('Open directory')}</span>
 			{#if machines.length > 1}
 				<SettingsSelect
