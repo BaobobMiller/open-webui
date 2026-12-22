@@ -603,7 +603,7 @@
 				</div>
 			</Dropdown>
 		</Tooltip>
-		<p class="mt-0.5 text-xs leading-5 text-base-500 dark:text-base-400">
+		<p class="mt-0.5 bao-editor-input-text leading-5 text-base-500 dark:text-base-400">
 			{#if visibility === 'private'}
 				{$i18n.t('Only select users and groups with permission can access')}
 			{:else if visibility === 'public'}
@@ -617,7 +617,7 @@
 			<div
 				class="flex w-full items-center justify-between gap-3 border-t border-base-100/70 pt-2 mt-2 dark:border-base-0/5"
 			>
-				<div class="self-center text-xs">
+				<div class="self-center bao-editor-input-text">
 					{$i18n.t('Allow public write access')}
 				</div>
 				<Switch
@@ -634,13 +634,13 @@
 	<slot />
 
 	{#if share}
-		<div class="flex items-center justify-between text-xs font-normal text-base-500 my-0.5">
+		<div class="flex items-center justify-between bao-editor-input-text font-normal text-base-500 my-0.5">
 			<div>
 				{$i18n.t('Access List')}
 			</div>
 			<div class="flex gap-1">
 				<button
-					class="px-2 py-1 bg-transparent hover:bg-base-100 dark:hover:bg-base-800 rounded-lg transition text-xs font-normal flex items-center gap-1"
+					class="px-2 py-1 bg-transparent hover:bg-base-100 dark:hover:bg-base-800 rounded-lg transition bao-editor-input-text font-normal flex items-center gap-1"
 					type="button"
 					on:click={() => {
 						showAddAccessModal = true;
@@ -665,7 +665,7 @@
 							>
 						{:else}
 							<div
-								class="size-5 rounded-full bg-base-100 dark:bg-base-850 flex items-center justify-center text-xs"
+								class="size-5 rounded-full bg-base-100 dark:bg-base-850 flex items-center justify-center bao-editor-input-text"
 							>
 								{group.name.charAt(0).toUpperCase()}
 							</div>
@@ -674,7 +674,7 @@
 						<div class="min-w-0 text-sm flex items-center gap-2">
 							<span class="truncate">{group.name}</span>
 							{#if group.member_count != null}
-								<span class="shrink-0 text-xs text-base-400 font-normal"
+								<span class="shrink-0 bao-editor-input-text text-base-400 font-normal"
 									>{group.member_count} {$i18n.t('members')}</span
 								>
 							{/if}
@@ -778,7 +778,7 @@
 			{/if}
 
 			{#if getVisibility(accessGrants ?? []) === 'private' && accessGroups.length === 0 && accessTeams.length === 0 && selectedUsers.length === 0}
-				<div class="text-xs text-base-500 text-center py-3">
+				<div class="bao-editor-input-text text-base-500 text-center py-3">
 					{labels.empty ?? $i18n.t('No access grants. Private to you.')}
 				</div>
 			{/if}
