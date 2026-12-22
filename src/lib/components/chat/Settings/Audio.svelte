@@ -161,7 +161,7 @@
 
 <form
 	id="tab-audio"
-	class="flex flex-col h-full justify-between text-sm"
+	class="flex flex-col h-full justify-between bao-settings-page"
 	on:submit|preventDefault={async () => {
 		saveSettings({
 			audio: {
@@ -219,7 +219,7 @@
 							bind:value={STTLanguage}
 							aria-label={$i18n.t('Speech-to-Text Language')}
 							placeholder={$i18n.t('e.g. en')}
-							class="h-7 w-24 rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-end text-xs text-base-700 outline-hidden transition-colors placeholder:text-base-300 focus:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:placeholder:text-base-700 dark:focus:border-blue-500"
+							class="bao-setting-input bao-setting-input-single w-24 text-end"
 						/>
 					</Tooltip>
 				</UserSettingRow>
@@ -303,14 +303,14 @@
 				description={$i18n.t('settings.personal.audio.speechPlaybackSpeed.description')}
 				let:labelId
 			>
-				<div class="relative flex items-center gap-1.5 text-xs text-base-500 dark:text-base-400">
+				<div class="relative flex items-center gap-1.5 bao-settings-text text-base-500 dark:text-base-400">
 					<input
 						id={`${labelId}-control`}
 						type="number"
 						min="0"
 						step="0.01"
 						bind:value={playbackRate}
-						class="h-7 w-16 rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-end text-xs text-base-700 outline-hidden transition-colors focus:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:focus:border-blue-500"
+						class="bao-setting-input bao-setting-input-single w-16 text-end"
 					/>
 					x
 				</div>
@@ -341,7 +341,7 @@
 				</UserSettingSection>
 			{:else}
 				<UserSettingSection title={$i18n.t('settings.personal.audio.sections.voice.title')}>
-					<div class="flex items-center gap-2 text-xs text-base-800 dark:text-base-200">
+					<div class="flex items-center gap-2 bao-settings-text text-base-800 dark:text-base-200">
 						<Spinner className="size-4" />
 
 						<div class="shimmer">
@@ -352,7 +352,7 @@
 						</div>
 					</div>
 
-					<div class="text-[0.6875rem] text-base-500 dark:text-base-400">
+					<div class="bao-settings-detail text-base-500 dark:text-base-400">
 						{$i18n.t('Please do not close the settings page while loading the model.')}
 					</div>
 				</UserSettingSection>
@@ -410,9 +410,9 @@
 		{/if}
 	</div>
 
-	<div class="shrink-0 flex justify-end pt-3 text-sm font-normal">
+	<div class="bao-settings-actions">
 		<button
-			class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+			class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 			type="submit"
 		>
 			{$i18n.t('Save')}
