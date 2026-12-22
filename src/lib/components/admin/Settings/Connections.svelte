@@ -485,7 +485,7 @@
 			tabindex="0"
 			role="region"
 			aria-label={$i18n.t('Logs')}
-			class="h-[24rem] max-h-[60vh] overflow-auto whitespace-pre rounded-lg bg-base-50 p-2 font-mono text-[0.6875rem] leading-relaxed text-base-600 dark:bg-base-850 dark:text-base-400">{runtimeLogs ||
+			class="h-[24rem] max-h-[60vh] overflow-auto whitespace-pre rounded-lg bg-base-50 p-2 font-mono bao-settings-detail leading-relaxed text-base-600 dark:bg-base-850 dark:text-base-400">{runtimeLogs ||
 				$i18n.t('No logs yet.')}</pre>
 	</div>
 </Modal>
@@ -512,7 +512,7 @@
 	onSubmit={addOllamaConnectionHandler}
 />
 
-<form class="flex h-full flex-col justify-between text-sm" on:submit|preventDefault={submitHandler}>
+<form class="flex h-full flex-col justify-between bao-settings-page" on:submit|preventDefault={submitHandler}>
 	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 		{#if ENABLE_OPENAI_API !== null && ENABLE_OLLAMA_API !== null}
 			<!-- $i18n.t('settings.admin.connections.sections.userConnections.title') -->
@@ -531,7 +531,7 @@
 						</div>
 						<input
 							bind:this={searchInput}
-							class="min-w-0 flex-1 bg-transparent py-0.5 text-xs text-base-700 outline-hidden placeholder:text-base-300 dark:text-base-300 dark:placeholder:text-base-700"
+							class="bao-settings-search"
 							bind:value={searchValue}
 							placeholder={$i18n.t('Search')}
 							aria-label={$i18n.t('Search')}
@@ -602,7 +602,7 @@
 								<DropdownMenu className="min-w-[10.625rem] shadow-sm">
 									{#if !$config?.features?.offline_mode}
 										<button
-											class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+											class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 											type="button"
 											on:click={() => (showProviderCatalogModal = true)}
 										>
@@ -614,7 +614,7 @@
 										<hr class="mx-1 my-0.5 border-base-50/30 dark:border-base-800/30" />
 									{/if}
 									<button
-										class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+										class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 										type="button"
 										on:click={() => {
 											catalogConnection = null;
@@ -628,7 +628,7 @@
 										)})
 									</button>
 									<button
-										class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+										class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 										type="button"
 										on:click={() => {
 											catalogConnection = null;
@@ -640,7 +640,7 @@
 										{$i18n.t('settings.admin.connections.openaiApi.label')} ({$i18n.t('Responses')})
 									</button>
 									<button
-										class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+										class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 										type="button"
 										on:click={() => (showAddOllamaConnectionModal = true)}
 									>
@@ -707,7 +707,7 @@
 							{/if}
 						</div>
 					{:else}
-						<div class="text-xs text-base-500 dark:text-base-400">
+						<div class="bao-settings-text text-base-500 dark:text-base-400">
 							{$i18n.t('No results found')}
 						</div>
 					{/each}
@@ -715,7 +715,7 @@
 
 				<div class="-mx-1">
 					<button
-						class="flex w-full items-center justify-between gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal text-base-600 focus-visible:outline focus-visible:outline-2 dark:text-base-400"
+						class="flex w-full items-center justify-between gap-2 rounded-md px-1 py-1.5 text-start bao-settings-text font-normal text-base-600 focus-visible:outline focus-visible:outline-2 dark:text-base-400"
 						type="button"
 						aria-expanded={showAdvanced}
 						on:click={() => (showAdvanced = !showAdvanced)}
@@ -763,7 +763,7 @@
 				<AdminSettingSection title={$i18n.t('Runtimes')}>
 					<span slot="badge" class="ms-1"><ExperimentalBadge /></span>
 					<div class="flex w-full items-center gap-2">
-						<div class="min-w-0 flex-1 text-xs text-base-500 dark:text-base-400">
+						<div class="min-w-0 flex-1 bao-settings-text text-base-500 dark:text-base-400">
 							{$i18n.t('Model servers Open WebUI installs on this server or over SSH.')}
 						</div>
 						<button
@@ -781,7 +781,7 @@
 						{#each runtimes as runtime (runtime.id)}
 							{@const ready = runtime.status === 'ready'}
 							{@const enabled = runtime.enabled ?? true}
-							<div class="group/setting-row flex w-full items-center gap-2 text-xs">
+							<div class="group/setting-row flex w-full items-center gap-2 bao-settings-text">
 								<div
 									class="flex size-5 shrink-0 items-center justify-center rounded-md bg-base-100 text-base-500 dark:bg-base-850 dark:text-base-400"
 									class:opacity-50={!enabled}
@@ -800,35 +800,35 @@
 											}}>{runtime.name}</button
 										>
 										<span
-											class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 text-[0.625rem] leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
+											class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 bao-settings-caption leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
 											>{runtime.ssh
 												? `${runtime.ssh.username}@${runtime.ssh.host}`
 												: $i18n.t('This server')}</span
 										>
 										{#if runtime.build}
 											<span
-												class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 text-[0.625rem] leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
+												class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 bao-settings-caption leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
 												>{runtime.build}</span
 											>
 										{/if}
 										{#if runtime.version}
 											<span
-												class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 text-[0.625rem] leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
+												class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 bao-settings-caption leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
 												>{runtime.version}</span
 											>
 										{/if}
 										<span
-											class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 text-[0.625rem] leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
+											class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 bao-settings-caption leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
 											>:{runtime.port}</span
 										>
 										{#if runtime.status === 'installing'}
 											<span
-												class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 text-[0.625rem] leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
+												class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 bao-settings-caption leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
 												>{$i18n.t('Installing')}</span
 											>
 										{:else if runtime.status === 'error'}
 											<span
-												class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 text-[0.625rem] leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
+												class="max-w-full shrink-0 truncate rounded-full bg-base-100 px-1.5 py-0.5 bao-settings-caption leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
 												>{$i18n.t('Failed')}</span
 											>
 										{/if}
@@ -856,7 +856,7 @@
 											<DropdownMenu className="min-w-[10.625rem] shadow-sm">
 												{#if ready}
 													<button
-														class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
+														class="bao-menu-item w-full cursor-pointer select-none bg-transparent disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
 														type="button"
 														disabled={runtimeBusy !== '' ||
 															(runtime.type === 'ollama' && !connectionOf(runtime))}
@@ -869,7 +869,7 @@
 														{$i18n.t('Models')}
 													</button>
 													<button
-														class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
+														class="bao-menu-item w-full cursor-pointer select-none bg-transparent disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
 														type="button"
 														disabled={runtimeBusy !== ''}
 														on:click={() => updateRuntimeHandler(runtime)}
@@ -880,7 +880,7 @@
 												{/if}
 												{#if ready && enabled}
 													<button
-														class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
+														class="bao-menu-item w-full cursor-pointer select-none bg-transparent disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
 														type="button"
 														disabled={runtimeBusy !== ''}
 														on:click={async () => {
@@ -898,7 +898,7 @@
 												{/if}
 												{#if connectionOf(runtime)}
 													<button
-														class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
+														class="bao-menu-item w-full cursor-pointer select-none bg-transparent disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
 														type="button"
 														on:click={() => {
 															runtimeConnection = connectionOf(runtime);
@@ -911,7 +911,7 @@
 												{/if}
 												{#if runtime.root}
 													<button
-														class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
+														class="bao-menu-item w-full cursor-pointer select-none bg-transparent disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
 														type="button"
 														on:click={() => {
 															selectedRuntime = runtime;
@@ -924,7 +924,7 @@
 													</button>
 												{/if}
 												<button
-													class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
+													class="bao-menu-item w-full cursor-pointer select-none bg-transparent disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
 													type="button"
 													disabled={runtimeBusy !== '' || runtime.status === 'installing'}
 													on:click={() => {
@@ -949,7 +949,7 @@
 								</div>
 							</div>
 						{:else}
-							<div class="text-xs text-base-500 dark:text-base-400">
+							<div class="bao-settings-text text-base-500 dark:text-base-400">
 								{$i18n.t('No runtimes yet.')}
 							</div>
 						{/each}
@@ -965,9 +965,9 @@
 		{/if}
 	</div>
 
-	<div class="flex justify-end pt-3 text-sm font-normal">
+	<div class="bao-settings-actions">
 		<button
-			class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+			class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 			type="submit"
 		>
 			{$i18n.t('Save')}
