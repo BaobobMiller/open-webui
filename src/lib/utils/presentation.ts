@@ -470,6 +470,99 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"step": 0.125
 			}
 		]
+	},
+	{
+		"label": "Workspace collections",
+		"fields": [
+			{
+				"key": "workspace-toolbar-height",
+				"label": "Workspace toolbar height",
+				"unit": "rem",
+				"min": 1.5,
+				"max": 4,
+				"step": 0.125
+			},
+			{
+				"key": "workspace-row-height",
+				"label": "Workspace list row height",
+				"unit": "rem",
+				"min": 2,
+				"max": 6,
+				"step": 0.125
+			},
+			{
+				"key": "workspace-header-height",
+				"label": "Workspace column heading height",
+				"unit": "rem",
+				"min": 1,
+				"max": 3,
+				"step": 0.125
+			},
+			{
+				"key": "workspace-row-gap",
+				"label": "Workspace space between rows",
+				"unit": "rem",
+				"min": 0,
+				"max": 1,
+				"step": 0.125
+			},
+			{
+				"key": "workspace-column-gap",
+				"label": "Workspace column spacing",
+				"unit": "rem",
+				"min": 0.25,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "workspace-row-padding-inline",
+				"label": "Workspace row horizontal padding",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "workspace-row-padding-block",
+				"label": "Workspace row vertical padding",
+				"unit": "rem",
+				"min": 0,
+				"max": 1.5,
+				"step": 0.125
+			},
+			{
+				"key": "workspace-row-radius",
+				"label": "Workspace row corner radius",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "workspace-font-size",
+				"label": "Workspace item and search text size",
+				"unit": "rem",
+				"min": 0.65,
+				"max": 1.5,
+				"step": 0.0125
+			},
+			{
+				"key": "workspace-meta-font-size",
+				"label": "Workspace column heading and detail text size",
+				"unit": "rem",
+				"min": 0.6,
+				"max": 1.25,
+				"step": 0.0125
+			},
+			{
+				"key": "workspace-action-size",
+				"label": "Workspace row action size",
+				"unit": "rem",
+				"min": 1,
+				"max": 3,
+				"step": 0.125
+			}
+		]
 	}
 ];
 
