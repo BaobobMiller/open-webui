@@ -74,7 +74,7 @@
 
 <div class="w-full max-h-full">
 	{#if modal}
-		<div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-2">
+		<div class="flex justify-between items-center dark:text-base-100 bao-dialog-header pb-2">
 			<h3 class="text-sm font-medium">
 				{$i18n.t(edit ? 'Settings' : 'Create a knowledge base')}
 			</h3>
@@ -115,7 +115,7 @@
 	{/if}
 
 	<form
-		class="flex flex-col {modal ? 'px-4 pb-3' : 'max-w-lg mx-auto mt-10 mb-10'}"
+		class="flex flex-col {modal ? 'bao-dialog-body' : 'max-w-lg mx-auto mt-10 mb-10'}"
 		on:submit|preventDefault={() => {
 			submitHandler();
 		}}
@@ -243,7 +243,7 @@
 		<div class="flex justify-end {modal ? 'pt-3 gap-2' : 'mt-2'}">
 			{#if modal}
 				<button
-					class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal text-base-600 transition hover:bg-base-100 hover:text-base-900 disabled:opacity-60 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-0"
+					class="bao-editor-button shrink-0 justify-center gap-1.5 font-normal text-base-600 transition hover:bg-base-100 hover:text-base-900 disabled:opacity-60 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-0"
 					type="button"
 					on:click={() => {
 						onBack();
@@ -255,7 +255,7 @@
 
 			<div>
 				<button
-					class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal transition disabled:opacity-60 disabled:cursor-not-allowed {modal
+					class="bao-editor-button shrink-0 justify-center gap-1.5 font-normal transition disabled:opacity-60 disabled:cursor-not-allowed {modal
 						? 'bg-base-900 text-base-0 hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0'
 						: 'bg-base-50 hover:bg-base-100 dark:bg-base-850 dark:hover:bg-base-800'}"
 					type="submit"
