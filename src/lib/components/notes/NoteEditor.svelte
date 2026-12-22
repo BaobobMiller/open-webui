@@ -1808,7 +1808,7 @@ ${content}
 								{/if}
 
 								{#if !note?.write_access}
-									<div class="shrink-0 text-xs text-base-500 px-2 py-1">
+									<div class="shrink-0 bao-workspace-list-meta text-base-500 px-2 py-1">
 										{$i18n.t('Read-Only Access')}
 									</div>
 								{/if}
@@ -1827,11 +1827,11 @@ ${content}
 							}}
 						>
 							<div
-								class="flex gap-0.5 items-center text-xs font-normal text-base-500 dark:text-base-500 w-full"
+								class="flex gap-0.5 items-center bao-workspace-list-meta font-normal text-base-500 dark:text-base-500 w-full"
 							>
 								<div class="min-w-0 max-w-40 ps-2 pe-1">
 									<button
-										class="flex max-w-full items-center gap-1 bg-transparent text-xs text-base-500 hover:text-base-900 dark:hover:text-base-100 transition"
+										class="flex max-w-full items-center gap-1 bg-transparent bao-workspace-list-meta text-base-500 hover:text-base-900 dark:hover:text-base-100 transition"
 										aria-expanded={showNoteTabs}
 										aria-controls="note-tabs-panel"
 										bind:this={pagesToggleElement}
@@ -1902,7 +1902,7 @@ ${content}
 					{#if previousPage}
 						<div
 							role="status"
-							class="mx-3 mt-2 mb-1 flex items-center gap-3 rounded-xl bg-base-50 px-3 py-1.5 text-xs text-base-600 dark:bg-base-850 dark:text-base-300"
+							class="mx-3 mt-2 mb-1 flex items-center gap-3 rounded-xl bg-base-50 px-3 py-1.5 bao-workspace-list-meta text-base-600 dark:bg-base-850 dark:text-base-300"
 						>
 							<span class="min-w-0 flex-1"
 								>{$i18n.t(
@@ -2176,7 +2176,7 @@ ${content}
 											{#if !noteChatExpanded}
 												<button
 													type="button"
-													class="mb-0.5 ms-3 flex max-w-full items-center gap-1 self-start rounded-lg px-1.5 py-0.5 text-xs text-base-500 transition hover:text-base-800 dark:text-base-400 dark:hover:text-base-100"
+													class="mb-0.5 ms-3 flex max-w-full items-center gap-1 self-start rounded-lg px-1.5 py-0.5 bao-workspace-list-meta text-base-500 transition hover:text-base-800 dark:text-base-400 dark:hover:text-base-100"
 													aria-expanded="false"
 													bind:this={noteChatExpandButtonElement}
 													on:click={async () => {
