@@ -155,7 +155,7 @@
 			<Collapsible bind:open className="w-full" buttonClassName="w-full" onChange={setOpen}>
 				<!-- svelte-ignore a11y-no-static-element-interactions -->
 				<div
-					class="flex items-center justify-between h-6 w-full ps-3.5 pe-1.5 shrink-0"
+					class="bao-navigation-section-heading flex items-center justify-between w-full ps-3.5 pe-1.5 shrink-0"
 					data-section-handle={sortHandle ? '' : undefined}
 					draggable={onHeadingDragStart && !editing ? 'true' : undefined}
 					on:dragstart={(e) => onHeadingDragStart?.(e)}
