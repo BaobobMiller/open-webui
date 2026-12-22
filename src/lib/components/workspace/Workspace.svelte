@@ -164,7 +164,7 @@
 									draggable="false"
 									data-sveltekit-keepfocus
 									aria-current={activeWorkspaceSection === 'models' ? 'page' : null}
-									class="min-w-fit px-1 text-sm inline-flex items-center gap-1 {activeWorkspaceSection ===
+									class="min-w-fit px-1 bao-settings-page inline-flex items-center gap-1 {activeWorkspaceSection ===
 									'models'
 										? 'text-base-900 dark:text-base-100'
 										: 'text-base-300 dark:text-base-600 hover:text-base-700 dark:hover:text-base-0'} transition select-none"
@@ -184,7 +184,7 @@
 									draggable="false"
 									data-sveltekit-keepfocus
 									aria-current={activeWorkspaceSection === 'knowledge' ? 'page' : null}
-									class="min-w-fit px-1 text-sm inline-flex items-center gap-1 {activeWorkspaceSection ===
+									class="min-w-fit px-1 bao-settings-page inline-flex items-center gap-1 {activeWorkspaceSection ===
 									'knowledge'
 										? 'text-base-900 dark:text-base-100'
 										: 'text-base-300 dark:text-base-600 hover:text-base-700 dark:hover:text-base-0'} transition select-none"
@@ -204,7 +204,7 @@
 									draggable="false"
 									data-sveltekit-keepfocus
 									aria-current={activeWorkspaceSection === 'prompts' ? 'page' : null}
-									class="min-w-fit px-1 text-sm inline-flex items-center gap-1 {activeWorkspaceSection ===
+									class="min-w-fit px-1 bao-settings-page inline-flex items-center gap-1 {activeWorkspaceSection ===
 									'prompts'
 										? 'text-base-900 dark:text-base-100'
 										: 'text-base-300 dark:text-base-600 hover:text-base-700 dark:hover:text-base-0'} transition select-none"
@@ -224,7 +224,7 @@
 									draggable="false"
 									data-sveltekit-keepfocus
 									aria-current={activeWorkspaceSection === 'skills' ? 'page' : null}
-									class="min-w-fit px-1 text-sm inline-flex items-center gap-1 {activeWorkspaceSection ===
+									class="min-w-fit px-1 bao-settings-page inline-flex items-center gap-1 {activeWorkspaceSection ===
 									'skills'
 										? 'text-base-900 dark:text-base-100'
 										: 'text-base-300 dark:text-base-600 hover:text-base-700 dark:hover:text-base-0'} transition select-none"
@@ -244,7 +244,7 @@
 									draggable="false"
 									data-sveltekit-keepfocus
 									aria-current={activeWorkspaceSection === 'tools' ? 'page' : null}
-									class="min-w-fit px-1 text-sm inline-flex items-center gap-1 {activeWorkspaceSection ===
+									class="min-w-fit px-1 bao-settings-page inline-flex items-center gap-1 {activeWorkspaceSection ===
 									'tools'
 										? 'text-base-900 dark:text-base-100'
 										: 'text-base-300 dark:text-base-600 hover:text-base-700 dark:hover:text-base-0'} transition select-none"
