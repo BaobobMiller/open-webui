@@ -15,7 +15,7 @@
 
 <Modal ariaLabel={$i18n.t('Show your support!')} size="sm" bind:show>
 	<div>
-		<div class=" flex justify-between dark:text-base-300 px-4 pt-3 pb-1">
+		<div class=" flex justify-between dark:text-base-300 bao-dialog-header pb-1">
 			<div class=" text-sm font-medium self-center">{$i18n.t('Show your support!')}</div>
 			<button
 				aria-label={$i18n.t('Close')}
@@ -28,7 +28,7 @@
 			</button>
 		</div>
 
-		<div class="flex flex-col md:flex-row w-full px-4 pb-4 md:space-x-4 dark:text-base-200">
+		<div class="flex flex-col md:flex-row w-full bao-dialog-body bao-dialog-body-spaced md:space-x-4 dark:text-base-200">
 			<div class=" flex flex-col w-full sm:flex-row sm:justify-center sm:space-x-6">
 				<form
 					class="flex flex-col w-full"
