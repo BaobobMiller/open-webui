@@ -1048,7 +1048,7 @@
 											false)
 												? 'text-base-700 hover:bg-base-200 hover:text-base-900 dark:text-base-300 dark:hover:bg-base-800 dark:hover:text-base-100'
 												: 'text-base-500 hover:bg-base-50/40 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-100'}"
-											itemClass="flex h-[1.6875rem] w-full cursor-pointer items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] capitalize {($settings?.highContrastMode ??
+											itemClass="bao-menu-item w-full cursor-pointer bg-transparent capitalize {($settings?.highContrastMode ??
 											false)
 												? 'hover:bg-base-200 hover:text-base-900 dark:hover:bg-base-800 dark:hover:text-base-100'
 												: 'hover:bg-base-50/40 hover:text-base-900 dark:hover:bg-base-800/40 dark:hover:text-base-100'}"
@@ -1099,16 +1099,16 @@
 									class="my-2 flex w-full flex-col items-start justify-center px-4 py-3 text-start"
 								>
 									<div
-										class="mb-0.5 text-xs font-normal leading-4 text-base-800 dark:text-base-100"
+										class="mb-0.5 bao-editor-input-text font-normal leading-4 text-base-800 dark:text-base-100"
 									>
 										{$i18n.t('No models available')}
 									</div>
-									<div class="w-full text-[0.6875rem] leading-3.5 text-base-500 dark:text-base-400">
+									<div class="w-full bao-editor-field-description leading-3.5 text-base-500 dark:text-base-400">
 										{$i18n.t('Connect to an AI provider to start chatting')}
 									</div>
 									<button
 										type="button"
-										class="focus-ring mt-3 rounded-lg px-0 py-1 text-[0.6875rem] font-normal leading-none text-base-600 underline-offset-2 transition-colors duration-100 hover:text-base-800 hover:underline focus:outline-hidden focus:underline dark:text-base-300 dark:hover:text-base-100"
+										class="focus-ring mt-3 rounded-lg px-0 py-1 bao-editor-field-description font-normal leading-none text-base-600 underline-offset-2 transition-colors duration-100 hover:text-base-800 hover:underline focus:outline-hidden focus:underline dark:text-base-300 dark:hover:text-base-100"
 										on:click={() => {
 											show = false;
 											showSettings.set('admin:connections');
@@ -1180,7 +1180,7 @@
 										role="option"
 										aria-selected={selectedModelIdx === filteredItems.length + targetIndex}
 										data-arrow-selected={selectedModelIdx === filteredItems.length + targetIndex}
-										class="flex h-8 w-full select-none items-center gap-2 rounded-xl px-2 text-start text-[0.8125rem] font-normal text-base-700 outline-hidden transition-colors duration-75 dark:text-base-100 {selectedModelIdx ===
+										class="bao-selector-row w-full select-none text-start font-normal text-base-700 outline-hidden transition-colors duration-75 dark:text-base-100 {selectedModelIdx ===
 										filteredItems.length + targetIndex
 											? ($settings?.highContrastMode ?? false)
 												? 'bg-base-200 dark:bg-base-800'
@@ -1193,7 +1193,7 @@
 										</div>
 										{#if 'pullProgress' in target.download}
 											<div
-												class="shrink-0 text-[0.6875rem] tabular-nums text-base-500 dark:text-base-400"
+												class="shrink-0 bao-editor-field-description tabular-nums text-base-500 dark:text-base-400"
 											>
 												{target.download.pullProgress}%
 											</div>
@@ -1233,7 +1233,7 @@
 										role="option"
 										aria-selected={selectedModelIdx === filteredItems.length + targetIndex}
 										data-arrow-selected={selectedModelIdx === filteredItems.length + targetIndex}
-										class="focus-ring flex h-8 w-full cursor-pointer select-none items-center gap-2 rounded-xl px-2 text-start text-[0.8125rem] font-normal text-base-700 outline-hidden transition-colors duration-75 dark:text-base-100 {($settings?.highContrastMode ??
+										class="focus-ring bao-selector-row w-full cursor-pointer select-none text-start font-normal text-base-700 outline-hidden transition-colors duration-75 dark:text-base-100 {($settings?.highContrastMode ??
 										false)
 											? 'hover:bg-base-200 dark:hover:bg-base-800'
 											: 'hover:bg-base-50/40 dark:hover:bg-base-800/40'} {selectedModelIdx ===
@@ -1251,7 +1251,7 @@
 											{$i18n.t('Download "{{searchValue}}"', { searchValue: searchValue })}
 										</div>
 										<div
-											class="shrink-0 truncate text-[0.6875rem] text-base-500 dark:text-base-400"
+											class="shrink-0 truncate bao-editor-field-description text-base-500 dark:text-base-400"
 										>
 											{target.label}
 										</div>
@@ -1270,7 +1270,7 @@
 								placement="top-start"
 							>
 								<div
-									class="flex h-8 w-full select-none items-center gap-2 rounded-xl px-2 text-start text-[0.8125rem] font-normal text-base-700 outline-hidden transition-colors duration-75 dark:text-base-100"
+									class="bao-selector-row w-full select-none text-start font-normal text-base-700 outline-hidden transition-colors duration-75 dark:text-base-100"
 								>
 									<Spinner className="size-3 shrink-0 text-base-400 dark:text-base-500" />
 									<div class="min-w-0 flex-1 truncate">
@@ -1282,7 +1282,7 @@
 									</div>
 									{#if 'pullProgress' in download}
 										<div
-											class="shrink-0 text-[0.6875rem] tabular-nums text-base-500 dark:text-base-400"
+											class="shrink-0 bao-editor-field-description tabular-nums text-base-500 dark:text-base-400"
 										>
 											{download.pullProgress}%
 										</div>
