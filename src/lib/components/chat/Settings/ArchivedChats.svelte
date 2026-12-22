@@ -210,7 +210,7 @@
 	}}
 />
 
-<div bind:this={chatListElement} id="tab-archived-chats" class="flex flex-col h-full text-sm">
+<div bind:this={chatListElement} id="tab-archived-chats" class="flex flex-col h-full bao-settings-page">
 	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 		<div
 			class="sticky top-0 z-10 flex shrink-0 items-center w-full gap-2 pb-2 bg-base-0 dark:bg-base-900"
@@ -220,7 +220,7 @@
 				<input
 					bind:this={searchInput}
 					data-settings-search
-					class="min-w-0 flex-1 bg-transparent py-0.5 text-xs text-base-700 outline-hidden placeholder:text-base-300 dark:text-base-300 dark:placeholder:text-base-700"
+					class="bao-settings-search"
 					bind:value={query}
 					on:input={searchHandler}
 					aria-label={$i18n.t('Search Chats')}
@@ -260,7 +260,7 @@
 					<DropdownMenu className="min-w-[10.625rem] shadow-sm">
 						{#if $visibleControls['chat.archive']}
 							<button
-								class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-lg bg-transparent px-2 text-xs hover:text-base-900 disabled:cursor-default disabled:opacity-30 dark:hover:text-base-100"
+								class="bao-menu-item bao-menu-item-compact w-full cursor-pointer select-none bg-transparent hover:text-base-900 disabled:cursor-default disabled:opacity-30 dark:hover:text-base-100"
 								disabled={loading || chatCount === 0}
 								type="button"
 								on:click={() => {
@@ -280,7 +280,7 @@
 
 						{#if $user?.role === 'admin' || ($user?.permissions?.chat?.export ?? true)}
 							<button
-								class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-lg bg-transparent px-2 text-xs hover:text-base-900 disabled:cursor-default disabled:opacity-30 dark:hover:text-base-100"
+								class="bao-menu-item bao-menu-item-compact w-full cursor-pointer select-none bg-transparent hover:text-base-900 disabled:cursor-default disabled:opacity-30 dark:hover:text-base-100"
 								disabled={loading || chatCount === 0}
 								type="button"
 								on:click={exportChatsHandler}
@@ -315,13 +315,13 @@
 				</div>
 			{:else if chatList.length === 0}
 				<div
-					class="flex min-h-20 items-center justify-center px-4 text-center text-xs text-base-500 dark:text-base-400"
+					class="flex min-h-20 items-center justify-center px-4 text-center bao-settings-text text-base-500 dark:text-base-400"
 				>
 					{$i18n.t('You have no archived conversations.')}
 				</div>
 			{:else}
 				<div role="table" aria-label={$i18n.t('settings.personal.archivedChats.title')}>
-					<div class="flex items-center text-xs text-base-500 dark:text-base-400" role="row">
+					<div class="flex items-center bao-settings-text text-base-500 dark:text-base-400" role="row">
 						<div
 							class="flex flex-1"
 							role="columnheader"
@@ -375,7 +375,7 @@
 
 					<div role="rowgroup">
 						{#each chatList as chat (chat.id)}
-							<div class="flex w-full justify-between gap-2 py-1 text-xs" role="row">
+							<div class="flex w-full justify-between gap-2 py-1 bao-settings-text" role="row">
 								<div class="me-auto min-w-0 max-w-xl flex-1 self-center" role="cell">
 									<a
 										class="block truncate text-base-800 hover:text-base-1000 dark:text-base-200 dark:hover:text-base-0"
@@ -460,7 +460,7 @@
 							}
 						}}
 					>
-						<div class="flex w-full items-center justify-center gap-2 py-1 text-xs animate-pulse">
+						<div class="flex w-full items-center justify-center gap-2 py-1 bao-settings-text animate-pulse">
 							<Spinner className="size-4" />
 							<div>{$i18n.t('Loading...')}</div>
 						</div>
