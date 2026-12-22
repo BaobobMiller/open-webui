@@ -13,6 +13,7 @@
 	} from '$lib/utils/presentation';
 
 	export let admin = false;
+	export let ready = true;
 	export let overrides: unknown = null;
 	export let administratorDefaults: unknown = null;
 	export let savePresentation: (value: Record<string, unknown> | null) => void | Promise<void>;
@@ -39,7 +40,7 @@
 	};
 
 	const save = async (next: Record<string, unknown>) => {
-		if (saving) return;
+		if (saving || !ready) return;
 		saving = true;
 		try {
 			await savePresentation(Object.keys(next).length ? next : null);
@@ -73,6 +74,7 @@
 		: $i18n.t('Override visual defaults for your account. Reset individual properties to inherit the applicable defaults.')}
 >
 	<div class="bao-setting-item-list">
+		{#if !ready}<p class="bao-setting-help">{$i18n.t('Personal presentation preferences could not be loaded yet.')}</p>{/if}
 		{#each presentationGroups as group (group.label)}
 			<ModelSettingsSection label={$i18n.t(group.label)}>
 				<div class="bao-setting-item-list">
@@ -90,7 +92,7 @@
 									<SettingsSelect
 										id={`${labelId}-control`}
 										value={String(value ?? '')}
-										disabled={saving}
+										disabled={saving || !ready}
 										on:change={(event) => setField(field, (event.currentTarget as HTMLSelectElement).value)}
 									>
 										{#each field.options as option (option)}
@@ -106,7 +108,7 @@
 										max={field.max}
 										step="any"
 										value={typeof value === 'number' ? value : undefined}
-										disabled={saving}
+										disabled={saving || !ready}
 										on:change={(event) => {
 											const input = event.currentTarget;
 											if (isPresentationValue(field, input.valueAsNumber)) {
@@ -122,7 +124,7 @@
 									<button
 										type="button"
 										class="bao-link-action bao-setting-help"
-										disabled={saving}
+										disabled={saving || !ready}
 										aria-label={`${$i18n.t('Reset')} ${$i18n.t(field.label)}`}
 										on:click={() => resetField(field)}
 									>{$i18n.t('Reset')}</button>
@@ -135,7 +137,7 @@
 		{/each}
 		{#if Object.keys(personalValues).length}
 			<div class="flex justify-end">
-				<button type="button" class="bao-link-action bao-setting-help" disabled={saving} on:click={() => save({})}>
+				<button type="button" class="bao-link-action bao-setting-help" disabled={saving || !ready} on:click={() => save({})}>
 					{$i18n.t('Reset presentation settings')}
 				</button>
 			</div>
