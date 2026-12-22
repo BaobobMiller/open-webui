@@ -15,6 +15,7 @@
 	import SettingsSelect from '$lib/components/common/SettingsSelect.svelte';
 	export let saveSettings: Function;
 	export let personalSettingsValue: Record<string, any> = {};
+	export let personalSettingsReady = true;
 
 	// General
 	let selectedTheme = 'system';
@@ -178,7 +179,7 @@
 
 		{#if canEditInterface}
 			<div class="mt-8">
-				<InterfaceSettings bind:this={interfaceSettings} {saveSettings} {personalSettingsValue} />
+				<InterfaceSettings bind:this={interfaceSettings} {saveSettings} {personalSettingsValue} {personalSettingsReady} />
 			</div>
 		{/if}
 	</div>
