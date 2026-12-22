@@ -92,6 +92,44 @@
 	--bao-modal-width-2xl: var(--bao-default-modal-width-2xl);
 	--bao-default-modal-width-3xl: 100rem;
 	--bao-modal-width-3xl: var(--bao-default-modal-width-3xl);
+	--bao-default-navigation-font-size: 0.8125rem;
+	--bao-navigation-font-size: var(--bao-default-navigation-font-size);
+	--bao-default-navigation-row-height: 1.875rem;
+	--bao-navigation-row-height: var(--bao-default-navigation-row-height);
+	--bao-default-navigation-chat-row-height: 2rem;
+	--bao-navigation-chat-row-height: var(--bao-default-navigation-chat-row-height);
+	--bao-default-navigation-section-height: 1.5rem;
+	--bao-navigation-section-height: var(--bao-default-navigation-section-height);
+	--bao-default-navigation-padding-inline: 0.5rem;
+	--bao-navigation-padding-inline: var(--bao-default-navigation-padding-inline);
+	--bao-default-navigation-radius: 0.75rem;
+	--bao-navigation-radius: var(--bao-default-navigation-radius);
+	--bao-default-navigation-section-gap: 0.375rem;
+	--bao-navigation-section-gap: var(--bao-default-navigation-section-gap);
+	--bao-default-navigation-primary-gap: 1rem;
+	--bao-navigation-primary-gap: var(--bao-default-navigation-primary-gap);
+	--bao-default-conversation-width: 58rem;
+	--bao-conversation-width: var(--bao-default-conversation-width);
+	--bao-default-reading-font-size: 0.90625rem;
+	--bao-reading-font-size: var(--bao-default-reading-font-size);
+	--bao-default-reading-line-height: 1.625;
+	--bao-reading-line-height: var(--bao-default-reading-line-height);
+	--bao-default-reading-paragraph-gap: 0.5rem;
+	--bao-reading-paragraph-gap: var(--bao-default-reading-paragraph-gap);
+	--bao-default-composer-paragraph-gap: 0.25rem;
+	--bao-composer-paragraph-gap: var(--bao-default-composer-paragraph-gap);
+	--bao-default-conversation-message-gap: 0.75rem;
+	--bao-conversation-message-gap: var(--bao-default-conversation-message-gap);
+	--bao-default-conversation-message-padding: 0.875rem;
+	--bao-conversation-message-padding: var(--bao-default-conversation-message-padding);
+	--bao-default-conversation-bubble-radius: 1.5rem;
+	--bao-conversation-bubble-radius: var(--bao-default-conversation-bubble-radius);
+	--bao-default-conversation-bubble-padding-inline: 1rem;
+	--bao-conversation-bubble-padding-inline: var(--bao-default-conversation-bubble-padding-inline);
+	--bao-default-conversation-bubble-padding-block: 0.375rem;
+	--bao-conversation-bubble-padding-block: var(--bao-default-conversation-bubble-padding-block);
+	--bao-default-composer-radius: 1.5rem;
+	--bao-composer-radius: var(--bao-default-composer-radius);
 }
 
 html {
@@ -102,9 +140,8 @@ html {
 }
 
 #sidebar-chat-item {
-	font-size: 0.8125rem;
-	/* sidebar item sizing scales for the chat list entries */
-	min-height: calc(32px * var(--app-text-scale, 1));
+	font-size: var(--bao-navigation-font-size);
+	min-height: var(--bao-navigation-chat-row-height);
 	padding-inline: calc(11px * var(--app-text-scale, 1));
 	padding-block: calc(6px * var(--app-text-scale, 1));
 }
@@ -188,7 +225,8 @@ textarea::-webkit-resizer {
 }
 
 .input-prose {
-	@apply prose dark:prose-invert !text-[0.90625rem] prose-headings:font-medium prose-hr:my-4 prose-hr:border-base-50 prose-hr:dark:border-base-850 prose-p:my-1 prose-img:my-1 prose-headings:my-2 prose-pre:my-0 prose-table:my-1 prose-blockquote:my-0 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 whitespace-pre-line;
+	@apply prose dark:prose-invert prose-headings:font-medium prose-hr:my-4 prose-hr:border-base-50 prose-hr:dark:border-base-850 prose-p:my-[var(--bao-composer-paragraph-gap)] prose-img:my-1 prose-headings:my-2 prose-pre:my-0 prose-table:my-1 prose-blockquote:my-0 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 whitespace-pre-line;
+	font-size: var(--bao-reading-font-size) !important;
 }
 
 .input-prose-sm {
@@ -196,7 +234,9 @@ textarea::-webkit-resizer {
 }
 
 .markdown-prose {
-	@apply prose prose-sm dark:prose-invert max-w-none break-words !text-[0.90625rem] font-normal leading-relaxed prose-p:mt-0 prose-p:mb-2 prose-p:font-normal prose-p:leading-relaxed prose-headings:mt-2 prose-headings:mb-1 prose-headings:font-medium prose-headings:leading-snug prose-h1:text-xl prose-h2:text-lg prose-h3:text-base prose-strong:font-medium prose-code:before:content-none prose-code:after:content-none prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5 prose-li:font-normal prose-pre:my-3 prose-table:my-0 prose-blockquote:text-[0.8125rem] prose-hr:my-4 prose-hr:border-base-50 prose-hr:dark:border-base-850/30 prose-img:my-2 [&>:first-child]:mt-0 [&>:last-child]:mb-0 [&_p:first-child]:mt-0 [&_h1:first-child]:mt-0 [&_h2:first-child]:mt-0 [&_h3:first-child]:mt-0 [&_h4:first-child]:mt-0 [&_h5:first-child]:mt-0 [&_h6:first-child]:mt-0;
+	@apply prose prose-sm dark:prose-invert max-w-none break-words font-normal leading-relaxed prose-p:mt-0 prose-p:mb-[var(--bao-reading-paragraph-gap)] prose-p:font-normal prose-p:leading-[var(--bao-reading-line-height)] prose-headings:mt-2 prose-headings:mb-1 prose-headings:font-medium prose-headings:leading-snug prose-h1:text-xl prose-h2:text-lg prose-h3:text-base prose-strong:font-medium prose-code:before:content-none prose-code:after:content-none prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5 prose-li:font-normal prose-pre:my-3 prose-table:my-0 prose-blockquote:text-[0.8125rem] prose-hr:my-4 prose-hr:border-base-50 prose-hr:dark:border-base-850/30 prose-img:my-2 [&>:first-child]:mt-0 [&>:last-child]:mb-0 [&_p:first-child]:mt-0 [&_h1:first-child]:mt-0 [&_h2:first-child]:mt-0 [&_h3:first-child]:mt-0 [&_h4:first-child]:mt-0 [&_h5:first-child]:mt-0 [&_h6:first-child]:mt-0;
+	font-size: var(--bao-reading-font-size) !important;
+	line-height: var(--bao-reading-line-height);
 }
 
 .markdown-prose,
@@ -1639,6 +1679,60 @@ html.high-contrast:not(.dark) .shimmer::after {
 		}
 	}
 }
+
+
+/* Navigation and conversation use shared presentation properties, including in the settings panel. */
+@layer components {
+	.bao-navigation-item,
+	.bao-settings-nav-item {
+		display: flex;
+		align-items: center;
+		text-align: start;
+		padding-inline: var(--bao-navigation-padding-inline);
+	}
+	.bao-navigation-item {
+		gap: var(--bao-sibling-gap);
+		min-block-size: var(--bao-navigation-row-height);
+		border-radius: var(--bao-navigation-radius);
+		font-size: var(--bao-navigation-font-size);
+	}
+	.bao-navigation-primary { padding-block-end: var(--bao-navigation-primary-gap); }
+	.bao-navigation-sections { display: flex; flex-direction: column; gap: var(--bao-navigation-section-gap); }
+	.bao-navigation-section-heading { block-size: var(--bao-navigation-section-height); }
+	.bao-settings-nav-item {
+		gap: var(--bao-setting-disclosure-padding-block);
+		min-block-size: var(--bao-setting-row-height);
+		border-radius: var(--bao-setting-control-radius);
+		font-size: var(--bao-setting-font-size);
+	}
+	.bao-settings-nav-group {
+		font-size: var(--bao-setting-description-size);
+		margin-block-end: var(--bao-description-gap);
+	}
+	.bao-conversation-width { max-inline-size: var(--bao-conversation-width); }
+	.bao-conversation-message {
+		padding-inline: var(--bao-conversation-message-padding);
+		margin-block-end: var(--bao-conversation-message-gap);
+	}
+	.bao-conversation-bubble {
+		border-radius: var(--bao-conversation-bubble-radius);
+		padding-inline: var(--bao-conversation-bubble-padding-inline);
+		padding-block: var(--bao-conversation-bubble-padding-block);
+	}
+	.bao-composer { border-radius: var(--bao-composer-radius); }
+}
+.bao-settings-content-width > .overflow-y-auto,
+.bao-settings-content-width > * > .overflow-y-auto {
+	padding-inline: max(1rem, calc((100% - var(--bao-conversation-width)) / 2)) !important;
+}
+@media (min-width: 768px) {
+	.bao-settings-content-width > .overflow-y-auto,
+	.bao-settings-content-width > * > .overflow-y-auto {
+		padding-inline: max(1.25rem, calc((100% - var(--bao-conversation-width)) / 2)) !important;
+		padding-block: clamp(0px, calc((100% - var(--bao-conversation-width)) / 2), 1.5rem) !important;
+	}
+}
+.bao-reading-text { font-size: var(--bao-reading-font-size); line-height: var(--bao-reading-line-height); }
 
 /* Shared reading/composition defaults. Do not indent inline-only text, task controls,
  * code, table cell content or controls inside embedded applications. */
