@@ -65,7 +65,6 @@
 		<UserSettingSection
 			title={$i18n.t('settings.personal.general.sections.themeAndLanguage.title')}
 			first
-			className="[&>div]:gap-1.5"
 		>
 			<UserSettingRow
 				label={$i18n.t('settings.personal.general.theme.label')}
