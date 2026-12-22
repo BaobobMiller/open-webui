@@ -396,7 +396,7 @@
 
 <form
 	id="tab-account"
-	class="flex h-full flex-col text-sm"
+	class="flex h-full flex-col bao-settings-page"
 	on:submit|preventDefault={async () => {
 		const res = await submitHandler();
 
@@ -536,10 +536,10 @@
 						<div class="flex flex-col gap-1 py-1">
 							{#each variableRows as row, idx}
 								<div class={variableRowClass}>
-									<div class="min-w-0 truncate font-mono text-xs text-base-700 dark:text-base-300">
+									<div class="min-w-0 truncate font-mono bao-settings-text text-base-700 dark:text-base-300">
 										{row.key || $i18n.t('key_name')}
 									</div>
-									<div class="min-w-0 flex-1 truncate text-xs text-base-500 dark:text-base-400">
+									<div class="min-w-0 flex-1 truncate bao-settings-text text-base-500 dark:text-base-400">
 										{row.value || $i18n.t('Empty')}
 									</div>
 									<button
@@ -553,13 +553,13 @@
 							{/each}
 
 							{#if variableRows.length === 0}
-								<div class="text-xs text-base-500 dark:text-base-400">
+								<div class="bao-settings-text text-base-500 dark:text-base-400">
 									{$i18n.t('No user variables configured.')}
 								</div>
 							{/if}
 						</div>
 
-						<div class="text-[0.6875rem] text-base-500 dark:text-base-400">
+						<div class="bao-settings-detail text-base-500 dark:text-base-400">
 							{$i18n.t('Use these in model system prompts as {{example}}.', {
 								example: '{{user.variables.key_name}}'
 							})}
@@ -727,9 +727,9 @@
 		{/if}
 	</div>
 
-	<div class="shrink-0 flex w-full justify-end pt-3 text-sm font-normal">
+	<div class="bao-settings-actions w-full">
 		<button
-			class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+			class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 			type="submit"
 		>
 			{$i18n.t('Save')}
@@ -760,7 +760,7 @@
 			{variableFormIndex === null ? $i18n.t('Add User Variable') : $i18n.t('Edit User Variable')}
 		</h2>
 
-		<div class="mb-1 text-[0.625rem] text-base-500 dark:text-base-400">
+		<div class="mb-1 bao-settings-caption text-base-500 dark:text-base-400">
 			{$i18n.t('Key')}
 		</div>
 		<input
@@ -773,7 +773,7 @@
 			spellcheck="false"
 		/>
 
-		<div class="mb-1 mt-3 text-[0.625rem] text-base-500 dark:text-base-400">
+		<div class="mb-1 mt-3 bao-settings-caption text-base-500 dark:text-base-400">
 			{$i18n.t('Value')}
 		</div>
 		<Textarea
@@ -789,7 +789,7 @@
 			<div>
 				{#if variableFormIndex !== null}
 					<button
-						class="text-xs text-base-500 transition-colors hover:text-base-900 dark:text-base-500 dark:hover:text-base-0"
+						class="bao-settings-text text-base-500 transition-colors hover:text-base-900 dark:text-base-500 dark:hover:text-base-0"
 						type="button"
 						on:click={deleteVariableForm}
 					>
@@ -800,7 +800,7 @@
 
 			<div class="flex items-center gap-3">
 				<button
-					class="text-xs text-base-500 transition-colors hover:text-base-900 dark:text-base-500 dark:hover:text-base-0"
+					class="bao-settings-text text-base-500 transition-colors hover:text-base-900 dark:text-base-500 dark:hover:text-base-0"
 					type="button"
 					on:click={() => {
 						variableModalOpen = false;
@@ -809,7 +809,7 @@
 					{$i18n.t('Cancel')}
 				</button>
 				<button
-					class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+					class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 					type="submit"
 				>
 					{$i18n.t('Done')}
