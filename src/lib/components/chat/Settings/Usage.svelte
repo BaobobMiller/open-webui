@@ -142,14 +142,14 @@
 			<Spinner className="size-5" />
 		</div>
 	{:else if !usage}
-		<div class="flex flex-1 items-center justify-center text-xs text-base-500">
+		<div class="flex flex-1 items-center justify-center bao-settings-text text-base-500">
 			{$i18n.t('Failed to load usage')}
 		</div>
 	{:else}
 		<div class="scrollbar-hover min-h-0 flex-1 overflow-y-auto pe-1.5">
 			<section class="w-full">
 				<div class="mb-3 flex items-center justify-between gap-3">
-					<h3 class="text-[0.8125rem] font-[450] text-base-900 dark:text-base-100">
+					<h3 class="bao-setting-section-heading">
 						{$i18n.t('settings.personal.usage.sections.overview.title')}
 					</h3>
 					<div class="flex shrink-0 items-center gap-3">
@@ -164,7 +164,7 @@
 						</SettingsSelect>
 						<button
 							type="button"
-							class="text-xs text-base-500 transition-colors hover:text-base-900 disabled:opacity-50 dark:text-base-500 dark:hover:text-base-0"
+							class="bao-settings-text text-base-500 transition-colors hover:text-base-900 disabled:opacity-50 dark:text-base-500 dark:hover:text-base-0"
 							disabled={exporting}
 							on:click={exportImage}
 						>
@@ -177,7 +177,7 @@
 						<div class="text-sm text-base-900 dark:text-base-0">
 							{formatNumber(usage.totals.lifetime_tokens)}
 						</div>
-						<div class="mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+						<div class="mt-0.5 bao-settings-detail text-base-500 dark:text-base-400">
 							{$i18n.t('Lifetime tokens')}
 						</div>
 					</div>
@@ -185,7 +185,7 @@
 						<div class="text-sm text-base-900 dark:text-base-0">
 							{formatNumber(usage.totals.peak_daily_tokens)}
 						</div>
-						<div class="mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+						<div class="mt-0.5 bao-settings-detail text-base-500 dark:text-base-400">
 							{$i18n.t('Peak tokens')}
 						</div>
 					</div>
@@ -193,7 +193,7 @@
 						<div class="text-sm text-base-900 dark:text-base-0">
 							{formatDuration(usage.totals.longest_chat_seconds)}
 						</div>
-						<div class="mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+						<div class="mt-0.5 bao-settings-detail text-base-500 dark:text-base-400">
 							{$i18n.t('Longest active chat')}
 						</div>
 					</div>
@@ -201,7 +201,7 @@
 						<div class="text-sm text-base-900 dark:text-base-0">
 							{usage.totals.current_streak.toLocaleString()}
 						</div>
-						<div class="mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+						<div class="mt-0.5 bao-settings-detail text-base-500 dark:text-base-400">
 							{$i18n.t('Current streak')}
 						</div>
 					</div>
@@ -209,7 +209,7 @@
 						<div class="text-sm text-base-900 dark:text-base-0">
 							{usage.totals.longest_streak.toLocaleString()}
 						</div>
-						<div class="mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
+						<div class="mt-0.5 bao-settings-detail text-base-500 dark:text-base-400">
 							{$i18n.t('Longest streak')}
 						</div>
 					</div>
@@ -219,7 +219,7 @@
 			<section class="mt-8 w-full">
 				<div class="mb-3 flex min-w-0 items-center justify-between gap-3">
 					<h3
-						class="min-w-0 shrink truncate text-[0.8125rem] font-[450] text-base-900 dark:text-base-100"
+						class="min-w-0 shrink truncate bao-setting-section-heading"
 					>
 						{$i18n.t('Token activity')}
 					</h3>
@@ -249,7 +249,7 @@
 
 					{#if usage.top_models.length > 0}
 						<div
-							class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-base-500 dark:text-base-400"
+							class="mt-2 flex flex-wrap gap-x-3 gap-y-1 bao-settings-detail text-base-500 dark:text-base-400"
 						>
 							{#each usage.top_models.slice(0, 6) as model}
 								<div class="flex min-w-0 items-center gap-1.5">
@@ -265,7 +265,7 @@
 
 			{#if !hasUsage}
 				<UserSettingSection title={$i18n.t('settings.personal.usage.sections.activity.title')}>
-					<div class="text-xs text-base-500 dark:text-base-400">
+					<div class="bao-settings-text text-base-500 dark:text-base-400">
 						{$i18n.t('No usage data found')}
 					</div>
 				</UserSettingSection>
@@ -274,33 +274,33 @@
 					title={$i18n.t('settings.personal.usage.sections.activityInsights.title')}
 				>
 					<UserSettingRow label={$i18n.t('Models')}>
-						<span class="text-xs text-base-900 dark:text-base-0">
+						<span class="bao-settings-text text-base-900 dark:text-base-0">
 							{usage.totals.models_used.toLocaleString()}
 						</span>
 					</UserSettingRow>
 					<UserSettingRow label={$i18n.t('Average tokens per chat')}>
-						<span class="text-xs text-base-900 dark:text-base-0">
+						<span class="bao-settings-text text-base-900 dark:text-base-0">
 							{formatNumber(usage.insights.average_tokens_per_chat)}
 						</span>
 					</UserSettingRow>
 					<UserSettingRow label={$i18n.t('Average messages per active day')}>
-						<span class="text-xs text-base-900 dark:text-base-0">
+						<span class="bao-settings-text text-base-900 dark:text-base-0">
 							{usage.insights.average_messages_per_active_day.toLocaleString()}
 						</span>
 					</UserSettingRow>
 					<UserSettingRow label={$i18n.t('User messages')}>
-						<span class="text-xs text-base-900 dark:text-base-0">
+						<span class="bao-settings-text text-base-900 dark:text-base-0">
 							{usage.totals.user_messages.toLocaleString()} · {usage.insights.user_message_share}%
 						</span>
 					</UserSettingRow>
 					<UserSettingRow label={$i18n.t('Assistant messages')}>
-						<span class="text-xs text-base-900 dark:text-base-0">
+						<span class="bao-settings-text text-base-900 dark:text-base-0">
 							{usage.totals.assistant_messages.toLocaleString()} · {usage.insights
 								.assistant_message_share}%
 						</span>
 					</UserSettingRow>
 					<UserSettingRow label={$i18n.t('Total chats')}>
-						<span class="text-xs text-base-900 dark:text-base-0">
+						<span class="bao-settings-text text-base-900 dark:text-base-0">
 							{usage.totals.total_chats.toLocaleString()}
 						</span>
 					</UserSettingRow>
@@ -308,13 +308,13 @@
 
 				<UserSettingSection title={$i18n.t('settings.personal.usage.sections.topModels.title')}>
 					{#if usage.top_models.length === 0}
-						<div class="text-xs text-base-500 dark:text-base-400">
+						<div class="bao-settings-text text-base-500 dark:text-base-400">
 							{$i18n.t('No model usage found')}
 						</div>
 					{:else}
 						{#each usage.top_models as model}
 							<UserSettingRow label={modelName(model.model_id)}>
-								<span class="text-xs text-base-500 dark:text-base-400">
+								<span class="bao-settings-text text-base-500 dark:text-base-400">
 									{model.messages.toLocaleString()}
 									{$i18n.t('messages')} · {formatNumber(model.total_tokens)}
 								</span>
@@ -329,7 +329,7 @@
 					>
 						{#each usage.top_tools as tool}
 							<UserSettingRow label={tool.name}>
-								<span class="text-xs text-base-500 dark:text-base-400">
+								<span class="bao-settings-text text-base-500 dark:text-base-400">
 									{tool.count.toLocaleString()}
 									{$i18n.t('runs')}
 								</span>
@@ -339,7 +339,7 @@
 				{/if}
 			{/if}
 
-			<div class="mt-4 text-end text-[0.6875rem] text-base-500 dark:text-base-400">
+			<div class="mt-4 text-end bao-settings-detail text-base-500 dark:text-base-400">
 				{$i18n.t('Token counts are estimates and may not reflect actual API usage')}
 			</div>
 		</div>
