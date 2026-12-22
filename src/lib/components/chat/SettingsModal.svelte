@@ -208,7 +208,7 @@
 		[]
 	);
 	const settingGroupHeadingClass = (first: boolean) =>
-		`hidden md:block shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400 px-2 ${
+		`hidden md:block shrink-0 bao-settings-nav-group bao-settings-group-heading text-base-500 dark:text-base-400 px-2 ${
 			first ? 'mt-0.5' : 'mt-2'
 		} mb-0.5`;
 
@@ -772,16 +772,10 @@
 		'admin:teams',
 		'admin:functions'
 	];
-	const chatWidthClass = [
-		'[&>*>.overflow-y-auto]:ps-[max(1rem,calc((100%_-_58rem)/2))]! [&>*>.overflow-y-auto]:pe-[max(1rem,calc((100%_-_58rem)/2))]!',
-		'md:[&>*>.overflow-y-auto]:ps-[max(1.25rem,calc((100%_-_58rem)/2))]! md:[&>*>.overflow-y-auto]:pe-[max(1.25rem,calc((100%_-_58rem)/2))]!',
-		'[&>.overflow-y-auto]:ps-[max(1rem,calc((100%_-_58rem)/2))]! [&>.overflow-y-auto]:pe-[max(1rem,calc((100%_-_58rem)/2))]!',
-		'md:[&>.overflow-y-auto]:ps-[max(1.25rem,calc((100%_-_58rem)/2))]! md:[&>.overflow-y-auto]:pe-[max(1.25rem,calc((100%_-_58rem)/2))]!',
-		'md:[&>*>.overflow-y-auto]:py-[clamp(0px,calc((100%_-_58rem)/2),1.5rem)] md:[&>.overflow-y-auto]:py-[clamp(0px,calc((100%_-_58rem)/2),1.5rem)]'
-	].join(' ');
+	const chatWidthClass = 'bao-settings-content-width';
 
 	const tabButtonClass = (active: boolean) =>
-		`flex items-center gap-1.5 h-7 px-2 md:w-full shrink-0 rounded-lg text-xs text-start transition-colors duration-75 ${
+		`bao-settings-nav-item bao-settings-page-item md:w-full shrink-0 transition-colors duration-75 ${
 			active
 				? 'text-base-900 dark:text-base-0 bg-base-1000/[0.035] dark:bg-base-0/[0.045]'
 				: 'text-base-700 hover:text-base-900 dark:text-base-300 dark:hover:text-base-100'
@@ -1092,7 +1086,7 @@
 									id="settings-admin-legacy"
 									type="button"
 									aria-expanded={legacyTabsOpen}
-									class="flex items-center gap-1.5 h-7 px-2 md:w-full shrink-0 rounded-lg text-xs text-start text-base-500 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors duration-75"
+									class="bao-settings-nav-item bao-settings-page-item md:w-full shrink-0 text-base-500 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors duration-75"
 									on:click={() => {
 										showLegacyTabs = !showLegacyTabs;
 									}}
@@ -1125,7 +1119,7 @@
 												aria-controls={adminTabPanelId(tab.id)}
 												aria-selected={selectedTab === tab.id}
 												class="{tabButtonClass(selectedTab === tab.id)} {group.legacy
-													? 'md:ps-4'
+													? 'bao-settings-legacy-item'
 													: ''}"
 												on:click={() => {
 													selectTab(tab.id);
