@@ -237,7 +237,7 @@
 	});
 </script>
 
-<form class="flex h-full flex-col justify-between text-sm" on:submit|preventDefault={submitHandler}>
+<form class="flex h-full flex-col justify-between bao-settings-page" on:submit|preventDefault={submitHandler}>
 	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 		{#if adminConfig !== null}
 			<AdminSettingSection
@@ -333,14 +333,14 @@
 							<a
 								href="https://docs.openwebui.com/reference/api"
 								target="_blank"
-								class="mt-1 block text-[0.6875rem] text-base-400 underline hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+								class="mt-1 block bao-settings-detail text-base-400 underline hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 							>
 								{$i18n.t('To learn more about available endpoints, visit our documentation.')}
 							</a>
 						</AdminSettingField>
-					</div>
 						</div>
 					{/if}
+					</div>
 				{/if}
 
 				<AdminSettingField
@@ -402,7 +402,7 @@
 						ariaLabel={$i18n.t('Require an authenticator for all users')}
 					/>
 				</AdminSettingRow>
-				<p class="-mt-0.5 text-[0.6875rem] leading-4 text-base-500 dark:text-base-400">
+				<p class="-mt-0.5 bao-settings-detail leading-4 text-base-500 dark:text-base-400">
 					{$i18n.t('Changes sign out all devices. Users enroll on their next sign-in.')}
 				</p>
 				{#if adminConfig.ENABLE_MFA}
@@ -670,7 +670,7 @@
 						bind:value={LDAP_SERVER.search_filters}
 					/>
 					<a
-						class="mt-1 block text-[0.6875rem] text-base-400 underline hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+						class="mt-1 block bao-settings-detail text-base-400 underline hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 						href="https://ldap.com/ldap-filters/"
 						target="_blank"
 					>
@@ -759,11 +759,11 @@
 								placeholder="memberOf"
 								bind:value={LDAP_SERVER.attribute_for_groups}
 							/>
-				</div>
 						</Tooltip>
 					</AdminSettingField>
 					</div>
 				{/if}
+				</div>
 			{/if}
 		</AdminSettingSection>
 
@@ -773,7 +773,7 @@
 			>
 				{#if !oauthEditable}
 					<div
-						class="rounded-lg bg-yellow-500/10 px-2 py-1.5 text-[0.6875rem] text-yellow-700 dark:text-yellow-200"
+						class="rounded-lg bg-yellow-500/10 px-2 py-1.5 bao-settings-detail text-yellow-700 dark:text-yellow-200"
 					>
 						{$i18n.t(
 							'These settings are read from environment variables and cannot be edited here while {{ENV_VAR}} is disabled.',
@@ -796,7 +796,7 @@
 
 					{#if oauthConfig.ENABLE_OAUTH}
 						<div class="bao-setting-children">
-						<p class="text-xs text-base-500 dark:text-base-400">
+						<p class="bao-settings-text text-base-500 dark:text-base-400">
 							{$i18n.t(
 								'Restart all Open WebUI instances to apply changes to the provider connection settings.'
 							)}
@@ -1130,18 +1130,18 @@
 							let:labelId
 						>
 							<Switch
-						</div>
 								bind:state={oauthConfig.OAUTH_UPDATE_PICTURE_ON_LOGIN}
 								ariaLabelledbyId={labelId}
 							/>
 						</AdminSettingRow>
+						</div>
 					{/if}
 				</fieldset>
 			</AdminSettingSection>
 		{/if}
 	</div>
 
-	<div class="flex justify-end pt-3 text-sm font-normal">
+	<div class="bao-settings-actions">
 		<AdminSettingSaveButton {settings} {savedConfig} labels={settingLabels} {sensitiveKeys} />
 	</div>
 </form>
