@@ -197,7 +197,7 @@
 			? id === $page.params.id
 			: (id === $chatId && !$selectedFolder) || id === $activeChatTabId);
 	// app.css insets chat rows further than other sidebar rows; beside those, start where they do.
-	$: chatItemClass = ` w-full flex justify-between rounded-xl px-2 py-1.5 ${showIcon ? 'ps-2!' : ''} ${
+	$: chatItemClass = ` w-full bao-note-row justify-between ${showIcon ? 'ps-2!' : ''} ${
 		current || confirmEdit
 			? ($settings?.highContrastMode ?? false)
 				? 'bg-base-1000/[0.035] dark:bg-base-0/[0.06] selected'
@@ -692,7 +692,7 @@
 	<!-- Time ago indicator -->
 	{#if (updatedAt ?? createdAt) && !showInlineActions && !($mobile && (!readonly || canRename))}
 		<div
-			class="shrink-0 self-center text-[0.625rem] text-base-400 dark:text-base-500 ps-2"
+			class="shrink-0 self-center bao-settings-caption text-base-400 dark:text-base-500 ps-2"
 			aria-hidden="true"
 		>
 			{formatTimeAgo((updatedAt ?? createdAt) as number)}
@@ -721,7 +721,7 @@
 {#if dragged && x && y}
 	<DragGhost {x} {y}>
 		<div
-			class="w-fit max-w-40 rounded-lg bg-base-0/95 px-2.5 py-1.5 text-xs text-base-600 shadow-sm ring-1 ring-base-1000/5 dark:bg-base-850/95 dark:text-base-300 dark:ring-base-0/10"
+			class="w-fit max-w-40 rounded-lg bg-base-0/95 px-2.5 py-1.5 bao-editor-input-text text-base-600 shadow-sm ring-1 ring-base-1000/5 dark:bg-base-850/95 dark:text-base-300 dark:ring-base-0/10"
 		>
 			<div class="flex items-center gap-1.5">
 				<ChatIcon className="size-3.5 shrink-0" strokeWidth="1.5" />
@@ -757,7 +757,7 @@
 	{#if confirmEdit}
 		<div
 			id="sidebar-chat-item"
-			class=" w-full flex justify-between rounded-xl px-2 py-1.5 {id === $chatId || confirmEdit
+			class=" w-full bao-note-row justify-between {id === $chatId || confirmEdit
 				? ($settings?.highContrastMode ?? false)
 					? 'bg-base-1000/[0.035] dark:bg-base-0/[0.06] selected'
 					: 'bg-base-1000/[0.035] dark:bg-base-0/[0.045] selected'
