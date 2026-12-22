@@ -44,7 +44,7 @@
 	});
 </script>
 
-<div class="bao-setting-item text-xs">
+<div class="bao-setting-item bao-settings-text">
 	<div class="bao-version-row">
 		<div class="min-w-0 text-base-800 dark:text-base-200">{label}</div>
 		<button
@@ -73,7 +73,7 @@
 		{/if}
 	</div>
 	{#if showLicense}
-		<div class="bao-setting-description text-base-500 dark:text-base-400">
+		<div class="bao-setting-description bao-setting-help">
 			{$i18n.t('Released under the')}
 			<a href="https://github.com/open-webui/open-webui/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Open WebUI License</a>
 		</div>
