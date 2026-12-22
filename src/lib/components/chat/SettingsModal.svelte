@@ -57,6 +57,7 @@
 	let lastShow: boolean | string | SettingsModalRequest = false;
 	let tabState: Record<string, unknown> | null = null;
 	let personalUiSettings: Record<string, any> = {};
+	let personalSettingsReady = false;
 
 	const mergeUiSettings = (defaults: Record<string, any>, userSettings: Record<string, any>) => {
 		const merged = { ...defaults };
@@ -76,14 +77,18 @@
 	};
 
 	const loadPersonalUiSettings = async () => {
-		const userSettings = await getUserSettings(getAccessToken(), true).catch((error) => {
+		personalSettingsReady = false;
+		try {
+			const userSettings = await getUserSettings(getAccessToken(), true);
+			personalUiSettings =
+				userSettings?.ui && typeof userSettings.ui === 'object' && !Array.isArray(userSettings.ui)
+					? userSettings.ui
+					: {};
+			personalSettingsReady = true;
+		} catch (error) {
 			console.error(error);
-			return null;
-		});
-		personalUiSettings =
-			userSettings?.ui && typeof userSettings.ui === 'object' && !Array.isArray(userSettings.ui)
-				? userSettings.ui
-				: {};
+			personalUiSettings = {};
+		}
 	};
 
 	$: if (show !== lastShow) {
@@ -712,11 +717,6 @@
 		toast.success($i18n.t('Settings saved successfully!'));
 		await tick();
 		await config.set(await getBackendConfig());
-		// Refresh only the effective presentation preferences after saving administrator defaults.
-		const effective = await getUserSettings(getAccessToken()).catch(() => null);
-		if (effective) {
-			settings.update((current) => ({ ...current, presentation: effective.ui?.presentation }));
-		}
 	};
 
 	// Shares its width with the main sidebar, so it uses the main sidebar's bounds and storage.
@@ -1242,6 +1242,7 @@
 					<General
 						{saveSettings}
 						personalSettingsValue={personalUiSettings}
+						{personalSettingsReady}
 						on:save={() => {
 							toast.success($i18n.t('Settings saved successfully!'));
 						}}
