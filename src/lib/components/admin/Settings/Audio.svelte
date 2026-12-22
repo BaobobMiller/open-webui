@@ -407,14 +407,14 @@
 </script>
 
 <form
-	class="flex h-full flex-col justify-between text-sm"
+	class="flex h-full flex-col justify-between bao-settings-page"
 	on:submit|preventDefault={async () => {
 		await updateConfigHandler();
 		dispatch('save');
 	}}
 >
 	{#if $config?.features?.slim === true}
-		<p class="mb-4 text-xs text-base-500">
+		<p class="mb-4 bao-settings-text text-base-500">
 			{$i18n.t(
 				'Slim requires external speech providers. Local speech models and audio conversion are unavailable.'
 			)}
@@ -777,7 +777,7 @@
 							bind:value={STT_WHISPER_MODEL}
 						/>
 						<button
-							class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-base-500 transition-colors hover:bg-base-1000/5 hover:text-base-900 aria-disabled:opacity-50 dark:text-base-500 dark:hover:bg-base-0/5 dark:hover:text-base-0"
+							class="bao-action-button shrink-0 w-[var(--bao-setting-row-height)] justify-center p-0 text-base-500 transition-colors hover:bg-base-1000/5 hover:text-base-900 aria-disabled:opacity-50 dark:text-base-500 dark:hover:bg-base-0/5 dark:hover:text-base-0"
 							type="button"
 							on:click={() => {
 								sttModelUpdateHandler();
@@ -1128,7 +1128,7 @@
 			</AdminSettingRow>
 		</AdminSettingSection>
 	</div>
-	<div class="flex justify-end pt-3 text-sm font-normal">
+	<div class="bao-settings-actions">
 		<AdminSettingSaveButton {settings} {savedConfig} labels={settingLabels} {sensitiveKeys} />
 	</div>
 </form>
