@@ -367,7 +367,7 @@
 		{/if}
 		{#if extracted.plainContent}
 			<div
-				class="whitespace-pre-wrap text-[0.90625rem]"
+				class="whitespace-pre-wrap bao-reading-text"
 				use:commentSurface={{
 					resource_type: 'chat',
 					resource_id: chatId,
