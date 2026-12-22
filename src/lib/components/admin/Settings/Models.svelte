@@ -42,7 +42,7 @@
 		setModelsConfig
 	} from '$lib/apis/configs';
 	import ArrowPath from '$lib/components/icons/ArrowPath.svelte';
-	import ChevronRight from '$lib/components/icons/ChevronRight.svelte';
+	import ModelSettingsSection from '$lib/components/workspace/Models/ModelSettingsSection.svelte';
 	import AdminSettingRow from './AdminSettingRow.svelte';
 	import Search from '$lib/components/icons/Search.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
@@ -1418,20 +1418,8 @@
 
 					{#if connectionsConfig}
 						<div class="shrink-0 -mx-1">
-							<button
-								class="flex w-full items-center justify-between gap-2 rounded-md px-1 py-1.5 text-start text-xs font-normal text-base-600 focus-visible:outline focus-visible:outline-2 dark:text-base-400"
-								type="button"
-								aria-expanded={showAdvanced}
-								on:click={() => (showAdvanced = !showAdvanced)}
-							>
-								<span>{$i18n.t('Advanced')}</span>
-								<ChevronRight
-									className={`size-3 text-base-400 transition-transform ${showAdvanced ? 'rotate-90' : ''}`}
-								/>
-							</button>
-
-							{#if showAdvanced}
-								<div class="flex flex-col gap-2 pb-2 ps-4 pe-1 pt-1">
+							<ModelSettingsSection heading bind:open={showAdvanced} label={$i18n.t('Advanced')}>
+								<div class="bao-setting-item-list">
 									<AdminSettingRow
 										label={$i18n.t('settings.admin.connections.cacheBaseModelList.label')}
 										description={$i18n.t(
@@ -1470,7 +1458,7 @@
 										</div>
 									</AdminSettingRow>
 								</div>
-							{/if}
+							</ModelSettingsSection>
 						</div>
 					{/if}
 				</div>
