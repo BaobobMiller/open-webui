@@ -38,7 +38,7 @@
 	className="rounded-2xl bg-base-0 dark:bg-base-900"
 >
 	<div>
-		<div class="flex justify-between dark:text-base-100 px-4 pt-3 pb-2">
+		<div class="flex justify-between dark:text-base-100 bao-dialog-header pb-2">
 			<div class="text-sm font-medium self-center">
 				{labels.title ?? $i18n.t('Access Control')}
 			</div>
@@ -53,7 +53,7 @@
 			</button>
 		</div>
 
-		<div class="w-full px-4 pb-3 dark:text-base-0" inert={disabled} aria-busy={disabled}>
+		<div class="w-full bao-dialog-body dark:text-base-0" inert={disabled} aria-busy={disabled}>
 			<AccessControl
 				bind:accessGrants
 				bind:accessControl
