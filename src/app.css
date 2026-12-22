@@ -130,6 +130,28 @@
 	--bao-conversation-bubble-padding-block: var(--bao-default-conversation-bubble-padding-block);
 	--bao-default-composer-radius: 1.5rem;
 	--bao-composer-radius: var(--bao-default-composer-radius);
+	--bao-default-workspace-toolbar-height: 2rem;
+	--bao-workspace-toolbar-height: var(--bao-default-workspace-toolbar-height);
+	--bao-default-workspace-row-height: 3rem;
+	--bao-workspace-row-height: var(--bao-default-workspace-row-height);
+	--bao-default-workspace-header-height: 1.5rem;
+	--bao-workspace-header-height: var(--bao-default-workspace-header-height);
+	--bao-default-workspace-row-gap: 0.125rem;
+	--bao-workspace-row-gap: var(--bao-default-workspace-row-gap);
+	--bao-default-workspace-column-gap: 1rem;
+	--bao-workspace-column-gap: var(--bao-default-workspace-column-gap);
+	--bao-default-workspace-row-padding-inline: 0.5rem;
+	--bao-workspace-row-padding-inline: var(--bao-default-workspace-row-padding-inline);
+	--bao-default-workspace-row-padding-block: 0.375rem;
+	--bao-workspace-row-padding-block: var(--bao-default-workspace-row-padding-block);
+	--bao-default-workspace-row-radius: 0.5rem;
+	--bao-workspace-row-radius: var(--bao-default-workspace-row-radius);
+	--bao-default-workspace-font-size: 0.8125rem;
+	--bao-workspace-font-size: var(--bao-default-workspace-font-size);
+	--bao-default-workspace-meta-font-size: 0.75rem;
+	--bao-workspace-meta-font-size: var(--bao-default-workspace-meta-font-size);
+	--bao-default-workspace-action-size: 1.5rem;
+	--bao-workspace-action-size: var(--bao-default-workspace-action-size);
 }
 
 html {
@@ -1736,6 +1758,71 @@ html.high-contrast:not(.dark) .shimmer::after {
 	}
 }
 .bao-reading-text { font-size: var(--bao-reading-font-size); line-height: var(--bao-reading-line-height); }
+
+/* Workspace collections share one responsive list presentation. */
+@layer components {
+	.bao-workspace-toolbar {
+		display: flex;
+		align-items: center;
+		inline-size: 100%;
+		block-size: var(--bao-workspace-toolbar-height);
+		gap: var(--bao-sibling-gap);
+		padding-block-end: 0.25rem;
+	}
+	.bao-workspace-search {
+		@apply flex h-full min-w-0 flex-1 items-center text-base-400 dark:text-base-500;
+		gap: var(--bao-sibling-gap);
+		padding-inline: 0.25rem;
+	}
+	.bao-workspace-search-input {
+		@apply min-w-0 flex-1 bg-transparent text-base-800 outline-hidden placeholder:text-base-400 dark:text-base-100 dark:placeholder:text-base-500;
+		font-size: var(--bao-workspace-font-size);
+	}
+	.bao-workspace-list-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 9rem 8rem 9.5rem;
+		align-items: center;
+		column-gap: var(--bao-workspace-column-gap);
+		padding-inline: var(--bao-workspace-row-padding-inline);
+	}
+	@container (width < 48rem) {
+		.bao-workspace-list-grid {
+			grid-template-columns: minmax(0, 1fr) 7rem 9.5rem;
+			column-gap: calc(var(--bao-workspace-column-gap) * 0.75);
+		}
+	}
+	@container (width < 36rem) {
+		.bao-workspace-list-grid {
+			grid-template-columns: minmax(0, 1fr) auto;
+			column-gap: calc(var(--bao-workspace-column-gap) * 0.5);
+		}
+	}
+	.bao-workspace-list-header {
+		@apply text-base-500 dark:text-base-400;
+		min-block-size: var(--bao-workspace-header-height);
+		font-size: var(--bao-workspace-meta-font-size);
+	}
+	.bao-workspace-list-body {
+		display: grid;
+		row-gap: var(--bao-workspace-row-gap);
+	}
+	.bao-workspace-list-row {
+		@apply hover:bg-base-1000/[0.03] dark:hover:bg-base-0/[0.03];
+		min-block-size: var(--bao-workspace-row-height);
+		padding-block: var(--bao-workspace-row-padding-block);
+		border-radius: var(--bao-workspace-row-radius);
+		text-align: start;
+	}
+	.bao-workspace-list-title { font-size: var(--bao-workspace-font-size); }
+	.bao-workspace-list-meta { font-size: var(--bao-workspace-meta-font-size); }
+	.bao-workspace-row-action {
+		@apply flex items-center justify-center text-base-400 transition dark:text-base-500;
+		inline-size: var(--bao-workspace-action-size);
+		block-size: var(--bao-workspace-action-size);
+		border-radius: var(--bao-workspace-row-radius);
+	}
+}
+
 
 /* Shared reading/composition defaults. Do not indent inline-only text, task controls,
  * code, table cell content or controls inside embedded applications. */
