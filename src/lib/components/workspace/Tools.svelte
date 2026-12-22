@@ -403,7 +403,7 @@
 	/>
 
 	<div bind:this={listElement} class="space-y-0">
-		<div class="flex h-8 w-full items-center gap-2 pb-1">
+		<div class="bao-workspace-toolbar">
 			<div class="sr-only" aria-live="polite" aria-atomic="true">
 				{#if hasFilters && tools !== null}
 					{filteredItems.length === 0
@@ -415,12 +415,12 @@
 			</div>
 			<!-- The same search as the Tasks and Chats lists. -->
 			<label
-				class="flex h-full min-w-0 flex-1 items-center gap-2 px-1 text-base-400 dark:text-base-500"
+				class="bao-workspace-search"
 			>
 				<Icon name="search" class="size-3.5 shrink-0" />
 				<input
 					bind:this={searchInput}
-					class="min-w-0 flex-1 bg-transparent text-[0.8125rem] text-base-800 outline-hidden placeholder:text-base-400 dark:text-base-100 dark:placeholder:text-base-500"
+					class="bao-workspace-search-input"
 					data-focus-fallback
 					bind:value={query}
 					on:input={handleSearchInput}
@@ -459,7 +459,7 @@
 		{#if (filteredItems ?? []).length !== 0}
 			<div class="@container">
 				<div
-					class="grid grid-cols-[minmax(0,1fr)_9rem_8rem_9.5rem] items-center gap-x-4 px-2 @max-[48rem]:grid-cols-[minmax(0,1fr)_7rem_9.5rem] @max-[48rem]:gap-x-3 @max-[36rem]:grid-cols-[minmax(0,1fr)_auto] @max-[36rem]:gap-x-2 min-h-6 text-xs text-base-500 dark:text-base-400"
+					class="bao-workspace-list-grid bao-workspace-list-header"
 				>
 					<button
 						class="flex min-w-0 flex-1 items-center gap-1 py-0.5 text-start"
@@ -495,10 +495,10 @@
 					<span class="sr-only">{$i18n.t('Actions')}</span>
 				</div>
 
-				<div class="grid gap-y-0.5">
+				<div class="bao-workspace-list-body">
 					{#each filteredItems as tool}
 						<div
-							class="grid grid-cols-[minmax(0,1fr)_9rem_8rem_9.5rem] items-center gap-x-4 px-2 @max-[48rem]:grid-cols-[minmax(0,1fr)_7rem_9.5rem] @max-[48rem]:gap-x-3 @max-[36rem]:grid-cols-[minmax(0,1fr)_auto] @max-[36rem]:gap-x-2 min-h-12 rounded-lg py-1.5 hover:bg-base-1000/[0.03] dark:hover:bg-base-0/[0.03] group text-start {tool.write_access
+							class="bao-workspace-list-grid bao-workspace-list-row group {tool.write_access
 								? 'cursor-pointer'
 								: ''}"
 							role="presentation"
@@ -528,12 +528,12 @@
 												{#if tool.write_access}
 													<a
 														href={`/workspace/tools/edit?id=${encodeURIComponent(tool.id)}`}
-														class="focus-ring block truncate rounded text-[0.8125rem] leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200"
+														class="focus-ring block truncate rounded bao-workspace-list-title leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200"
 														>{resolveLocalizedResource(tool, $i18n.language)}</a
 													>
 												{:else}
 													<span
-														class="block truncate text-[0.8125rem] leading-5 text-base-800 dark:text-base-200"
+														class="block truncate bao-workspace-list-title leading-5 text-base-800 dark:text-base-200"
 														>{resolveLocalizedResource(tool, $i18n.language)}</span
 													>
 												{/if}
@@ -559,7 +559,7 @@
 												className="min-w-0"
 												placement="top-start"
 											>
-												<div class="truncate text-xs leading-4 text-base-500 dark:text-base-400">
+												<div class="truncate bao-workspace-list-meta leading-4 text-base-500 dark:text-base-400">
 													{resolveLocalizedResource(tool, $i18n.language, 'description')}
 												</div>
 											</Tooltip>
@@ -568,7 +568,7 @@
 								</div>
 							</div>
 
-							<div class="@max-[48rem]:hidden min-w-0 text-xs text-base-600 dark:text-base-400">
+							<div class="@max-[48rem]:hidden min-w-0 bao-workspace-list-meta text-base-600 dark:text-base-400">
 								<ProfilePreview user={tool?.user ?? null} side="bottom" className="w-full min-w-0">
 									<span class="flex w-full min-w-0 items-center gap-2">
 										<ProfileImage
@@ -591,7 +591,7 @@
 									.format('LLLL')}
 								className="@max-[36rem]:hidden min-w-0"
 							>
-								<div class="shrink-0 truncate text-xs leading-5 text-base-500 dark:text-base-400">
+								<div class="shrink-0 truncate bao-workspace-list-meta leading-5 text-base-500 dark:text-base-400">
 									{dayjs(tool.updated_at * 1000)
 										.locale($i18n.language)
 										.fromNow()}
@@ -603,7 +603,7 @@
 										{#if shiftKey}
 											<Tooltip content={$i18n.t('Delete')}>
 												<button
-													class="flex size-6 items-center justify-center rounded-lg text-base-400 transition dark:text-base-500"
+													class="bao-workspace-row-action"
 													type="button"
 													aria-label={$i18n.t('Delete')}
 													on:click={(e) => {
@@ -619,7 +619,7 @@
 											{#if tool?.meta?.manifest?.funding_url ?? false}
 												<Tooltip content="Support">
 													<button
-														class="flex size-6 items-center justify-center rounded-lg text-base-400 transition dark:text-base-500"
+														class="bao-workspace-row-action"
 														type="button"
 														aria-label={$i18n.t('Support')}
 														on:click={(e) => {
@@ -636,7 +636,7 @@
 
 											<Tooltip content={$i18n.t('Valves')}>
 												<button
-													class="flex size-6 items-center justify-center rounded-lg text-base-400 transition dark:text-base-500"
+													class="bao-workspace-row-action"
 													type="button"
 													aria-label={$i18n.t('Valves')}
 													on:click={(e) => {
@@ -702,7 +702,7 @@
 												}}
 											>
 												<button
-													class="flex size-6 items-center justify-center rounded-lg text-base-400 transition dark:text-base-500"
+													class="bao-workspace-row-action"
 													type="button"
 													data-focus-row={tool.id}
 													aria-label={$i18n.t('More')}
