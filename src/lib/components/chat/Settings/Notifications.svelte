@@ -219,7 +219,7 @@
 	});
 </script>
 
-<div id="tab-notifications" class="flex h-full flex-col text-sm">
+<div id="tab-notifications" class="flex h-full flex-col bao-settings-page">
 	<div class="flex-1 min-h-0 w-full overflow-y-auto scrollbar-hover pe-1.5">
 		<UserSettingSection title={$i18n.t('settings.personal.notifications.title')} first>
 			<UserSettingRow let:labelId>
@@ -278,7 +278,7 @@
 						</SettingsSelect>
 						<button
 							type="button"
-							class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-base-400 transition-colors duration-75 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+							class="bao-workspace-row-action shrink-0 transition-colors duration-75 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 							aria-label={$i18n.t('Preview notification sound')}
 							title={$i18n.t('Preview notification sound')}
 							on:click={previewSound}
@@ -291,11 +291,11 @@
 
 			{#if canUseWebhooks}
 				<div class="mt-3 flex items-center justify-between">
-					<span class="text-xs text-base-700 dark:text-base-300">
+					<span class="bao-settings-text text-base-700 dark:text-base-300">
 						{$i18n.t('settings.personal.notifications.notificationTargets.label')}
 					</span>
 					<button
-						class="flex h-6 w-6 items-center justify-center rounded-lg text-base-400 transition-colors duration-75 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+						class="bao-workspace-row-action transition-colors duration-75 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 						type="button"
 						on:click={openNewTarget}
 						title={$i18n.t('settings.personal.notifications.addNotificationTarget.label')}
@@ -306,9 +306,9 @@
 				</div>
 
 				{#if loadingTargets}
-					<p class="text-[0.6875rem] text-base-500 dark:text-base-400">{$i18n.t('Loading...')}</p>
+					<p class="bao-settings-detail text-base-500 dark:text-base-400">{$i18n.t('Loading...')}</p>
 				{:else if !targets.length}
-					<p class="text-[0.6875rem] text-base-500 dark:text-base-400">
+					<p class="bao-settings-detail text-base-500 dark:text-base-400">
 						{$i18n.t('No notification targets configured.')}
 					</p>
 				{:else}
@@ -329,22 +329,22 @@
 										>
 											{target.id}
 										</label>
-										<span class="shrink-0 text-[0.625rem] text-base-500 dark:text-base-400">
+										<span class="shrink-0 bao-settings-caption text-base-500 dark:text-base-400">
 											{$i18n.t('Webhook')}
 										</span>
 										{#if target.is_default}
-											<span class="shrink-0 text-[0.625rem] text-base-500 dark:text-base-400">
+											<span class="shrink-0 bao-settings-caption text-base-500 dark:text-base-400">
 												{$i18n.t('Default')}
 											</span>
 										{/if}
 									</div>
 									<div
-										class="truncate text-[0.625rem] leading-tight text-base-500 dark:text-base-400"
+										class="truncate bao-settings-caption leading-tight text-base-500 dark:text-base-400"
 									>
 										{target.config?.url_masked}
 									</div>
 									<div
-										class="truncate text-[0.625rem] leading-tight text-base-500 dark:text-base-400"
+										class="truncate bao-settings-caption leading-tight text-base-500 dark:text-base-400"
 									>
 										{alertLabels || $i18n.t('No chat alerts')}
 										{#if target.events.length}
@@ -357,7 +357,7 @@
 
 								<div class="flex shrink-0 items-center gap-2">
 									<button
-										class="text-[0.625rem] text-base-400 transition-colors duration-100 hover:text-base-600 dark:hover:text-base-300"
+										class="bao-settings-caption text-base-400 transition-colors duration-100 hover:text-base-600 dark:hover:text-base-300"
 										type="button"
 										on:click={() => sendTest(target)}
 									>
@@ -365,7 +365,7 @@
 									</button>
 									{#if !target.is_default}
 										<button
-											class="text-[0.625rem] text-base-400 transition-colors duration-100 hover:text-base-600 dark:hover:text-base-300"
+											class="bao-settings-caption text-base-400 transition-colors duration-100 hover:text-base-600 dark:hover:text-base-300"
 											type="button"
 											on:click={async () => {
 												await setDefaultNotificationTarget(getAccessToken(), target.id);
@@ -376,14 +376,14 @@
 										</button>
 									{/if}
 									<button
-										class="text-[0.625rem] text-base-400 transition-colors duration-100 hover:text-base-600 dark:hover:text-base-300"
+										class="bao-settings-caption text-base-400 transition-colors duration-100 hover:text-base-600 dark:hover:text-base-300"
 										type="button"
 										on:click={() => openEditTarget(target)}
 									>
 										{$i18n.t('Edit')}
 									</button>
 									<button
-										class="text-[0.625rem] text-base-400 transition-colors duration-100 hover:text-base-600 dark:hover:text-base-300"
+										class="bao-settings-caption text-base-400 transition-colors duration-100 hover:text-base-600 dark:hover:text-base-300"
 										type="button"
 										on:click={() => {
 											deleteTargetId = target.id;
@@ -440,7 +440,7 @@
 
 		<label
 			for="notification-form-id"
-			class="block text-[0.625rem] text-base-500 dark:text-base-400"
+			class="block bao-settings-caption text-base-500 dark:text-base-400"
 		>
 			{$i18n.t('Target ID for notify')}
 		</label>
@@ -455,7 +455,7 @@
 
 		<label
 			for="notification-form-url"
-			class="block mt-2 text-[0.625rem] text-base-500 dark:text-base-400"
+			class="block mt-2 bao-settings-caption text-base-500 dark:text-base-400"
 		>
 			{$i18n.t('Webhook')}
 		</label>
@@ -471,7 +471,7 @@
 			class="block w-full bg-transparent py-0.5 font-mono text-[0.8125rem] text-base-700 outline-none placeholder:text-base-300 dark:text-base-300 dark:placeholder:text-base-700"
 		/>
 
-		<div class="mt-3 mb-1 text-[0.625rem] text-base-500 dark:text-base-400">
+		<div class="mt-3 mb-1 bao-settings-caption text-base-500 dark:text-base-400">
 			{$i18n.t('Automatic Events')}
 		</div>
 		<div class="flex flex-wrap gap-1">
@@ -491,7 +491,7 @@
 		</div>
 
 		{#if form.events.length}
-			<div class="mt-3 mb-1 text-[0.625rem] text-base-500 dark:text-base-400">
+			<div class="mt-3 mb-1 bao-settings-caption text-base-500 dark:text-base-400">
 				{$i18n.t('Automatic Delivery')}
 			</div>
 			<div class="flex gap-1">
@@ -509,7 +509,7 @@
 			</div>
 		{/if}
 
-		<p class="mt-3 text-[0.625rem] text-base-500 dark:text-base-400">
+		<p class="mt-3 bao-settings-caption text-base-500 dark:text-base-400">
 			{$i18n.t(
 				'The notify tool always sends to an enabled target, regardless of automatic event settings.'
 			)}
@@ -524,7 +524,7 @@
 				{$i18n.t('Cancel')}
 			</button>
 			<button
-				class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+				class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 				type="button"
 				on:click={saveTarget}
 				disabled={savingTarget || (!editingId && !form.url.trim())}
