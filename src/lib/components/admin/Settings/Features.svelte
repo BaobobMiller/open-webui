@@ -274,7 +274,7 @@
 
 {#if adminConfig !== null && chatConfig !== null && models !== null}
 	<form
-		class="flex h-full flex-col justify-between text-sm"
+		class="flex h-full flex-col justify-between bao-settings-page"
 		on:submit|preventDefault={() => {
 			updateHandler();
 		}}
@@ -636,7 +636,7 @@
 								'Leave empty to use the default prompt, or enter a custom prompt'
 							)}
 						/>
-						<div class="mt-1 text-[0.6875rem] text-base-500 dark:text-base-400">
+						<div class="mt-1 bao-settings-detail text-base-500 dark:text-base-400">
 							{$i18n.t('settings.admin.interface.availableVariables.label')}:
 							<code>{'{{PREVIOUS_SUMMARY}}'}</code>,
 							<code>{'{{COMPACTED_MESSAGES}}'}</code>,
@@ -907,7 +907,7 @@
 					</AdminSettingRow>
 
 					{#if chatConfig.TOOL_SEARCH_ENGINE === 'embeddings'}
-						<p class="text-xs text-base-500 dark:text-base-400">
+						<p class="bao-settings-text text-base-500 dark:text-base-400">
 							{$i18n.t('settings.admin.interface.toolSearchEmbeddings.description', {
 								model: toolSearchEmbeddingModel || $i18n.t('Not configured')
 							})}
@@ -1114,7 +1114,7 @@
 			</AdminSettingSection>
 		</div>
 
-		<div class="flex justify-end pt-3 text-sm font-normal">
+		<div class="bao-settings-actions">
 			<AdminSettingSaveButton
 				{settings}
 				{savedConfig}
