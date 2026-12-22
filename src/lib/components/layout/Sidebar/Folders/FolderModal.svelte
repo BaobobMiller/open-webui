@@ -250,7 +250,7 @@
 		>
 			<div class="flex items-center gap-1 m-1 md:mb-0 shrink-0">
 				<button
-					class="flex flex-1 items-center gap-1.5 h-7 px-2 rounded-lg text-xs text-base-600 dark:text-base-500 hover:text-base-700 dark:hover:text-base-300 transition-colors duration-75"
+					class="flex flex-1 items-center gap-1.5 h-7 px-2 rounded-lg bao-editor-input-text text-base-600 dark:text-base-500 hover:text-base-700 dark:hover:text-base-300 transition-colors duration-75"
 					type="button"
 					on:click={() => {
 						show = false;
@@ -288,7 +288,7 @@
 	{/if}
 
 	<div class={showPersonalization ? 'flex-1 min-w-0 min-h-0 flex flex-col' : ''}>
-		<div class=" flex shrink-0 justify-between dark:text-base-300 px-4 pt-3 pb-1">
+		<div class=" flex shrink-0 justify-between dark:text-base-300 bao-dialog-header pb-1">
 			<div class=" text-sm self-center">
 				{#if showPersonalization}
 					{selectedTab === 'personalization'
@@ -319,7 +319,7 @@
 		</div>
 
 		{#if showPersonalization && folder && selectedTab === 'personalization'}
-			<div class="flex-1 min-h-0 overflow-y-auto px-4 pb-4 dark:text-base-200">
+			<div class="flex-1 min-h-0 overflow-y-auto bao-dialog-body bao-dialog-body-spaced dark:text-base-200">
 				<FolderMemories {folder} />
 			</div>
 		{/if}
@@ -339,7 +339,7 @@
 					}}
 				>
 					<div class="flex flex-col w-full mt-1">
-						<label for="folder-name" class="block mb-1 text-xs text-base-500"
+						<label for="folder-name" class="block mb-1 bao-editor-input-text text-base-500"
 							>{$i18n.t('Folder Name')}</label
 						>
 
@@ -377,7 +377,7 @@
 					</div>
 
 					<div class="my-2">
-						<label for="folder-description" class="mb-1 block text-xs text-base-500">
+						<label for="folder-description" class="mb-1 block bao-editor-input-text text-base-500">
 							{$i18n.t('Description')}
 						</label>
 						<Textarea
@@ -391,7 +391,7 @@
 
 					{#if $user?.role === 'admin' || ($user?.permissions.chat?.system_prompt ?? true)}
 						<div class="my-2">
-							<label for="folder-system-prompt" class="mb-1 block text-xs text-base-500">
+							<label for="folder-system-prompt" class="mb-1 block bao-editor-input-text text-base-500">
 								{$i18n.t('System Prompt')}
 							</label>
 							<Textarea
@@ -439,14 +439,14 @@
 					/>
 
 					<div class="flex justify-between w-full mt-1 items-center">
-						<div id="folder-background-image-label" class="text-xs text-base-500">
+						<div id="folder-background-image-label" class="bao-editor-input-text text-base-500">
 							{$i18n.t('Folder Background Image')}
 						</div>
 
 						<div class="">
 							<button
 								aria-labelledby="folder-background-image-label folder-background-image-state"
-								class="p-1 px-3 text-xs flex rounded-sm transition"
+								class="p-1 px-3 bao-editor-input-text flex rounded-sm transition"
 								on:click={() => {
 									if (meta?.background_image_url !== null) {
 										meta.background_image_url = null;
@@ -477,7 +477,7 @@
 					>
 						<div slot="content" class="space-y-0.5 pt-1">
 							<div
-								class="grid min-h-7 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 px-1 text-xs font-normal text-base-600 dark:text-base-400 sm:grid-cols-[8rem_minmax(0,1fr)]"
+								class="bao-editor-field-grid min-h-7 items-center px-1 text-xs font-normal text-base-600 dark:text-base-400"
 							>
 								<ModelSettingsLabel
 									label={$i18n.t('Machine')}
@@ -494,7 +494,7 @@
 										{#snippet trigger(selected: string | null, label: string)}
 											<button
 												type="button"
-												class="flex w-fit max-w-full min-w-0 items-center gap-1 bg-transparent px-0.5 text-start text-xs font-normal text-base-900 dark:text-base-100"
+												class="flex w-fit max-w-full min-w-0 items-center gap-1 bg-transparent px-0.5 text-start bao-editor-input-text font-normal text-base-900 dark:text-base-100"
 											>
 												<span class="sr-only">{$i18n.t('Machine')}: </span>
 												<span class="truncate">{selected ? label : $i18n.t('None')}</span>
@@ -506,11 +506,11 @@
 							</div>
 							{#if data.machine_id}
 								<div
-									class="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-2 px-1 py-1 sm:grid-cols-[8rem_minmax(0,1fr)]"
+									class="bao-editor-field-grid items-start px-1 py-1"
 								>
 									<label
 										for="folder-working-directory"
-										class="block text-xs font-normal text-base-600 dark:text-base-400"
+										class="block bao-editor-input-text font-normal text-base-600 dark:text-base-400"
 									>
 										<ModelSettingsLabel
 											label={$i18n.t('Working directory')}
@@ -522,7 +522,7 @@
 									<div class="flex min-w-0 items-center gap-2">
 										<input
 											id="folder-working-directory"
-											class="min-w-0 flex-1 bg-transparent text-xs font-normal text-base-900 outline-hidden placeholder:text-base-400 dark:text-base-100 dark:placeholder:text-base-600"
+											class="min-w-0 flex-1 bg-transparent bao-editor-input-text font-normal text-base-900 outline-hidden placeholder:text-base-400 dark:text-base-100 dark:placeholder:text-base-600"
 											bind:value={data.working_directory}
 											placeholder={$i18n.t('Use the machine’s default directory')}
 										/>
@@ -539,11 +539,11 @@
 							{/if}
 
 							<div
-								class="grid min-h-7 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 px-1 sm:grid-cols-[8rem_minmax(0,1fr)]"
+								class="bao-editor-field-grid min-h-7 items-center px-1"
 							>
 								<label
 									for="model-selector-folder-default-button"
-									class="shrink-0 text-xs font-normal text-base-600 dark:text-base-400"
+									class="shrink-0 bao-editor-input-text font-normal text-base-600 dark:text-base-400"
 								>
 									<ModelSettingsLabel
 										label={$i18n.t('Default Model')}
@@ -601,11 +601,11 @@
 		</div>
 
 		<div
-			class="flex shrink-0 justify-end gap-1.5 px-4 pt-3 pb-4 text-sm font-normal"
+			class="flex shrink-0 justify-end gap-1.5 bao-dialog-header bao-dialog-body bao-dialog-body-spaced text-sm font-normal"
 			class:hidden={selectedTab !== 'general'}
 		>
 			<button
-				class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0 disabled:cursor-not-allowed"
+				class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0 disabled:cursor-not-allowed"
 				type="submit"
 				form="folder-form"
 				disabled={loading}
