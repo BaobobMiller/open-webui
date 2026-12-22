@@ -657,13 +657,13 @@
 />
 
 <form
-	class="flex h-full flex-col justify-between text-sm"
+	class="flex h-full flex-col justify-between bao-settings-page"
 	on:submit|preventDefault={() => {
 		submitHandler();
 	}}
 >
 	{#if $config?.features?.slim === true}
-		<p class="mb-4 text-xs text-base-500">
+		<p class="mb-4 bao-settings-text text-base-500">
 			{$i18n.t(
 				'Slim requires external services for embeddings, vector storage, and document extraction. Basic text files can be read locally.'
 			)}
@@ -900,7 +900,7 @@
 						</Tooltip>
 						<button
 							type="button"
-							class="header-variables-toggle mt-1 text-[0.6875rem] text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+							class="header-variables-toggle mt-1 bao-settings-detail text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 							on:click={() =>
 								(showExternalDocumentLoaderHeadersHint = !showExternalDocumentLoaderHeadersHint)}
 						>
@@ -983,7 +983,7 @@
 					>
 						<input
 							id={`${labelId}-control`}
-							class="w-16 rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-end text-xs text-base-700 outline-hidden transition-colors focus:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:focus:border-blue-500"
+							class="bao-setting-input w-16 text-end"
 							type="number"
 							min="0"
 							bind:value={RAGConfig.DOCLING_API_TIMEOUT}
@@ -1179,7 +1179,7 @@
 					>
 						<input
 							id={`${labelId}-control`}
-							class="w-16 rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-end text-xs text-base-700 outline-hidden transition-colors focus:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:focus:border-blue-500"
+							class="bao-setting-input w-16 text-end"
 							type="number"
 							min="1"
 							bind:value={RAGConfig.MINERU_API_TIMEOUT}
@@ -1475,7 +1475,7 @@
 
 							{#if RAG_EMBEDDING_ENGINE === ''}
 								<button
-									class="flex size-7 shrink-0 items-center justify-center rounded-lg text-base-500 transition-colors hover:bg-base-1000/5 hover:text-base-900 dark:text-base-500 dark:hover:bg-base-0/5 dark:hover:text-base-0"
+									class="bao-action-button shrink-0 w-[var(--bao-setting-row-height)] justify-center p-0 text-base-500 transition-colors hover:bg-base-1000/5 hover:text-base-900 dark:text-base-500 dark:hover:bg-base-0/5 dark:hover:text-base-0"
 									type="button"
 									on:click={() => {
 										embeddingModelUpdateHandler();
@@ -1503,7 +1503,7 @@
 								</button>
 							{/if}
 						</div>
-						<div class="mt-1 text-[0.6875rem] text-base-500 dark:text-base-400">
+						<div class="mt-1 bao-settings-detail text-base-500 dark:text-base-400">
 							{$i18n.t(
 								'After changing the embedding model, reindex knowledge, knowledge search, and memory vectors for changes to take effect.'
 							)}
@@ -1836,7 +1836,7 @@
 											class="h-2 w-full cursor-pointer appearance-none rounded-lg dark:bg-base-700"
 										/>
 										<div
-											class="flex justify-between py-0.5 text-[0.6875rem] text-base-500 dark:text-base-400"
+											class="flex justify-between py-0.5 bao-settings-detail text-base-500 dark:text-base-400"
 										>
 											<div>{$i18n.t('semantic')}</div>
 											<div>{$i18n.t('lexical')}</div>
@@ -1846,7 +1846,7 @@
 										bind:value={RAGConfig.HYBRID_BM25_WEIGHT}
 										aria-label={$i18n.t('settings.admin.documents.bm25Weight.label')}
 										type="number"
-										class="w-14 bg-transparent text-center text-xs outline-none"
+										class="w-14 bg-transparent text-center bao-settings-text outline-none"
 										min="0"
 										max="1"
 										step="any"
@@ -1880,7 +1880,7 @@
 					</Tooltip>
 
 					{#if RAGConfig.RAG_TEMPLATE && (RAGConfig.RAG_TEMPLATE.match(/\[context\]/g) || []).length + (RAGConfig.RAG_TEMPLATE.match(/\{\{CONTEXT\}\}/g) || []).length > 1}
-						<div class="mt-1 text-[0.6875rem] text-base-500 dark:text-base-400">
+						<div class="mt-1 bao-settings-detail text-base-500 dark:text-base-400">
 							{$i18n.t(
 								'This template contains multiple context placeholders ([context] or {{CONTEXT}}). Context will be injected at each occurrence.'
 							)}
@@ -2122,7 +2122,7 @@
 			</AdminSettingSection>
 		</div>
 
-		<div class="flex justify-end pt-3 text-sm font-normal">
+		<div class="bao-settings-actions">
 			<AdminSettingSaveButton {settings} {savedConfig} labels={settingLabels} {sensitiveKeys} />
 		</div>
 	{:else}
