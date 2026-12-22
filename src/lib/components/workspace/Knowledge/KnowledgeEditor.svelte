@@ -191,7 +191,7 @@
 
 		<button
 			type="button"
-			class="flex items-center gap-1 text-xs text-base-500 dark:text-base-400 hover:text-base-700 dark:hover:text-base-200 transition mt-3 self-start"
+			class="flex items-center gap-1 bao-editor-input-text text-base-500 dark:text-base-400 hover:text-base-700 dark:hover:text-base-200 transition mt-3 self-start"
 			aria-expanded={showAdvanced}
 			aria-controls="knowledge-advanced"
 			on:click={() => (showAdvanced = !showAdvanced)}
@@ -204,7 +204,7 @@
 			<div id="knowledge-advanced" class="mt-3 space-y-3">
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<div>
-						<label for="knowledge-max-file-count" class="block text-xs text-base-500 mb-2">
+						<label for="knowledge-max-file-count" class="block bao-editor-input-text text-base-500 mb-2">
 							{$i18n.t('File count limit')}
 						</label>
 						<input
@@ -216,10 +216,10 @@
 							placeholder={$i18n.t('Use global setting')}
 							bind:value={maxFileCount}
 						/>
-						<p class="mt-1 text-xs text-base-500">{$i18n.t('Maximum total files.')}</p>
+						<p class="mt-1 bao-editor-input-text text-base-500">{$i18n.t('Maximum total files.')}</p>
 					</div>
 					<div>
-						<label for="knowledge-max-file-size" class="block text-xs text-base-500 mb-2"
+						<label for="knowledge-max-file-size" class="block bao-editor-input-text text-base-500 mb-2"
 							>{$i18n.t('File size limit (MB)')}</label
 						>
 						<input
@@ -231,10 +231,10 @@
 							placeholder={$i18n.t('Use global setting')}
 							bind:value={maxFileSize}
 						/>
-						<p class="mt-1 text-xs text-base-500">{$i18n.t('Maximum size per file.')}</p>
+						<p class="mt-1 bao-editor-input-text text-base-500">{$i18n.t('Maximum size per file.')}</p>
 					</div>
 				</div>
-				<p class="text-xs text-base-500">
+				<p class="bao-editor-input-text text-base-500">
 					{$i18n.t('Global limits always apply.')}
 				</p>
 			</div>
