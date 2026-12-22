@@ -508,7 +508,7 @@ class Tools:
 					{/if}
 				</Tooltip>
 
-				<div class="flex min-w-0 items-center gap-2 text-xs text-base-500">
+				<div class="flex min-w-0 items-center gap-2 bao-editor-input-text text-base-500">
 					{#if edit}
 						<div class="shrink-0 truncate font-mono" title={id}>
 							{id}
@@ -649,7 +649,7 @@ class Tools:
 			</div>
 		</div>
 
-		<div class="shrink-0 py-2 text-xs text-base-500">
+		<div class="shrink-0 py-2 bao-editor-input-text text-base-500">
 			<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
 				<div class="min-w-[min(14rem,100%)] flex-1">{warning}</div>
 
@@ -658,7 +658,7 @@ class Tools:
 						{#if !comparison}
 							<button
 								type="button"
-								class="flex h-7 shrink-0 items-center gap-1.5 text-xs text-base-500 hover:text-base-900 dark:hover:text-base-100"
+								class="flex h-7 shrink-0 items-center gap-1.5 bao-editor-input-text text-base-500 hover:text-base-900 dark:hover:text-base-100"
 								disabled={comparing || promoting || selecting}
 								on:click={compareToCurrent}
 							>
@@ -675,7 +675,7 @@ class Tools:
 						</button>
 					{:else}
 						<input
-							class="w-32 min-w-0 flex-1 border-0 bg-transparent text-xs outline-hidden placeholder:text-base-400"
+							class="w-32 min-w-0 flex-1 border-0 bg-transparent bao-editor-input-text outline-hidden placeholder:text-base-400"
 							aria-label={$i18n.t('Describe this change')}
 							placeholder={$i18n.t('Describe this change')}
 							bind:value={commitMessage}
@@ -708,7 +708,7 @@ class Tools:
 		<div class=" bg-yellow-500/20 text-yellow-700 dark:text-yellow-200 rounded-lg px-4 py-3">
 			<div>{$i18n.t('Please carefully review the following warnings:')}</div>
 
-			<ul class=" mt-1 list-disc ps-4 text-xs">
+			<ul class=" mt-1 list-disc ps-4 bao-editor-input-text">
 				<li>
 					{$i18n.t('Tools have a function calling system that allows arbitrary code execution.')}
 				</li>
