@@ -598,7 +598,7 @@
 
 {#snippet chip(label: string, value: string, onClear: () => void, dots: string[] = [])}
 	<div
-		class="inline-flex h-6 max-w-full items-center overflow-hidden rounded-full border border-base-100 bg-base-50/60 text-xs dark:border-base-850 dark:bg-base-850/50"
+		class="inline-flex h-6 max-w-full items-center overflow-hidden rounded-full border border-base-100 bg-base-50/60 bao-workspace-list-meta dark:border-base-850 dark:bg-base-850/50"
 	>
 		<span class="flex h-full items-center ps-2 pe-1.5 text-base-500 dark:text-base-400"
 			>{label}</span
@@ -673,7 +673,7 @@
 
 		<!-- The same row as the Workspace lists and Canvas, under the Library tab row. -->
 		<div class="space-y-0">
-			<div class="flex h-8 w-full items-center gap-2 pb-1">
+			<div class="bao-workspace-toolbar">
 				<div class="sr-only" aria-live="polite" aria-atomic="true">
 					{#if (query || filterCount) && total !== null}
 						{total === 0
@@ -684,11 +684,11 @@
 					{/if}
 				</div>
 				<label
-					class="flex h-full min-w-0 flex-1 items-center gap-2 px-1 text-base-400 dark:text-base-500"
+					class="bao-workspace-search"
 				>
 					<FileNavIcon name="search" class="size-3.5 shrink-0" />
 					<input
-						class="min-w-0 flex-1 bg-transparent text-[0.8125rem] text-base-800 outline-hidden placeholder:text-base-400 dark:text-base-100 dark:placeholder:text-base-500"
+						class="bao-workspace-search-input"
 						bind:this={searchInputElement}
 						bind:value={query}
 						on:input={handleSearchInput}
@@ -804,7 +804,7 @@
 											><FileNavIcon name="user" class="size-3.5" /></span
 										>
 										<span class="min-w-0 flex-1 truncate text-start">{$i18n.t('Owner')}</span>
-										{#if selectedOwners.length}<span class="text-xs tabular-nums text-base-400"
+										{#if selectedOwners.length}<span class="bao-workspace-list-meta tabular-nums text-base-400"
 												>{selectedOwners.length}</span
 											>{/if}
 										<ChevronRight className="size-3.5 shrink-0 text-base-400 rtl:rotate-180" />
@@ -816,7 +816,7 @@
 											class="size-3 shrink-0 text-base-400 dark:text-base-500"
 										/>
 										<input
-											class="min-w-0 flex-1 bg-transparent text-[0.8125rem] outline-none placeholder:text-base-400 dark:placeholder:text-base-500"
+											class="min-w-0 flex-1 bg-transparent bao-workspace-list-title outline-none placeholder:text-base-400 dark:placeholder:text-base-500"
 											aria-label={$i18n.t('Find users')}
 											placeholder={$i18n.t('Find users…')}
 											bind:value={ownerQuery}
@@ -842,7 +842,7 @@
 												/>{/if}
 										</button>
 									{:else}
-										<div class="px-2 py-1.5 text-xs text-base-400 dark:text-base-500">
+										<div class="px-2 py-1.5 bao-workspace-list-meta text-base-400 dark:text-base-500">
 											{$i18n.t('No results')}
 										</div>
 									{/each}
@@ -885,7 +885,7 @@
 										><TagIcon className="size-3.5" strokeWidth="1.5" /></span
 									>
 									<span class="min-w-0 flex-1 truncate text-start">{$i18n.t('Tags')}</span>
-									{#if selectedTags.length}<span class="text-xs tabular-nums text-base-400"
+									{#if selectedTags.length}<span class="bao-workspace-list-meta tabular-nums text-base-400"
 											>{selectedTags.length}</span
 										>{/if}
 									<ChevronRight className="size-3.5 shrink-0 text-base-400 rtl:rotate-180" />
@@ -898,7 +898,7 @@
 											class="size-3 shrink-0 text-base-400 dark:text-base-500"
 										/>
 										<input
-											class="min-w-0 flex-1 bg-transparent text-[0.8125rem] outline-none placeholder:text-base-400 dark:placeholder:text-base-500"
+											class="min-w-0 flex-1 bg-transparent bao-workspace-list-title outline-none placeholder:text-base-400 dark:placeholder:text-base-500"
 											aria-label={$i18n.t('Find tags')}
 											placeholder={$i18n.t('Find tags…')}
 											bind:value={tagQuery}
@@ -922,13 +922,13 @@
 										<span class="min-w-0 flex-1 truncate text-start" title={tag.name}
 											>{tag.name}</span
 										>
-										{#if tag.count != null}<span class="shrink-0 text-xs tabular-nums text-base-400"
+										{#if tag.count != null}<span class="shrink-0 bao-workspace-list-meta tabular-nums text-base-400"
 												>{tag.count}</span
 											>{/if}
 										{#if selectedTags.includes(tag.id)}<Check className="size-3! shrink-0" />{/if}
 									</button>
 								{:else}
-									<div class="px-2 py-1.5 text-xs text-base-400 dark:text-base-500">
+									<div class="px-2 py-1.5 bao-workspace-list-meta text-base-400 dark:text-base-500">
 										{$i18n.t('No results')}
 									</div>
 								{/each}
@@ -1111,7 +1111,7 @@
 			{#if error}
 				<div
 					role="alert"
-					class="mx-1 flex items-center justify-between gap-3 rounded-xl bg-red-50/60 px-3 py-2 text-xs text-red-600 dark:bg-red-500/5 dark:text-red-400"
+					class="mx-1 flex items-center justify-between gap-3 rounded-xl bg-red-50/60 px-3 py-2 bao-workspace-list-meta text-red-600 dark:bg-red-500/5 dark:text-red-400"
 				>
 					<span class="min-w-0 truncate">{error}</span>
 					<button type="button" class="shrink-0 underline" on:click={() => getItemsPage(true)}
@@ -1128,7 +1128,7 @@
 					<div class="@container h-full my-1" on:keydown={navigate}>
 						<div>
 							<div
-								class="flex w-full items-center gap-2 px-2 pb-2 text-xs text-base-400 dark:text-base-600"
+								class="flex w-full items-center gap-2 px-2 pb-2 bao-workspace-list-meta text-base-400 dark:text-base-600"
 							>
 								<div class="flex min-w-0 flex-1 items-center">
 									<button
@@ -1164,7 +1164,7 @@
 							</div>
 
 							{#each groupedNotes as [timeRange, notesList], idx (timeRange)}
-								<div class="w-full px-2 pb-1 text-xs text-base-500 dark:text-base-500">
+								<div class="w-full px-2 pb-1 bao-workspace-list-meta text-base-500 dark:text-base-500">
 									{$i18n.t(timeRange)}
 								</div>
 
@@ -1202,7 +1202,7 @@
 									<div
 										class="{groupedNotes.length - 1 !== idx
 											? 'mb-3'
-											: ''} grid grid-cols-[repeat(auto-fill,minmax(min(104px,100%),1fr))] gap-1.5 p-2"
+											: ''} bao-note-grid"
 									>
 										{#each notesList as note (note.id)}
 											<div class="group relative min-w-0 self-start rounded-xl">
@@ -1215,7 +1215,7 @@
 														open(noteUrl(note));
 													}}
 													on:dragstart={(e) => setNoteDragData(e, note, noteUrl(note))}
-													class="focus-ring flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 pt-2 pb-1.5 text-center transition-colors duration-75 hover:bg-base-50/60 dark:hover:bg-base-0/4"
+													class="focus-ring bao-note-card flex min-w-0 flex-col items-center text-center transition-colors duration-75 hover:bg-base-50/60 dark:hover:bg-base-0/4"
 													aria-label={note.title}
 												>
 													<span
@@ -1252,7 +1252,7 @@
 													<Tooltip content={note.title} className="w-full min-w-0" placement="top">
 														<span
 															dir="auto"
-															class="block w-full min-w-0 shrink-0 truncate text-[0.8125rem] leading-[18px] text-base-800 dark:text-base-200"
+															class="block w-full min-w-0 shrink-0 truncate bao-workspace-list-title leading-[18px] text-base-800 dark:text-base-200"
 														>
 															{note.title}
 														</span>
@@ -1265,7 +1265,7 @@
 														className="w-full min-w-0"
 													>
 														<span
-															class="block w-full min-w-0 truncate text-xs leading-4 text-base-500 dark:text-base-400"
+															class="block w-full min-w-0 truncate bao-workspace-list-meta leading-4 text-base-500 dark:text-base-400"
 														>
 															{dayjs(note.updated_at / 1000000)
 																.locale($i18n.language)
@@ -1354,7 +1354,7 @@
 									}}
 								>
 									<div
-										class="w-full flex justify-center py-4 text-xs animate-pulse items-center gap-2"
+										class="w-full flex justify-center py-4 bao-workspace-list-meta animate-pulse items-center gap-2"
 									>
 										<Spinner className=" size-4" />
 										<div class=" ">{$i18n.t('Loading...')}</div>
@@ -1375,7 +1375,7 @@
 								{filtered ? $i18n.t('No notes found') : $i18n.t('No Notes')}
 							</div>
 
-							<div class="text-xs leading-5 text-base-500">
+							<div class="bao-workspace-list-meta leading-5 text-base-500">
 								{filtered
 									? $i18n.t('Try a different search or remove a filter.')
 									: $i18n.t('Create your first note from the + menu.')}
@@ -1384,7 +1384,7 @@
 							{#if filtered}
 								<button
 									type="button"
-									class="mt-2 text-xs text-base-400 transition-colors hover:text-base-600 dark:text-base-500 dark:hover:text-base-300"
+									class="mt-2 bao-workspace-list-meta text-base-400 transition-colors hover:text-base-600 dark:text-base-500 dark:hover:text-base-300"
 									on:click={() => clearFilters()}>{$i18n.t('Clear filters')}</button
 								>
 							{/if}
