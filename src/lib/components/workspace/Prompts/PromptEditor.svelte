@@ -458,7 +458,7 @@
 	>
 		<div class="bao-editor-toolbar min-h-7">
 			{#if modal}
-				<span class="text-xs text-base-500"
+				<span class="bao-editor-input-text text-base-500"
 					>{clone ? $i18n.t('Clone Prompt') : $i18n.t('Create Prompt')}</span
 				>
 			{:else}
@@ -484,7 +484,7 @@
 								showAccessControlModal = true;
 							}}
 						/>{/if}
-				{:else}<span class="px-2 py-1 text-xs text-base-500">{$i18n.t('Read Only')}</span>{/if}
+				{:else}<span class="px-2 py-1 bao-editor-input-text text-base-500">{$i18n.t('Read Only')}</span>{/if}
 				{#if modal}<button
 						type="button"
 						aria-label={$i18n.t('Close')}
@@ -506,7 +506,7 @@
 				required
 				{disabled}
 			/>
-			<div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500">
+			<div class="mt-0.5 flex min-w-0 items-center gap-2 bao-editor-input-text text-base-500">
 				<Tooltip
 					className="min-w-0 flex-1"
 					content={`${$i18n.t('Only alphanumeric characters and hyphens are allowed')} - ${$i18n.t(
@@ -539,7 +539,7 @@
 					<Tooltip className="min-w-0 max-w-[45%]" content={$i18n.t('Click to copy ID')}>
 						<button
 							type="button"
-							class="w-full truncate font-mono text-xs text-base-400 hover:text-base-700 dark:hover:text-base-300"
+							class="w-full truncate font-mono bao-editor-input-text text-base-400 hover:text-base-700 dark:hover:text-base-300"
 							on:click={async () => {
 								if (await copyToClipboard(prompt.id))
 									toast.success($i18n.t('ID copied to clipboard'));
@@ -566,7 +566,7 @@
 		</div>
 
 		<div
-			class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-base-100/80 bg-base-50/60 dark:border-base-0/[0.04] dark:bg-base-0/[0.03]"
+			class="flex min-h-0 flex-1 flex-col overflow-hidden bao-editor-panel border-base-100/80 bg-base-50/60 dark:border-base-0/[0.04] dark:bg-base-0/[0.03]"
 		>
 			{#if historyDiff}
 				<VersionDiff
@@ -580,7 +580,7 @@
 					onClose={() => (historyDiff = null)}
 				/>
 			{:else}
-				<div class="flex shrink-0 flex-wrap items-center justify-end gap-1 px-2.5 py-1.5 text-xs">
+				<div class="flex shrink-0 flex-wrap items-center justify-end gap-1 px-2.5 py-1.5 bao-editor-input-text">
 					<div class="min-w-0 flex-auto">
 						{#if edit}
 							<Dropdown bind:show={showHistory} align="start">
@@ -627,7 +627,7 @@
 											/>
 										{/each}
 										{#if historyLoading}<div
-												class="flex items-center gap-2 px-2 py-1 text-xs text-base-500"
+												class="flex items-center gap-2 px-2 py-1 bao-editor-input-text text-base-500"
 											>
 												<Spinner className="size-3" />{$i18n.t('Loading...')}
 											</div>
@@ -635,7 +635,7 @@
 												type="button"
 												on:click={() => loadHistory(historyPage === 0)}>{$i18n.t('Retry')}</button
 											>
-										{:else if !history.length}<div class="px-2 py-2 text-xs text-base-400">
+										{:else if !history.length}<div class="px-2 py-2 bao-editor-input-text text-base-400">
 												{$i18n.t('No history available')}
 											</div>
 										{:else if historyHasMore}<hr class="border-base-100 dark:border-base-800" />
@@ -677,7 +677,7 @@
 					readonly={readOnly}
 					required
 					spellcheck="false"
-					class="min-h-0 w-full flex-1 resize-none bg-transparent px-3 py-2 font-mono text-xs leading-relaxed outline-hidden"
+					class="min-h-0 w-full flex-1 resize-none bg-transparent px-3 py-2 font-mono bao-editor-input-text leading-relaxed outline-hidden"
 					on:keydown={(event) => {
 						if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
 							event.preventDefault();
@@ -690,7 +690,7 @@
 
 		{#if historical}
 			<div
-				class="flex shrink-0 flex-wrap items-center justify-between gap-2 px-1 py-2 text-xs text-base-500"
+				class="flex shrink-0 flex-wrap items-center justify-between gap-2 px-1 py-2 bao-editor-input-text text-base-500"
 			>
 				<span
 					>{selectedHistoryEntry.id.slice(0, 7)} · {renderDate(
@@ -726,14 +726,14 @@
 		{#if !readOnly}
 			<div class="flex shrink-0 flex-wrap items-center gap-2 py-2">
 				{#if edit}<input
-						class="min-w-0 flex-1 bg-transparent px-2 text-xs outline-hidden"
+						class="min-w-0 flex-1 bg-transparent px-2 bao-editor-input-text outline-hidden"
 						placeholder={$i18n.t('Describe what changed...')}
 						aria-label={$i18n.t('Commit Message')}
 						bind:value={commitMessage}
 					/>{:else}<div class="flex-1"></div>{/if}
 				<div class="ms-auto flex shrink-0 items-center gap-3">
 					{#if historical}<label
-							class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-base-500"
+							class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap bao-editor-input-text text-base-500"
 							><input
 								type="checkbox"
 								bind:checked={isProduction}
