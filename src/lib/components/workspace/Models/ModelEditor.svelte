@@ -999,7 +999,7 @@
 		<div class="flex shrink-0 items-center gap-3" class:px-3={!admin}>
 			{#if onBack}
 				<button
-					class="flex h-6 w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-md text-xs text-base-400 transition-colors duration-75 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
+					class="bao-editor-version w-fit shrink-0 whitespace-nowrap text-base-400 transition-colors duration-75 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 					type="button"
 					on:click={() => {
 						discardThen(() => {
@@ -1063,7 +1063,7 @@
 			<div class="flex shrink-0 justify-end py-2" class:px-1={admin} class:px-3={!admin}>
 				<button
 					type="button"
-					class="flex h-7 items-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+					class="bao-editor-button gap-1.5 bg-base-900 text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 					disabled={promotingVersion}
 					on:click={() => historyMenu.requestPromotion()}
 				>
@@ -2007,7 +2007,7 @@
 				{/if}
 				<button
 					form={formId}
-					class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+					class="bao-editor-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 					type="submit"
 					disabled={loading || (edit && !configurationChanged)}
 				>
