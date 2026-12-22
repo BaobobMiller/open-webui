@@ -712,6 +712,11 @@
 		toast.success($i18n.t('Settings saved successfully!'));
 		await tick();
 		await config.set(await getBackendConfig());
+		// Refresh only the effective presentation preferences after saving administrator defaults.
+		const effective = await getUserSettings(getAccessToken()).catch(() => null);
+		if (effective) {
+			settings.update((current) => ({ ...current, presentation: effective.ui?.presentation }));
+		}
 	};
 
 	// Shares its width with the main sidebar, so it uses the main sidebar's bounds and storage.
