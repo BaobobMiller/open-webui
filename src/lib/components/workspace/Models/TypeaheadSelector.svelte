@@ -142,7 +142,7 @@
 			aria-label={label ? undefined : triggerLabel || placeholder}
 			class={label
 				? 'bao-setting-disclosure bao-setting-disclosure-grid disabled:cursor-default'
-				: 'flex min-w-0 items-center bg-transparent text-xs text-base-500 hover:text-base-700 dark:text-base-400 dark:hover:text-base-300'}
+				: 'flex min-w-0 items-center bg-transparent bao-settings-text text-base-500 hover:text-base-700 dark:text-base-400 dark:hover:text-base-300'}
 		>
 			{#if label}
 				<span class="text-base-600 dark:text-base-400"
@@ -163,7 +163,7 @@
 
 		<div slot="content">
 			<div
-				class="flex flex-col text-base-900 dark:text-base-100 {variant === 'expanded' ? 'w-full min-w-0' : 'w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-base-200 bg-base-0 p-1 shadow-lg dark:border-base-800 dark:bg-base-850'}"
+				class="flex flex-col text-base-900 dark:text-base-100 {variant === 'expanded' ? 'w-full min-w-0' : 'w-96 max-w-[calc(100vw-2rem)] bao-selection-panel border border-base-200 bg-base-0 shadow-lg dark:border-base-800 dark:bg-base-850'}"
 			>
 				<div class="sr-only" aria-live="polite" aria-atomic="true">
 					{#if query}
@@ -181,7 +181,7 @@
 						bind:value
 						id={`${id}-input`}
 						aria-label={placeholder}
-						class="min-w-0 w-full bg-transparent py-0.5 text-xs placeholder:text-base-500 dark:placeholder:text-base-400 outline-hidden"
+						class="min-w-0 w-full bg-transparent py-0.5 bao-settings-text placeholder:text-base-500 dark:placeholder:text-base-400 outline-hidden"
 						type="text"
 						{placeholder}
 						autocomplete="off"
@@ -192,7 +192,7 @@
 					{#if selectedIds !== null && matchedItems.some((item) => !item.is_global)}
 						<button
 							type="button"
-							class="min-h-7 w-full rounded-xl px-2 py-1 text-start text-xs text-base-500 hover:bg-base-50 dark:text-base-400 dark:hover:bg-base-800"
+							class="bao-selectable-item w-full text-start text-base-500 hover:bg-base-50 dark:text-base-400 dark:hover:bg-base-800"
 							on:click={enableItems}
 						>
 							<span class="truncate"
@@ -204,7 +204,7 @@
 					{/if}
 
 					{#if matchedItems.length === 0}
-						<div class="px-3 py-4 text-xs leading-5 text-base-500 dark:text-base-400">
+						<div class="px-3 py-4 bao-settings-text leading-5 text-base-500 dark:text-base-400">
 							{emptyLabel || placeholder}
 							{#if items.length === 0 && emptyHint}<p class="mt-1 leading-5">
 									{emptyHint}
@@ -219,7 +219,7 @@
 							)}
 							<button
 								type="button"
-								class="flex min-h-7 w-full items-center justify-between gap-2 rounded-xl px-2 py-1 text-start text-xs hover:bg-base-50 dark:hover:bg-base-800 selected-command-option-button"
+								class="bao-selectable-item flex w-full items-center justify-between gap-2 text-start hover:bg-base-50 dark:hover:bg-base-800 selected-command-option-button"
 								disabled={disabled || item.is_global}
 								role={variant === 'dropdown' ? 'menuitemcheckbox' : undefined}
 								aria-checked={variant === 'dropdown' ? item.is_global || (selectedIds?.includes(item.id) ?? false) : undefined}
@@ -260,7 +260,7 @@
 										>
 									{/if}
 								</span>
-								{#if item.is_global}<span class="shrink-0 text-[0.6875rem] text-base-500"
+								{#if item.is_global}<span class="shrink-0 bao-settings-detail text-base-500"
 										>{$i18n.t('Global')}</span
 									>{/if}
 
@@ -284,7 +284,7 @@
 				</div>
 
 				<div
-					class="mt-1 flex items-center justify-between gap-3 px-2 py-1.5 text-xs text-base-500 dark:text-base-400"
+					class="mt-1 flex items-center justify-between gap-3 px-2 py-1.5 bao-settings-text text-base-500 dark:text-base-400"
 				>
 					<!-- Previous bulk action label retained for i18n extraction: {$i18n.t('Disable all')} -->
 					{#if selectedIds?.length}<button
