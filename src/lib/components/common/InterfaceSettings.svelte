@@ -28,6 +28,7 @@
 	export let saveSettings: Function;
 	export let settingsValue: Record<string, any> | null = null;
 	export let personalSettingsValue: Record<string, any> = {};
+	export let personalSettingsReady = true;
 
 	$: currentSettings = (settingsValue ?? $settings ?? {}) as Record<string, any>;
 	$: externalSettings = settingsValue !== null;
@@ -549,6 +550,7 @@
 <div class="flex flex-col {externalSettings ? '' : 'gap-2'}">
 	<PresentationSettings
 		admin={externalSettings}
+		ready={externalSettings || personalSettingsReady}
 		overrides={externalSettings ? settingsValue?.presentation : personalSettingsValue?.presentation}
 		administratorDefaults={defaultSettings.presentation}
 		savePresentation={(presentation) => saveSettings({ presentation })}
