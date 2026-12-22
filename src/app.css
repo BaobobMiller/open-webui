@@ -1604,6 +1604,9 @@ html.high-contrast:not(.dark) .shimmer::after {
 	text-indent: 0;
 	overflow-wrap: anywhere;
 }
+.bao-setting-item > .bao-setting-description {
+	margin-block-start: 0;
+}
 .bao-setting-item:has(> .bao-setting-description) > .bao-setting-item-row,
 :has(> .bao-setting-description) > .bao-setting-item-row {
 	min-block-size: 0;
@@ -1942,6 +1945,21 @@ html.high-contrast:not(.dark) .shimmer::after {
 		border-radius: var(--bao-conversation-bubble-radius);
 		padding-inline: var(--bao-conversation-bubble-padding-inline);
 		padding-block: var(--bao-conversation-message-gap);
+	}
+}
+
+/* A selectable item can wrap in expanded lists; its minimum height follows the shared control. */
+@layer components {
+	.bao-selectable-item {
+		min-block-size: var(--bao-setting-row-height);
+		border-radius: var(--bao-menu-radius);
+		padding-inline: var(--bao-menu-padding);
+		padding-block: 0.25rem;
+		font-size: var(--bao-setting-font-size);
+	}
+	.bao-selection-panel {
+		border-radius: var(--bao-menu-radius);
+		padding: calc(var(--bao-menu-frame-padding) * 2);
 	}
 }
 
