@@ -802,25 +802,25 @@
 							{#if !readOnly}
 								<button
 									type="button"
-									class="select-none flex h-[1.6875rem] w-full cursor-pointer items-center gap-2 rounded-xl bg-transparent px-2 text-xs hover:text-base-900 dark:hover:text-base-100"
+									class="bao-menu-item bao-menu-item-compact select-none w-full cursor-pointer bg-transparent hover:text-base-900 dark:hover:text-base-100"
 									on:click={() => startCreate('file')}
 									><Plus className="size-3.5" />{$i18n.t('New File')}</button
 								>
 								<button
 									type="button"
-									class="select-none flex h-[1.6875rem] w-full cursor-pointer items-center gap-2 rounded-xl bg-transparent px-2 text-xs hover:text-base-900 dark:hover:text-base-100"
+									class="bao-menu-item bao-menu-item-compact select-none w-full cursor-pointer bg-transparent hover:text-base-900 dark:hover:text-base-100"
 									on:click={() => startCreate('directory')}
 									><Folder className="size-3.5" />{$i18n.t('New Folder')}</button
 								>
 								<button
 									type="button"
-									class="select-none flex h-[1.6875rem] w-full cursor-pointer items-center gap-2 rounded-xl bg-transparent px-2 text-xs hover:text-base-900 dark:hover:text-base-100"
+									class="bao-menu-item bao-menu-item-compact select-none w-full cursor-pointer bg-transparent hover:text-base-900 dark:hover:text-base-100"
 									on:click={() => uploadInput.click()}
 									><ArrowUpTray className="size-3.5" />{$i18n.t('Upload')}</button
 								>
 								<button
 									type="button"
-									class="select-none flex h-[1.6875rem] w-full cursor-pointer items-center gap-2 rounded-xl bg-transparent px-2 text-xs hover:text-base-900 dark:hover:text-base-100"
+									class="bao-menu-item bao-menu-item-compact select-none w-full cursor-pointer bg-transparent hover:text-base-900 dark:hover:text-base-100"
 									on:click={() => folderInput.click()}
 									><Folder className="size-3.5" />{$i18n.t('Upload Folder')}</button
 								>
