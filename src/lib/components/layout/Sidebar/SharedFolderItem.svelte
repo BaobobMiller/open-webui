@@ -79,7 +79,7 @@
 	<!-- svelte-ignore a11y-no-static-element-interactions -->
 	<div class="w-full group">
 		<button
-			class="w-full py-1 flex items-center gap-1 text-xs text-start font-normal
+			class="w-full bao-note-row bao-settings-text text-start font-normal
 				text-base-600 dark:text-base-400
 				hover:text-base-800 dark:hover:text-base-300
 				transition-colors duration-100 cursor-pointer"
@@ -100,14 +100,14 @@
 			</div>
 
 			{#if folder.owner_name}
-				<div class="shrink-0 text-[0.625rem] text-base-400 dark:text-base-600 pe-1">
+				<div class="shrink-0 bao-settings-caption text-base-400 dark:text-base-600 pe-1">
 					{folder.owner_name}
 				</div>
 			{/if}
 
 			{#if !isWritable}
 				<div
-					class="shrink-0 text-[0.625rem] text-base-400 dark:text-base-600"
+					class="shrink-0 bao-settings-caption text-base-400 dark:text-base-600"
 					title={$i18n.t('Read only')}
 				>
 					<Eye className="size-3" />
@@ -151,7 +151,7 @@
 
 				{#if hasMoreChats}
 					<button
-						class="w-full px-2 py-0.5 text-start text-[0.6875rem] text-base-400 transition hover:text-base-700 disabled:cursor-not-allowed dark:text-base-600 dark:hover:text-base-300"
+						class="w-full px-2 py-0.5 text-start bao-editor-field-description text-base-400 transition hover:text-base-700 disabled:cursor-not-allowed dark:text-base-600 dark:hover:text-base-300"
 						disabled={loading}
 						on:click={() => loadChats(true)}
 					>
@@ -172,7 +172,7 @@
 				{/if}
 
 				{#if chats.length === 0 && children.length === 0 && !hasMoreChats}
-					<div class="text-[0.6875rem] text-base-400 dark:text-base-600 py-1 px-2">
+					<div class="bao-editor-field-description text-base-400 dark:text-base-600 py-1 px-2">
 						{$i18n.t('Empty')}
 					</div>
 				{/if}
