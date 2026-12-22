@@ -1888,6 +1888,63 @@ html.high-contrast:not(.dark) .shimmer::after {
 	}
 }
 
+/* Shared field grid, editor surfaces and note presentation. */
+@layer components {
+	.bao-editor-field-grid {
+		display: grid;
+		grid-template-columns: var(--bao-setting-disclosure-label-width) minmax(0, 1fr);
+		gap: var(--bao-sibling-gap);
+	}
+	@media (min-width: 640px) {
+		.bao-editor-field-grid {
+			grid-template-columns: var(--bao-setting-disclosure-label-width-wide) minmax(0, 1fr);
+		}
+	}
+	.bao-editor-panel {
+		border-radius: calc(var(--bao-setting-control-radius) * 2);
+		border-width: var(--bao-modal-border-width);
+		border-style: solid;
+	}
+	.bao-editor-input-text { font-size: var(--bao-setting-font-size); }
+	.bao-editor-field-description { font-size: var(--bao-setting-description-size); }
+	.bao-selector-row {
+		display: flex;
+		align-items: center;
+		min-block-size: var(--bao-navigation-chat-row-height);
+		gap: var(--bao-sibling-gap);
+		border-radius: var(--bao-menu-radius);
+		padding-inline: var(--bao-menu-padding);
+		font-size: var(--bao-menu-font-size);
+	}
+	.bao-note-row {
+		display: flex;
+		align-items: center;
+		min-block-size: var(--bao-navigation-chat-row-height);
+		gap: var(--bao-sibling-gap);
+		border-radius: var(--bao-navigation-radius);
+		padding-inline: var(--bao-workspace-row-padding-inline);
+		padding-block: var(--bao-workspace-row-padding-block);
+	}
+	.bao-note-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(104px, 100%), 1fr));
+		gap: var(--bao-workspace-row-padding-block);
+		padding: var(--bao-workspace-row-padding-inline);
+	}
+	.bao-note-card {
+		border-radius: var(--bao-navigation-radius);
+		gap: calc(var(--bao-sibling-gap) / 2);
+		padding-inline: calc(var(--bao-workspace-row-padding-inline) / 2);
+		padding-block-start: var(--bao-workspace-row-padding-inline);
+		padding-block-end: var(--bao-workspace-row-padding-block);
+	}
+	.bao-message-edit {
+		border-radius: var(--bao-conversation-bubble-radius);
+		padding-inline: var(--bao-conversation-bubble-padding-inline);
+		padding-block: var(--bao-conversation-message-gap);
+	}
+}
+
 /* Workspace collections share one responsive list presentation. */
 @layer components {
 	.bao-workspace-toolbar {
