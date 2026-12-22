@@ -235,7 +235,7 @@
 </script>
 
 <form
-	class="flex h-full flex-col justify-between text-sm"
+	class="flex h-full flex-col justify-between bao-settings-page"
 	on:submit|preventDefault={async () => {
 		updateHandler();
 	}}
@@ -288,7 +288,7 @@
 					>
 						<div class="flex gap-2">
 							<button
-								class="h-7 flex-1 rounded-lg border border-dashed border-base-100/50 bg-transparent px-2 text-start text-xs text-base-500 transition-colors hover:bg-base-1000/5 hover:text-base-900 dark:border-base-0/[0.04] dark:text-base-500 dark:hover:bg-base-0/5 dark:hover:text-base-0"
+								class="h-7 flex-1 rounded-lg border border-dashed border-base-100/50 bg-transparent px-2 text-start bao-settings-text text-base-500 transition-colors hover:bg-base-1000/5 hover:text-base-900 dark:border-base-0/[0.04] dark:text-base-500 dark:hover:bg-base-0/5 dark:hover:text-base-0"
 								type="button"
 								on:click={() => {
 									document.getElementById('pipelines-upload-input')?.click();
@@ -478,7 +478,7 @@
 	</div>
 
 	{#if PIPELINES_LIST !== null && PIPELINES_LIST.length > 0}
-		<div class="flex justify-end pt-3 text-sm font-normal">
+		<div class="bao-settings-actions">
 			<AdminSettingSaveButton settings={valves} {savedConfig} labels={settingLabels} />
 		</div>
 	{/if}
