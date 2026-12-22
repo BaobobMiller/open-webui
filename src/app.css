@@ -174,6 +174,10 @@
 	--bao-modal-body-padding: var(--bao-default-modal-body-padding);
 	--bao-default-editor-button-padding: 0.625rem;
 	--bao-editor-button-padding: var(--bao-default-editor-button-padding);
+	--bao-default-settings-page-font-size: 0.875rem;
+	--bao-settings-page-font-size: var(--bao-default-settings-page-font-size);
+	--bao-default-settings-caption-size: 0.625rem;
+	--bao-settings-caption-size: var(--bao-default-settings-caption-size);
 }
 
 html {
@@ -1831,7 +1835,8 @@ html.high-contrast:not(.dark) .shimmer::after {
 		justify-content: space-between;
 		gap: var(--bao-sibling-gap);
 	}
-	.bao-editor-button {
+	.bao-editor-button,
+	.bao-action-button {
 		display: flex;
 		align-items: center;
 		block-size: var(--bao-setting-row-height);
@@ -1846,6 +1851,40 @@ html.high-contrast:not(.dark) .shimmer::after {
 		gap: calc(var(--bao-sibling-gap) / 2);
 		border-radius: calc(var(--bao-setting-control-radius) * 0.75);
 		font-size: var(--bao-setting-font-size);
+	}
+}
+
+/* Shared presentation of settings page content and controls. */
+@layer components {
+	.bao-settings-page { font-size: var(--bao-settings-page-font-size); }
+	.bao-settings-text { font-size: var(--bao-setting-font-size); }
+	.bao-settings-detail { font-size: var(--bao-setting-description-size); }
+	.bao-settings-caption { font-size: var(--bao-settings-caption-size); }
+	.bao-settings-actions {
+		display: flex;
+		justify-content: flex-end;
+		flex-shrink: 0;
+		padding-block-start: var(--bao-setting-heading-gap);
+		font-size: var(--bao-settings-page-font-size);
+		font-weight: normal;
+	}
+	.bao-settings-search {
+		@apply min-w-0 flex-1 bg-transparent text-base-700 outline-hidden placeholder:text-base-300 dark:text-base-300 dark:placeholder:text-base-700;
+		font-size: var(--bao-setting-font-size);
+		padding-block: 0.125rem;
+	}
+	.bao-settings-list-row {
+		border-radius: var(--bao-setting-control-radius);
+		min-block-size: var(--bao-setting-row-height);
+		padding-block: 0.125rem;
+		padding-inline-start: calc(var(--bao-setting-control-padding) + var(--bao-nesting-indent));
+	}
+	.bao-settings-key {
+		@apply inline-flex items-center rounded-full bg-base-100 leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400;
+		min-block-size: 1.125rem;
+		padding-inline: 0.4375rem;
+		padding-block: 0.125rem;
+		font-size: var(--bao-settings-caption-size);
 	}
 }
 
