@@ -308,6 +308,168 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"step": 1
 			}
 		]
+	},
+	{
+		"label": "Navigation",
+		"fields": [
+			{
+				"key": "navigation-font-size",
+				"label": "Sidebar text size",
+				"unit": "rem",
+				"min": 0.65,
+				"max": 1.3,
+				"step": 0.0125
+			},
+			{
+				"key": "navigation-row-height",
+				"label": "Sidebar navigation row height",
+				"unit": "rem",
+				"min": 1.5,
+				"max": 4,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-chat-row-height",
+				"label": "Conversation list row height",
+				"unit": "rem",
+				"min": 1.5,
+				"max": 4,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-section-height",
+				"label": "Sidebar section heading height",
+				"unit": "rem",
+				"min": 1.25,
+				"max": 3,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-padding-inline",
+				"label": "Navigation horizontal padding",
+				"unit": "rem",
+				"min": 0.25,
+				"max": 1.5,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-radius",
+				"label": "Navigation corner radius",
+				"unit": "rem",
+				"min": 0,
+				"max": 1.5,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-section-gap",
+				"label": "Sidebar section spacing",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-primary-gap",
+				"label": "Space below primary navigation",
+				"unit": "rem",
+				"min": 0,
+				"max": 3,
+				"step": 0.125
+			}
+		]
+	},
+	{
+		"label": "Conversation and composer",
+		"fields": [
+			{
+				"key": "conversation-width",
+				"label": "Conversation and settings content width",
+				"unit": "rem",
+				"min": 32,
+				"max": 100,
+				"step": 1
+			},
+			{
+				"key": "reading-font-size",
+				"label": "Conversation and composer text size",
+				"unit": "rem",
+				"min": 0.7,
+				"max": 1.5,
+				"step": 0.0125
+			},
+			{
+				"key": "reading-line-height",
+				"label": "Conversation line height",
+				"unit": "",
+				"min": 1.2,
+				"max": 2.5,
+				"step": 0.05
+			},
+			{
+				"key": "reading-paragraph-gap",
+				"label": "Response paragraph spacing",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "composer-paragraph-gap",
+				"label": "Composer paragraph spacing",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "conversation-message-gap",
+				"label": "Space between messages",
+				"unit": "rem",
+				"min": 0,
+				"max": 3,
+				"step": 0.125
+			},
+			{
+				"key": "conversation-message-padding",
+				"label": "Conversation horizontal padding",
+				"unit": "rem",
+				"min": 0.25,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "conversation-bubble-radius",
+				"label": "Message bubble corner radius",
+				"unit": "rem",
+				"min": 0,
+				"max": 3,
+				"step": 0.125
+			},
+			{
+				"key": "conversation-bubble-padding-inline",
+				"label": "Message bubble horizontal padding",
+				"unit": "rem",
+				"min": 0.25,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "conversation-bubble-padding-block",
+				"label": "Message bubble vertical padding",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "composer-radius",
+				"label": "Composer corner radius",
+				"unit": "rem",
+				"min": 0,
+				"max": 3,
+				"step": 0.125
+			}
+		]
 	}
 ];
 
