@@ -593,7 +593,7 @@
 	/>
 
 	<div bind:this={listElement} class="space-y-0">
-		<div class="flex h-8 flex-1 items-center w-full gap-2 pb-1">
+		<div class="bao-workspace-toolbar flex-1">
 			<div class="sr-only" aria-live="polite" aria-atomic="true">
 				{#if hasFilters && total !== null}
 					{total === 0
@@ -605,12 +605,12 @@
 			</div>
 			<!-- The same search as the Tasks and Chats lists. -->
 			<label
-				class="flex h-full min-w-0 flex-1 items-center gap-2 px-1 text-base-400 dark:text-base-500"
+				class="bao-workspace-search"
 			>
 				<Icon name="search" class="size-3.5 shrink-0" />
 				<input
 					bind:this={searchInput}
-					class="min-w-0 flex-1 bg-transparent text-[0.8125rem] text-base-800 outline-hidden placeholder:text-base-400 dark:text-base-100 dark:placeholder:text-base-500"
+					class="bao-workspace-search-input"
 					data-focus-fallback
 					bind:value={query}
 					aria-label={$i18n.t('Search Models')}
@@ -720,7 +720,7 @@
 				<!-- Previous labels retained for i18n extraction: {$i18n.t('Sort by')} -->
 				<div class="@container" id="model-list">
 					<div
-						class="grid grid-cols-[minmax(0,1fr)_9rem_8rem_9.5rem] items-center gap-x-4 px-2 @max-[48rem]:grid-cols-[minmax(0,1fr)_7rem_9.5rem] @max-[48rem]:gap-x-3 @max-[36rem]:grid-cols-[minmax(0,1fr)_auto] @max-[36rem]:gap-x-2 min-h-6 text-xs text-base-500 dark:text-base-400"
+						class="bao-workspace-list-grid bao-workspace-list-header"
 					>
 						<button
 							class="flex min-w-0 flex-1 items-center gap-1 py-0.5 text-start"
@@ -756,11 +756,11 @@
 						<span class="sr-only">{$i18n.t('Actions')}</span>
 					</div>
 
-					<div class="grid gap-y-0.5">
+					<div class="bao-workspace-list-body">
 						{#each models as model (model.id)}
 							{@const localizedModelName = resolveLocalizedModelName(model, $i18n.language)}
 							<div
-								class="grid grid-cols-[minmax(0,1fr)_9rem_8rem_9.5rem] items-center gap-x-4 px-2 @max-[48rem]:grid-cols-[minmax(0,1fr)_7rem_9.5rem] @max-[48rem]:gap-x-3 @max-[36rem]:grid-cols-[minmax(0,1fr)_auto] @max-[36rem]:gap-x-2 min-h-12 rounded-lg py-1.5 hover:bg-base-1000/[0.03] dark:hover:bg-base-0/[0.03] group text-start {model.write_access
+								class="bao-workspace-list-grid bao-workspace-list-row group {model.write_access
 									? 'cursor-pointer'
 									: ''} {model?.meta?.hidden ? 'opacity-50 dark:opacity-50' : ''}"
 								id="model-item-{model.id}"
@@ -798,12 +798,12 @@
 														{#if model.write_access}
 															<a
 																href={`/workspace/models/edit?id=${encodeURIComponent(model.id)}`}
-																class="focus-ring block truncate rounded text-[0.8125rem] leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200"
+																class="focus-ring block truncate rounded bao-workspace-list-title leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200"
 																>{localizedModelName}</a
 															>
 														{:else}
 															<span
-																class="block truncate text-[0.8125rem] leading-5 text-base-800 dark:text-base-200"
+																class="block truncate bao-workspace-list-title leading-5 text-base-800 dark:text-base-200"
 																>{localizedModelName}</span
 															>
 														{/if}
@@ -835,7 +835,7 @@
 													className="min-w-0"
 													placement="top-start"
 												>
-													<div class="truncate text-xs leading-4 text-base-500 dark:text-base-400">
+													<div class="truncate bao-workspace-list-meta leading-4 text-base-500 dark:text-base-400">
 														{(
 															resolveLocalizedModelDescription(model, $i18n.language) ?? ''
 														).trim() || $i18n.t('No description')}
@@ -846,7 +846,7 @@
 									</div>
 								</div>
 
-								<div class="@max-[48rem]:hidden min-w-0 text-xs text-base-600 dark:text-base-400">
+								<div class="@max-[48rem]:hidden min-w-0 bao-workspace-list-meta text-base-600 dark:text-base-400">
 									<ProfilePreview
 										user={model?.user ?? null}
 										side="bottom"
@@ -873,7 +873,7 @@
 										.format('LLLL')}
 									className="@max-[36rem]:hidden min-w-0"
 								>
-									<span class="text-xs leading-5 text-base-500 dark:text-base-400"
+									<span class="bao-workspace-list-meta leading-5 text-base-500 dark:text-base-400"
 										>{dayjs(model.updated_at * 1000)
 											.locale($i18n.language)
 											.fromNow()}</span
@@ -884,7 +884,7 @@
 										{#if shiftKey && model.write_access}
 											<Tooltip content={model?.meta?.hidden ? $i18n.t('Show') : $i18n.t('Hide')}>
 												<button
-													class="flex size-6 items-center justify-center rounded-lg text-base-400 transition dark:text-base-500"
+													class="bao-workspace-row-action"
 													type="button"
 													aria-label={model?.meta?.hidden ? $i18n.t('Show') : $i18n.t('Hide')}
 													on:click={(e) => {
@@ -903,7 +903,7 @@
 
 											<Tooltip content={$i18n.t('Delete')}>
 												<button
-													class="flex size-6 items-center justify-center rounded-lg text-base-400 transition dark:text-base-500"
+													class="bao-workspace-row-action"
 													type="button"
 													aria-label={$i18n.t('Delete')}
 													on:click={(e) => {
@@ -959,7 +959,7 @@
 													onClose={() => {}}
 												>
 													<div
-														class="flex size-6 items-center justify-center rounded-lg text-base-400 transition dark:text-base-500"
+														class="bao-workspace-row-action"
 													>
 														<EllipsisHorizontal className="size-4" />
 													</div>
