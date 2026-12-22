@@ -176,7 +176,7 @@
 			aria-modal="true"
 			aria-label={title !== '' ? title : $i18n.t('Confirm your action')}
 			tabindex="-1"
-			class="m-auto max-w-full w-[32rem] mx-2 bg-base-0 dark:bg-base-950 rounded-3xl max-h-[100dvh] overflow-y-auto scrollbar-hidden shadow-3xl border border-base-0 dark:border-base-900"
+			class="m-auto max-w-full bao-modal-confirm mx-2 bg-base-0 dark:bg-base-950 max-h-[100dvh] overflow-y-auto scrollbar-hidden shadow-3xl border-base-0 dark:border-base-900"
 			in:flyAndScale|global
 			on:mousedown={(e) => {
 				e.stopPropagation();
@@ -239,7 +239,7 @@
 				<div class="mt-5 flex justify-between gap-1.5">
 					{#each confirmFirst ? ['confirm', 'cancel'] : ['cancel', 'confirm'] as action (action)}
 						<button
-							class="flex h-7 w-full items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal transition disabled:opacity-60 {action ===
+							class="bao-editor-button w-full justify-center gap-1.5 font-normal transition disabled:opacity-60 {action ===
 							primaryAction
 								? 'bg-base-900 text-base-0 hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0'
 								: 'bg-base-100 hover:bg-base-100/70 text-base-800 dark:bg-base-850 dark:hover:bg-base-850/60 dark:text-base-0'}"
