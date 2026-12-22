@@ -107,7 +107,7 @@
 
 <form
 	id="tab-personalization"
-	class="flex flex-col h-full justify-between text-sm"
+	class="flex flex-col h-full justify-between bao-settings-page"
 	on:submit|preventDefault={() => {
 		dispatch('save');
 	}}
@@ -143,7 +143,7 @@
 			{#if enableMemory}
 				<div bind:this={memoryListElement}>
 					<div class="mb-1 flex items-center">
-						<div class="text-xs text-base-800 dark:text-base-200">
+						<div class="bao-settings-text text-base-800 dark:text-base-200">
 							{$i18n.t('settings.personal.personalization.savedMemories.label')}
 							{#if !loadingMemories}
 								<span class="ms-1 text-base-500 dark:text-base-400">{memories.length}</span>
@@ -173,7 +173,7 @@
 										bind:this={searchInput}
 										data-settings-search
 										data-focus-fallback
-										class="min-w-0 flex-1 bg-transparent py-0.5 text-xs text-base-700 outline-hidden placeholder:text-base-300 dark:text-base-300 dark:placeholder:text-base-700"
+										class="bao-settings-search"
 										bind:value={query}
 										aria-label={$i18n.t('Search Memories')}
 										placeholder={$i18n.t('Search Memories')}
@@ -214,7 +214,7 @@
 								<div slot="content">
 									<DropdownMenu className="min-w-[10.625rem] shadow-sm">
 										<button
-											class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-lg bg-transparent px-2 text-xs hover:text-base-900 disabled:cursor-default disabled:opacity-30 dark:hover:text-base-100"
+											class="bao-menu-item bao-menu-item-compact w-full cursor-pointer select-none bg-transparent hover:text-base-900 disabled:cursor-default disabled:opacity-30 dark:hover:text-base-100"
 											type="button"
 											on:click={() => {
 												selectedMemory = null;
@@ -226,7 +226,7 @@
 										</button>
 
 										<button
-											class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-lg bg-transparent px-2 text-xs hover:text-base-900 disabled:cursor-default disabled:opacity-30 dark:hover:text-base-100"
+											class="bao-menu-item bao-menu-item-compact w-full cursor-pointer select-none bg-transparent hover:text-base-900 disabled:cursor-default disabled:opacity-30 dark:hover:text-base-100"
 											disabled={memories.length === 0}
 											type="button"
 											on:click={() => {
@@ -244,7 +244,7 @@
 						</div>
 
 						{#if sortedMemories.length === 0}
-							<div class="min-h-16 text-[0.6875rem] text-base-500 dark:text-base-400">
+							<div class="min-h-16 bao-settings-detail text-base-500 dark:text-base-400">
 								{#if memories.length === 0}
 									{$i18n.t('settings.personal.personalization.noResultsFound.description')}
 								{:else}
@@ -265,9 +265,9 @@
 		</UserSettingSection>
 	</div>
 
-	<div class="shrink-0 flex justify-end pt-3 text-sm font-normal">
+	<div class="bao-settings-actions">
 		<button
-			class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+			class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 			type="submit"
 		>
 			{$i18n.t('Save')}
@@ -311,7 +311,7 @@
 	<div class="text-sm text-base-500 flex-1">
 		{$i18n.t('Are you sure you want to delete this memory? This action cannot be undone.')}
 		<div
-			class="mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-base-100/50 bg-base-50/40 p-2 text-xs text-base-600 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-400"
+			class="mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-base-100/50 bg-base-50/40 p-2 bao-settings-text text-base-600 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-400"
 		>
 			{selectedMemory?.content}
 		</div>
