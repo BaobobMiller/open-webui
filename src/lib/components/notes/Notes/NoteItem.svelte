@@ -115,7 +115,7 @@
 <li
 	bind:this={element}
 	data-note-item
-	class="group flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-[0.375rem] text-start transition hover:bg-base-50 focus-within:bg-base-50 dark:hover:bg-base-900 dark:focus-within:bg-base-900"
+	class="group bao-note-row w-full cursor-pointer text-start transition hover:bg-base-50 focus-within:bg-base-50 dark:hover:bg-base-900 dark:focus-within:bg-base-900"
 	draggable={!renaming}
 	on:dragstart={(event) => setNoteDragData(event, note, href)}
 	on:click={clickHandler}
@@ -132,7 +132,7 @@
 		{#if renaming}
 			<input
 				data-rename-input
-				class="min-w-0 flex-1 bg-transparent text-[0.8125rem] leading-5 text-base-900 outline-none dark:text-base-0"
+				class="min-w-0 flex-1 bg-transparent bao-workspace-list-title leading-5 text-base-900 outline-none dark:text-base-0"
 				aria-label={$i18n.t('Rename')}
 				bind:value={renameValue}
 				on:blur={saveRename}
@@ -153,7 +153,7 @@
 					data-row-link
 					{href}
 					dir="auto"
-					class="focus-ring block h-[1.25rem] truncate rounded text-[0.8125rem] leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200"
+					class="focus-ring block h-[1.25rem] truncate rounded bao-workspace-list-title leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200"
 					on:click={(event) => {
 						if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 						event.preventDefault();
@@ -166,7 +166,7 @@
 
 			{#if showFolder && folder}
 				<span
-					class="hidden max-w-28 shrink-0 truncate text-[0.6875rem] text-base-400 @md:block dark:text-base-500"
+					class="hidden max-w-28 shrink-0 truncate bao-settings-detail text-base-400 @md:block dark:text-base-500"
 					>{folder.name}</span
 				>
 			{/if}
@@ -174,7 +174,7 @@
 			{#if snippet}
 				<span
 					dir="auto"
-					class="[text-align:match-parent] hidden min-w-0 flex-1 truncate text-xs text-base-400 @lg:block dark:text-base-500"
+					class="[text-align:match-parent] hidden min-w-0 flex-1 truncate bao-workspace-list-meta text-base-400 @lg:block dark:text-base-500"
 					>{snippet}</span
 				>
 			{/if}
@@ -186,7 +186,7 @@
 			<FolderTags resourceType="notes" chat={note} {editable} {onChange} />
 		</div>
 		<div
-			class="hidden max-w-44 shrink-0 truncate text-end text-[0.6875rem] leading-5 text-base-500 dark:text-base-500 md:block"
+			class="hidden max-w-44 shrink-0 truncate text-end bao-settings-detail leading-5 text-base-500 dark:text-base-500 md:block"
 		>
 			<Tooltip
 				content={note?.user?.email ?? $i18n.t('Deleted User')}
@@ -219,7 +219,7 @@
 				content={formatDateDetails(note.updated_at / 1000000000, $i18n.language)}
 			>
 				<time
-					class="w-14 text-end text-[0.6875rem] whitespace-nowrap tabular-nums text-base-400 dark:text-base-500"
+					class="w-14 text-end bao-settings-detail whitespace-nowrap tabular-nums text-base-400 dark:text-base-500"
 					datetime={dayjs(note.updated_at / 1000000).toISOString()}
 					>{formatShortDate(note.updated_at / 1000000000, $i18n.language)}</time
 				>
