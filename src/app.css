@@ -152,6 +152,28 @@
 	--bao-workspace-meta-font-size: var(--bao-default-workspace-meta-font-size);
 	--bao-default-workspace-action-size: 1.5rem;
 	--bao-workspace-action-size: var(--bao-default-workspace-action-size);
+	--bao-default-menu-item-height: 1.6875rem;
+	--bao-menu-item-height: var(--bao-default-menu-item-height);
+	--bao-default-menu-font-size: 0.8125rem;
+	--bao-menu-font-size: var(--bao-default-menu-font-size);
+	--bao-default-menu-compact-font-size: 0.75rem;
+	--bao-menu-compact-font-size: var(--bao-default-menu-compact-font-size);
+	--bao-default-menu-radius: 0.75rem;
+	--bao-menu-radius: var(--bao-default-menu-radius);
+	--bao-default-menu-padding: 0.5rem;
+	--bao-menu-padding: var(--bao-default-menu-padding);
+	--bao-default-menu-frame-padding: 0.125rem;
+	--bao-menu-frame-padding: var(--bao-default-menu-frame-padding);
+	--bao-default-modal-confirm-width: 32rem;
+	--bao-modal-confirm-width: var(--bao-default-modal-confirm-width);
+	--bao-default-modal-content-padding: 1rem;
+	--bao-modal-content-padding: var(--bao-default-modal-content-padding);
+	--bao-default-modal-header-padding: 0.75rem;
+	--bao-modal-header-padding: var(--bao-default-modal-header-padding);
+	--bao-default-modal-body-padding: 0.75rem;
+	--bao-modal-body-padding: var(--bao-default-modal-body-padding);
+	--bao-default-editor-button-padding: 0.625rem;
+	--bao-editor-button-padding: var(--bao-default-editor-button-padding);
 }
 
 html {
@@ -1758,6 +1780,74 @@ html.high-contrast:not(.dark) .shimmer::after {
 	}
 }
 .bao-reading-text { font-size: var(--bao-reading-font-size); line-height: var(--bao-reading-line-height); }
+
+
+/* Shared dropdown, dialog interior and editor control presentation. */
+@layer components {
+	.bao-menu-item,
+	.bao-menu-frame > :is(button, a) {
+		display: flex;
+		align-items: center;
+		gap: var(--bao-sibling-gap);
+		block-size: var(--bao-menu-item-height);
+		border-radius: var(--bao-menu-radius);
+		padding-inline: var(--bao-menu-padding);
+		font-size: var(--bao-menu-font-size);
+	}
+	.bao-menu-item-compact { font-size: var(--bao-menu-compact-font-size); }
+	.bao-menu-frame,
+	.bao-menu-frame > :is(button, a) {
+		border-radius: var(--bao-menu-radius) !important;
+	}
+	.bao-menu-frame { padding: var(--bao-menu-frame-padding) !important; }
+	.bao-menu-frame > :is(button, a) {
+		inline-size: 100%;
+		padding-inline: var(--bao-menu-padding) !important;
+	}
+	.bao-menu-frame > :is(button, a):hover {
+		@apply bg-base-50/60 dark:bg-base-800/60;
+	}
+	.bao-modal-confirm {
+		inline-size: var(--bao-modal-confirm-width);
+		border-radius: var(--bao-modal-radius);
+		border-width: var(--bao-modal-border-width);
+		border-style: solid;
+	}
+	.bao-dialog-header {
+		padding-inline: var(--bao-modal-content-padding);
+		padding-block-start: var(--bao-modal-header-padding);
+	}
+	.bao-dialog-body {
+		padding-inline: var(--bao-modal-content-padding);
+		padding-block-end: var(--bao-modal-body-padding);
+	}
+	.bao-dialog-body-spaced {
+		padding-block-end: calc(var(--bao-modal-body-padding) + 0.25rem);
+	}
+	.bao-editor-toolbar {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--bao-sibling-gap);
+	}
+	.bao-editor-button {
+		display: flex;
+		align-items: center;
+		block-size: var(--bao-setting-row-height);
+		border-radius: var(--bao-setting-control-radius);
+		padding-inline: var(--bao-editor-button-padding);
+		font-size: var(--bao-setting-font-size);
+	}
+	.bao-editor-version {
+		display: flex;
+		align-items: center;
+		block-size: var(--bao-workspace-action-size);
+		gap: calc(var(--bao-sibling-gap) / 2);
+		border-radius: calc(var(--bao-setting-control-radius) * 0.75);
+		font-size: var(--bao-setting-font-size);
+	}
+}
 
 /* Workspace collections share one responsive list presentation. */
 @layer components {
