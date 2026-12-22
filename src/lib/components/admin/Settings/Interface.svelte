@@ -3,6 +3,7 @@
 	import { v4 as uuidv4 } from 'uuid';
 
 	import { getBackendConfig } from '$lib/apis';
+	import { getUserSettings } from '$lib/apis/users';
 	import { getAdminConfig, updateAdminConfig } from '$lib/apis/auths';
 	import { setBanners, setInterfaceVisibility } from '$lib/apis/configs';
 	import InterfaceSettings from '$lib/components/common/InterfaceSettings.svelte';
@@ -10,7 +11,7 @@
 	import LanguageModeSelect from '$lib/components/common/LanguageModeSelect.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import Plus from '$lib/components/icons/Plus.svelte';
-	import { banners as _banners, config } from '$lib/stores';
+	import { banners as _banners, config, settings as userUiSettings } from '$lib/stores';
 	import type { Banner } from '$lib/types';
 	import { getChangedKeys } from '$lib/utils';
 	import type { Visibility } from '$lib/utils/ui-visibility';
@@ -95,6 +96,15 @@
 			await updateI18n(res.I18N ?? cleaned);
 			_banners.set(await setBanners(getAccessToken(), banners));
 			await config.set(await getBackendConfig());
+			if (JSON.stringify(savedConfig?.DEFAULT_INTERFACE_SETTINGS?.presentation ?? null) !== JSON.stringify(defaultInterfaceSettings.presentation ?? null)) {
+				const effective = await getUserSettings(getAccessToken()).catch((error) => {
+					console.error(error);
+					return null;
+				});
+				if (effective) {
+					userUiSettings.update((current) => ({ ...current, presentation: effective.ui?.presentation }));
+				}
+			}
 			await tick();
 			savedConfig = structuredClone(settings);
 			saveHandler();
