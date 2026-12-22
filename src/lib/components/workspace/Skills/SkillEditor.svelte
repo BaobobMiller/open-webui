@@ -390,7 +390,7 @@
 						/>
 					{/if}
 				{:else}
-					<span class="rounded-lg bg-base-100 px-2 py-1 text-xs text-base-500 dark:bg-base-850">
+					<span class="rounded-lg bg-base-100 px-2 py-1 bao-editor-input-text text-base-500 dark:bg-base-850">
 						{$i18n.t('Read Only')}
 					</span>
 				{/if}
@@ -410,7 +410,7 @@
 				/>
 			</Tooltip>
 
-			<div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500">
+			<div class="mt-0.5 flex min-w-0 items-center gap-2 bao-editor-input-text text-base-500">
 				<Tooltip
 					className="flex min-w-0 flex-1 items-center"
 					content={$i18n.t('e.g. Step-by-step instructions for code reviews')}
@@ -453,7 +453,7 @@
 
 		{#if conflict}<div
 				role="alert"
-				class="flex flex-wrap gap-3 bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100"
+				class="flex flex-wrap gap-3 bg-amber-50 p-3 bao-editor-input-text text-amber-900 dark:bg-amber-950 dark:text-amber-100"
 			>
 				<span>{$i18n.t('This skill has a newer version. Your draft is preserved.')}</span><button
 					type="button"
@@ -464,7 +464,7 @@
 				>
 			</div>{/if}
 		<div
-			class="min-h-0 flex-1 overflow-hidden rounded-2xl border border-base-100/50 bg-base-50/60 dark:border-base-0/[0.025] dark:bg-base-0/[0.03]"
+			class="min-h-0 flex-1 overflow-hidden bao-editor-panel border-base-100/50 bg-base-50/60 dark:border-base-0/[0.025] dark:bg-base-0/[0.03]"
 		>
 			{#if historyDiff}
 				<VersionDiff
@@ -514,7 +514,7 @@
 								>
 									<button
 										type="button"
-										class="flex h-7 max-w-full items-center gap-2 rounded-lg bg-transparent px-2 text-xs text-base-500 transition hover:text-base-900 dark:hover:text-base-100"
+										class="flex h-7 max-w-full items-center gap-2 rounded-lg bg-transparent px-2 bao-editor-input-text text-base-500 transition hover:text-base-900 dark:hover:text-base-100"
 									>
 										<span class="truncate"
 											>{historical
@@ -543,7 +543,7 @@
 												<hr class="border-base-100 dark:border-base-800" />
 											{/if}
 											{#if historyLoading}
-												<div class="flex items-center gap-2 px-2 py-2 text-xs text-base-500">
+												<div class="flex items-center gap-2 px-2 py-2 bao-editor-input-text text-base-500">
 													<Spinner className="size-3" />{$i18n.t('Loading...')}
 												</div>
 											{:else if historyError}
@@ -564,7 +564,7 @@
 													/>
 												{:else}
 													{#if historyPage > 1}
-														<div class="px-2 py-2 text-xs text-base-500">
+														<div class="px-2 py-2 bao-editor-input-text text-base-500">
 															{$i18n.t('No more versions')}
 														</div>
 													{/if}
@@ -572,7 +572,7 @@
 											{/if}
 											{#if historyPage > 1 || history.length === 20}
 												<hr class="border-base-100 dark:border-base-800" />
-												<div class="flex justify-between px-2 py-1 text-xs">
+												<div class="flex justify-between px-2 py-1 bao-editor-input-text">
 													<button
 														type="button"
 														disabled={historyLoading || historyPage === 1}
@@ -615,7 +615,7 @@
 
 		{#if historical}
 			<div
-				class="flex w-full shrink-0 flex-wrap items-center gap-2 px-1 py-2 text-xs text-base-500"
+				class="flex w-full shrink-0 flex-wrap items-center gap-2 px-1 py-2 bao-editor-input-text text-base-500"
 			>
 				<span class="me-auto">{$i18n.t('Read Only')}</span>
 				<div class="ms-auto flex flex-wrap justify-end gap-2">
@@ -640,7 +640,7 @@
 		{#if !readOnly}
 			<div class="flex shrink-0 justify-end gap-3 py-2">
 				<input
-					class="min-w-0 flex-1 bg-transparent px-2 text-xs outline-hidden"
+					class="min-w-0 flex-1 bg-transparent px-2 bao-editor-input-text outline-hidden"
 					placeholder={$i18n.t('Describe this change')}
 					aria-label={$i18n.t('Commit message')}
 					bind:value={commitMessage}
