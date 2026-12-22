@@ -887,7 +887,7 @@
 
 {#if models !== null}
 	{#if selectedModelId === null}
-		<div class="flex h-full min-h-0 flex-col text-sm">
+		<div class="flex h-full min-h-0 flex-col bao-settings-page">
 			{#if $user?.role === 'admin'}
 				<input
 					id="models-import-input"
@@ -941,7 +941,7 @@
 						<input
 							bind:this={searchInput}
 							data-settings-search
-							class="min-w-0 flex-1 bg-transparent py-0.5 text-xs text-base-700 outline-hidden placeholder:text-base-300 dark:text-base-300 dark:placeholder:text-base-700"
+							class="bao-settings-search"
 							bind:value={searchValue}
 							placeholder={$i18n.t('Search Models')}
 							aria-label={$i18n.t('Search Models')}
@@ -1015,7 +1015,7 @@
 								<DropdownMenu className="min-w-[10.625rem] shadow-sm">
 									{#if $user?.role === 'admin'}
 										<button
-											class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
+											class="bao-menu-item w-full cursor-pointer select-none bg-transparent disabled:pointer-events-none disabled:opacity-40 hover:text-base-900 dark:hover:text-base-100"
 											type="button"
 											disabled={modelsImportInProgress}
 											on:click={() => {
@@ -1029,7 +1029,7 @@
 										</button>
 
 										<button
-											class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+											class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 											type="button"
 											on:click={() => {
 												downloadModels(
@@ -1047,7 +1047,7 @@
 									{/if}
 
 									<button
-										class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+										class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 										type="button"
 										on:click={() => {
 											showManageModal = true;
@@ -1060,7 +1060,7 @@
 									</button>
 
 									<button
-										class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+										class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 										type="button"
 										on:click={() => {
 											showResetModal = true;
@@ -1075,7 +1075,7 @@
 									<hr class="mx-1 my-0.5 border-base-100 dark:border-base-800" />
 
 									<button
-										class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+										class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 										type="button"
 										on:click={() => {
 											setModelsActive(filteredModels, true);
@@ -1088,7 +1088,7 @@
 									</button>
 
 									<button
-										class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+										class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 										type="button"
 										on:click={() => {
 											setModelsActive(filteredModels, false);
@@ -1103,7 +1103,7 @@
 									<hr class="mx-1 my-0.5 border-base-100 dark:border-base-800" />
 
 									<button
-										class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+										class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 										type="button"
 										on:click={() => {
 											setModelsHidden(filteredModels, false).then(() =>
@@ -1118,7 +1118,7 @@
 									</button>
 
 									<button
-										class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+										class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 										type="button"
 										on:click={() => {
 											setModelsHidden(filteredModels, true).then(() =>
@@ -1138,16 +1138,16 @@
 				</div>
 
 				<div
-					class="my-0.5 flex-1 space-y-px {filteredModels.length > 0
-						? 'min-h-32 overflow-y-auto scrollbar-hover pe-1.5'
-						: 'min-h-0 overflow-hidden'}"
+					class="my-0.5 space-y-px {filteredModels.length > 0
+						? 'min-h-32 shrink-0'
+						: 'min-h-0 flex-1 overflow-hidden'}"
 					id="model-list"
 					bind:this={modelListElement}
 				>
 					{#if filteredModels.length > 0}
 						{#each filteredModels as model, modelIdx (`${model.id}-${modelIdx}`)}
 							<div
-								class="group/setting-row flex cursor-pointer transition w-full py-0.5 ps-3.5 rounded-lg hover:bg-base-50/70 dark:hover:bg-base-850/50 {selectedModelIds.has(
+								class="group/setting-row bao-settings-list-row flex cursor-pointer transition w-full hover:bg-base-50/70 dark:hover:bg-base-850/50 {selectedModelIds.has(
 									model.id
 								)
 									? 'bg-base-50/70 dark:bg-base-850/50'
@@ -1239,7 +1239,7 @@
 											className="min-w-0 flex-1"
 											placement="top-start"
 										>
-											<div class="flex min-w-0 items-center gap-1.5 text-xs font-normal leading-4">
+											<div class="flex min-w-0 items-center gap-1.5 bao-settings-text font-normal leading-4">
 												<span
 													class="min-w-0 truncate text-base-800 dark:text-base-200 transition-colors duration-150 group-hover/setting-row:text-base-900 group-focus-within/setting-row:text-base-900 dark:group-hover/setting-row:text-white dark:group-focus-within/setting-row:text-white"
 													>{model.name}</span
@@ -1255,7 +1255,7 @@
 
 												{#if defaultModelIdSet.has(model.id)}
 													<span
-														class="shrink-0 text-[0.6875rem] font-normal leading-4 text-base-500 dark:text-base-400"
+														class="shrink-0 bao-settings-detail font-normal leading-4 text-base-500 dark:text-base-400"
 													>
 														{$i18n.t('Selected')}
 													</span>
@@ -1263,7 +1263,7 @@
 
 												{#if defaultPinnedModelIdSet.has(model.id)}
 													<span
-														class="shrink-0 text-[0.6875rem] font-normal leading-4 text-base-500 dark:text-base-400"
+														class="shrink-0 bao-settings-detail font-normal leading-4 text-base-500 dark:text-base-400"
 													>
 														{$i18n.t('Pinned')}
 													</span>
@@ -1368,7 +1368,7 @@
 								<div class="mb-1 text-sm text-base-700 dark:text-base-300">
 									{$i18n.t('No models found')}
 								</div>
-								<div class=" text-base-500 text-center text-xs">
+								<div class=" text-base-500 text-center bao-settings-text">
 									{$i18n.t('Try adjusting your search or filter to find what you are looking for.')}
 								</div>
 							</div>
@@ -1386,7 +1386,7 @@
 							>
 								<span
 									role="status"
-									class="flex-1 truncate text-[0.6875rem] font-normal text-base-600 dark:text-base-400"
+									class="flex-1 truncate bao-settings-detail font-normal text-base-600 dark:text-base-400"
 									>{$i18n.t('{{count}} selected', { count: selectedModelIds.size })}</span
 								>
 								{#each selectionActions as action (action.label)}
@@ -1433,7 +1433,7 @@
 													content={$i18n.t('settings.admin.connections.refreshModels.label')}
 												>
 													<button
-														class="flex size-6 items-center justify-center rounded-lg text-base-400 transition-colors hover:bg-base-1000/5 hover:text-base-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-base-600 dark:hover:bg-base-0/5 dark:hover:text-base-300"
+														class="bao-workspace-row-action transition-colors hover:bg-base-1000/5 hover:text-base-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-base-600 dark:hover:bg-base-0/5 dark:hover:text-base-300"
 														type="button"
 														disabled={modelListRefreshing}
 														on:click={refreshModelListHandler}
@@ -1463,9 +1463,9 @@
 					{/if}
 				</div>
 
-				<div class="flex justify-end pt-3 text-sm font-normal">
+				<div class="bao-settings-actions">
 					<button
-						class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0 disabled:cursor-not-allowed"
+						class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0 disabled:cursor-not-allowed"
 						type="button"
 						disabled={(!modelOrderDirty && !modelDefaultsDirty) ||
 							savingModelOrder ||
