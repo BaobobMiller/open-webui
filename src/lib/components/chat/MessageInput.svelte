@@ -2075,7 +2075,7 @@
 			<div
 				class="flex flex-col px-3 {($settings?.widescreenMode ?? null)
 					? 'max-w-full'
-					: 'max-w-[58rem]'} w-full"
+					: 'bao-conversation-width'} w-full"
 			>
 				<div class="relative">
 					{#if typingUsers.length > 0}
@@ -2128,7 +2128,7 @@
 			<div
 				class="{($settings?.widescreenMode ?? null)
 					? 'max-w-full'
-					: 'max-w-[58rem]'} px-2 mx-auto inset-x-0"
+					: 'bao-conversation-width'} px-2 mx-auto inset-x-0"
 			>
 				<div class="">
 					<input
@@ -2293,7 +2293,7 @@
 							id={inputId === 'chat-input' ? 'message-input-container' : `${inputId}-wrapper`}
 							data-composer-id={inputId}
 							inert={disabled && !isActive}
-							class="flex-1 flex flex-col relative w-full shadow-[0_6px_24px_-4px_rgba(0,0,0,0.1)] rounded-3xl border {$temporary
+							class="flex-1 flex flex-col relative w-full shadow-[0_6px_24px_-4px_rgba(0,0,0,0.1)] bao-composer border {$temporary
 								? 'border-dashed border-base-300/70 dark:border-base-700/70'
 								: ' border-base-200/60 dark:border-base-800/40'} {($settings?.highContrastMode ??
 							false)
