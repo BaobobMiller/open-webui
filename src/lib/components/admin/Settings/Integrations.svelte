@@ -294,7 +294,7 @@
 {/if}
 
 <form
-	class="flex h-full flex-col justify-between text-sm"
+	class="flex h-full flex-col justify-between bao-settings-page"
 	on:submit|preventDefault={() => {
 		updateHandler();
 	}}
@@ -326,7 +326,7 @@
 								className="w-fit"
 							>
 								<div
-									class="text-xs text-base-800 dark:text-base-200 underline decoration-dotted decoration-base-400/70 underline-offset-4 dark:decoration-base-500 cursor-help"
+									class="bao-settings-text text-base-800 dark:text-base-200 underline decoration-dotted decoration-base-400/70 underline-offset-4 dark:decoration-base-500 cursor-help"
 								>
 									{$i18n.t('settings.admin.integrations.connectors.label')}
 								</div>
@@ -337,7 +337,7 @@
 									aria-label={$i18n.t('settings.admin.integrations.addConnection.label')}
 									title={$i18n.t('settings.admin.integrations.addConnection.label')}
 									disabled={servers === null}
-									class="flex size-6 items-center justify-center rounded-lg text-base-400 transition-colors hover:bg-base-1000/5 hover:text-base-900 aria-expanded:bg-base-1000/5 aria-expanded:text-base-900 disabled:opacity-50 disabled:pointer-events-none dark:text-base-600 dark:hover:bg-base-0/5 dark:hover:text-base-0 dark:aria-expanded:bg-base-0/5 dark:aria-expanded:text-base-0"
+									class="bao-workspace-row-action transition-colors hover:bg-base-1000/5 hover:text-base-900 aria-expanded:bg-base-1000/5 aria-expanded:text-base-900 disabled:opacity-50 disabled:pointer-events-none dark:text-base-600 dark:hover:bg-base-0/5 dark:hover:text-base-0 dark:aria-expanded:bg-base-0/5 dark:aria-expanded:text-base-0"
 									type="button"
 								>
 									<Plus />
@@ -347,7 +347,7 @@
 									<DropdownMenu className="min-w-[10.625rem] shadow-sm">
 										{#if !$config?.features?.offline_mode}
 											<button
-												class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+												class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 												type="button"
 												on:click={() => (showConnectorCatalogModal = true)}
 											>
@@ -357,7 +357,7 @@
 											<hr class="mx-1 my-0.5 border-base-50/30 dark:border-base-800/30" />
 										{/if}
 										<button
-											class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+											class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 											type="button"
 											on:click={() => {
 												catalogConnector = null;
@@ -369,7 +369,7 @@
 											{$i18n.t('settings.admin.integrations.mcp.label')}
 										</button>
 										<button
-											class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
+											class="bao-menu-item w-full cursor-pointer select-none bg-transparent hover:text-base-900 dark:hover:text-base-100"
 											type="button"
 											on:click={() => {
 												catalogConnector = null;
@@ -401,7 +401,7 @@
 						</div>
 
 						{#if (servers ?? []).length === 0}
-							<div class="text-[0.6875rem] text-base-500 dark:text-base-400">
+							<div class="bao-settings-detail text-base-500 dark:text-base-400">
 								{servers === null
 									? $i18n.t('Failed to load connections')
 									: $i18n.t('No connectors configured.')}
@@ -413,7 +413,7 @@
 				<AdminSettingSection title={$i18n.t('settings.admin.integrations.sections.machines.title')}>
 					<div>
 						<div class="mb-2 flex items-center justify-between">
-							<div class="flex items-center gap-1.5 text-xs text-base-800 dark:text-base-200">
+							<div class="flex items-center gap-1.5 bao-settings-text text-base-800 dark:text-base-200">
 								<Tooltip
 									content={$i18n.t(
 										'Machines run Open Terminal. Admins and users granted access can browse files and use terminal tools on them.'
@@ -442,7 +442,7 @@
 								<button
 									aria-label={$i18n.t('Add Machine')}
 									disabled={machineConnections === null}
-									class="flex size-6 items-center justify-center rounded-lg text-base-400 transition-colors hover:bg-base-1000/5 hover:text-base-900 disabled:opacity-50 disabled:pointer-events-none dark:text-base-600 dark:hover:bg-base-0/5 dark:hover:text-base-0"
+									class="bao-workspace-row-action transition-colors hover:bg-base-1000/5 hover:text-base-900 disabled:opacity-50 disabled:pointer-events-none dark:text-base-600 dark:hover:bg-base-0/5 dark:hover:text-base-0"
 									on:click={() => {
 										editMachineIdx = null;
 										showAddMachineModal = true;
@@ -478,7 +478,7 @@
 														editMachineIdx = idx;
 														showAddMachineModal = true;
 													}}
-													class="outline-hidden w-full min-w-0 truncate text-start cursor-pointer bg-transparent text-xs text-base-800 dark:text-base-200 transition-colors duration-150 group-hover/setting-row:text-base-900 group-focus-within/setting-row:text-base-900 dark:group-hover/setting-row:text-white dark:group-focus-within/setting-row:text-white"
+													class="outline-hidden w-full min-w-0 truncate text-start cursor-pointer bg-transparent bao-settings-text text-base-800 dark:text-base-200 transition-colors duration-150 group-hover/setting-row:text-base-900 group-focus-within/setting-row:text-base-900 dark:group-hover/setting-row:text-white dark:group-focus-within/setting-row:text-white"
 												>
 													{connection.name ||
 														(connection.local ? $i18n.t('Local') : connection.url) ||
@@ -493,7 +493,7 @@
 											<Tooltip content={$i18n.t('New machine')}>
 												<button
 													aria-label={`${$i18n.t('New machine')}: ${server.name}`}
-													class="flex size-6 items-center justify-center rounded-lg text-base-400 transition-colors hover:bg-base-1000/5 hover:text-base-900 dark:text-base-600 dark:hover:bg-base-0/5 dark:hover:text-base-0"
+													class="bao-workspace-row-action transition-colors hover:bg-base-1000/5 hover:text-base-900 dark:text-base-600 dark:hover:bg-base-0/5 dark:hover:text-base-0"
 													on:click={() => openMachine(server)}
 													type="button"
 												>
@@ -544,7 +544,7 @@
 											<button
 												type="button"
 												on:click={() => openMachine(server, machine.id)}
-												class="flex-1 outline-hidden min-w-0 truncate text-start cursor-pointer bg-transparent text-xs text-base-800 dark:text-base-200 transition-colors duration-150 group-hover/setting-row:text-base-900 group-focus-within/setting-row:text-base-900 dark:group-hover/setting-row:text-white dark:group-focus-within/setting-row:text-white"
+												class="flex-1 outline-hidden min-w-0 truncate text-start cursor-pointer bg-transparent bao-settings-text text-base-800 dark:text-base-200 transition-colors duration-150 group-hover/setting-row:text-base-900 group-focus-within/setting-row:text-base-900 dark:group-hover/setting-row:text-white dark:group-focus-within/setting-row:text-white"
 											>
 												{machine.name}
 											</button>
@@ -566,7 +566,7 @@
 						</div>
 
 						{#if (machineConnections ?? []).length === 0}
-							<div class="text-[0.6875rem] text-base-500 dark:text-base-400">
+							<div class="bao-settings-detail text-base-500 dark:text-base-400">
 								{machineConnections === null
 									? $i18n.t('Failed to load machines')
 									: $i18n.t('No machines configured.')}
@@ -586,9 +586,9 @@
 		</div>
 	</div>
 
-	<div class="flex justify-end pt-3 text-sm font-normal">
+	<div class="bao-settings-actions">
 		<button
-			class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+			class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 			type="submit"
 			disabled={!loaded || servers === null}
 		>
