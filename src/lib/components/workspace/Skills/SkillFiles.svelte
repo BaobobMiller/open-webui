@@ -640,7 +640,7 @@
 	<div
 		class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-base-0 dark:bg-base-900"
 	>
-		<div class="flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs">
+		<div class="flex shrink-0 items-center gap-1 px-2.5 py-1.5 bao-editor-input-text">
 			{#if $mobile}
 				<button
 					type="button"
@@ -685,7 +685,7 @@
 			>
 		</div>
 		{#if loadError}<p role="alert" class="p-3 text-red-500">{loadError}</p>
-		{:else if loading}<p class="p-3 text-xs">{$i18n.t('Loading...')}</p>
+		{:else if loading}<p class="p-3 bao-editor-input-text">{$i18n.t('Loading...')}</p>
 		{:else if objectUrl}
 			{#if /\.(png|jpe?g|gif|webp|avif)$/i.test(selected)}<img
 					src={objectUrl}
@@ -698,7 +698,7 @@
 					sandbox=""
 					class="min-h-0 flex-1"
 				></iframe>
-			{:else}<p class="p-3 text-xs text-base-500">
+			{:else}<p class="p-3 bao-editor-input-text text-base-500">
 					{$i18n.t('Binary file. Download to open.')}
 				</p>{/if}
 		{:else if preview}
@@ -746,7 +746,7 @@
 			<input
 				bind:this={newNameInput}
 				bind:value={newName}
-				class="min-w-0 flex-1 bg-transparent py-0.5 text-xs outline-hidden"
+				class="min-w-0 flex-1 bg-transparent py-0.5 bao-editor-input-text outline-hidden"
 				placeholder={creating === 'file' ? $i18n.t('File name') : $i18n.t('Folder name')}
 				aria-label={creating === 'file' ? $i18n.t('File name') : $i18n.t('Folder name')}
 				on:keydown={(event) => {
@@ -838,7 +838,7 @@
 					<button
 						type="button"
 						aria-label={$i18n.t('New File')}
-						class="px-1 py-1.5 rounded-xl bg-transparent transition text-xs flex items-center text-base-500 hover:text-base-900 dark:hover:text-base-100"
+						class="px-1 py-1.5 rounded-xl bg-transparent transition bao-editor-input-text flex items-center text-base-500 hover:text-base-900 dark:hover:text-base-100"
 						on:click={() => startCreate('file')}
 					>
 						<svg
@@ -857,11 +857,11 @@
 			{/if}
 		</div>
 		{#if $mobile && !showFileDrawer && loadError}
-			<p role="alert" class="p-3 text-xs text-red-500">{loadError}</p>
+			<p role="alert" class="p-3 bao-editor-input-text text-red-500">{loadError}</p>
 		{/if}
 		{#if selectedPaths.size && !readOnly}<button
 				type="button"
-				class="px-2 text-xs"
+				class="px-2 bao-editor-input-text"
 				on:click={() =>
 					ask($i18n.t('Delete selected files?'), false, () => {
 						selectedPaths.forEach(remove);
@@ -908,7 +908,7 @@
 				{/if}
 			{/each}
 		</ul>
-		{#if !rows.length}<p class="p-3 text-xs text-base-500">
+		{#if !rows.length}<p class="p-3 bao-editor-input-text text-base-500">
 				{$i18n.t('Empty folders are saved when they contain files.')}
 			</p>{/if}
 	</div>
