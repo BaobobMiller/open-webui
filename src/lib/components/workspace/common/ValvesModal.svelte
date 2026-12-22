@@ -160,7 +160,7 @@
 
 <Modal ariaLabel={$i18n.t('Valves')} size="sm" bind:show>
 	<div>
-		<div class="flex justify-between dark:text-base-100 px-4 pt-3 pb-1">
+		<div class="flex justify-between dark:text-base-100 bao-dialog-header pb-1">
 			<div class="self-center text-sm font-medium">{$i18n.t('Valves')}</div>
 			<button
 				aria-label={$i18n.t('Close')}
@@ -173,7 +173,7 @@
 			</button>
 		</div>
 
-		<div class="flex flex-col md:flex-row w-full px-4 pb-3 md:space-x-4 dark:text-base-200">
+		<div class="flex flex-col md:flex-row w-full bao-dialog-body md:space-x-4 dark:text-base-200">
 			<div class=" flex flex-col w-full sm:flex-row sm:justify-center sm:space-x-6">
 				<form
 					class="flex flex-col w-full"
