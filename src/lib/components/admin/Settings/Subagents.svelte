@@ -111,7 +111,7 @@
 	};
 </script>
 
-<form class="flex h-full flex-col justify-between text-sm" on:submit|preventDefault={save}>
+<form class="flex h-full flex-col justify-between bao-settings-page" on:submit|preventDefault={save}>
 	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 		{#if loading}
 			<div class="flex justify-center py-8"><Spinner className="size-5" /></div>
@@ -136,7 +136,7 @@
 							{#if modelIds.length}
 								<button
 									type="button"
-									class="shrink-0 whitespace-nowrap text-xs text-base-500 hover:text-base-700 dark:hover:text-base-300"
+									class="shrink-0 whitespace-nowrap bao-settings-text text-base-500 hover:text-base-700 dark:hover:text-base-300"
 									on:click={() => {
 										modelIds = [];
 									}}
@@ -252,7 +252,7 @@
 	</div>
 
 	{#if !loading}
-		<div class="flex justify-end pt-3 text-sm font-normal">
+		<div class="bao-settings-actions">
 			<AdminSettingSaveButton {settings} {savedConfig} labels={settingLabels} disabled={saving} />
 		</div>
 	{/if}
