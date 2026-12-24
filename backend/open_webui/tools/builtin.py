@@ -4325,31 +4325,54 @@ async def update_skill_files(
 
 async def search_tools(
     query: str,
-    count: int = 5,
     __metadata__: dict = None,
     __request__: Request = None,
     __user__: dict = None,
 ) -> str:
     """
-    Discover available tools by capability and return their full definitions.
-    Pass the exact tool name when you already know it.
-    Invoke results with call_tool(calls=[{"tool_name": "exact_name", "params": "{}"}, ...]).
-    Each params value is a JSON-encoded object matching that tool's parameters.
-    Batch independent calls together. Do not call deferred tools directly by name.
+    Use search_tools to find relevant tools; use learn_tool_usage for their complete usage instructions.
 
-    :param query: Keywords describing the capability you need (e.g. "jira create issue"), or an exact tool name
-    :param count: Maximum number of results to return (default: 5, max: 20)
-    :return: JSON with the definitions of the matching tools, which can then be invoked through call_tool
+    Purpose: Discover available tools and identify those capable of performing a particular task.
+
+    Basic usage: Select the search method appropriate to your objective:
+
+    1. List all available tools -
+       Use "*" to retrieve a complete list of available tools. {"query": "*"}
+
+    2. Keyword Search -
+       Enter keywords describing the functionality you require. {"query": "web search"} Matching tools are returned in order of relevance without truncation.
+
+    3. Name Search -
+       Enter the complete name of the tool. {"query": "search_web"} OR Use "*" to represent any number of characters in a tool's name.
+       Find names beginning with "search": {"query": "search*"}
+       Find names containing "web": {"query": "*web*"}
+
+    Parameters:
+        query: Required string. Keywords, exact tool name or wildcard name pattern.
+
+    Each result contains:
+        name: The exact name of the tool.
+        description: An abbreviated description of its functionality.
+        deferred: true - Execute using call_tool/false - Execute the tool directly.
+
+    Operational tool chain:
+        search_tools : Locate appropriate tools as needed.
+        learn_tool_usage : Retrieve complete descriptions and usage instructions using the exact names of tools.
+        call_tool : Execute deferred tools according to their instructions, or call non-deferred tools directly.
+    :param query: Keywords, exact tool name or wildcard name pattern.
     """
-    from open_webui.utils.tool_search import ToolSearchError, rank_deferred_tools
+    from open_webui.utils.tool_search import (
+        ToolSearchError, available_tool_specs, rank_deferred_tools, summarize_tool_matches,
+    )
 
-    tools = __metadata__['tools']
-    candidates = {name: tools[name]['spec'] for name in __metadata__['deferred_tools']}
+    metadata = __metadata__ or {}
+    candidates = available_tool_specs(metadata)
+    if not query or not query.strip():
+        return JSONCodec.dumps({'tools': [], 'message': 'Use a nonempty query or "*" to list all available tools.'})
     try:
         matches = await rank_deferred_tools(
             query,
             candidates,
-            count,
             request=__request__,
             user=UserModel(**__user__) if __user__ else None,
         )
@@ -4357,9 +4380,51 @@ async def search_tools(
         return JSONCodec.dumps({'error': str(error)})
     if not matches:
         return JSONCodec.dumps(
-            {'tools': [], 'message': 'No matching tools found. Try different keywords or the exact tool name.'}
+            {'tools': [], 'message': 'No matching tools found. Try different keywords or a name wildcard.'}
         )
-    return JSONCodec.dumps({'tools': [candidates[name] for name in matches]})
+    return JSONCodec.dumps({'tools': summarize_tool_matches(matches, candidates, set(metadata.get('deferred_tools') or []))})
+
+
+async def learn_tool_usage(
+    tool_names: list[str],
+    __metadata__: dict = None,
+) -> str:
+    """
+    Use to retrieve complete usage instructions for one or more tools.
+
+    Purpose: Retrieve complete tool descriptions, operational instructions and parameter definitions without executing the tools.
+
+    Basic usage:
+
+    1. Retrieve instructions for a single tool -
+       {"tool_names": ["search_web"]}
+
+    2. Retrieve instructions for multiple tools -
+       {"tool_names": ["search_web", "fetch_url"]}
+
+    Each result contains:
+        name: The exact name of the tool.
+        description: The complete description and usage instructions.
+        parameters: The tool's parameter definitions.
+        deferred: true - Execute using call_tool/false - Execute the tool directly.
+
+    Parameters:
+        tool_names: Required array of strings. One or more exact tool names.
+
+    Unavailable tool names are returned separately.
+
+    Operational tool chain:
+        search_tools : Locate appropriate tools as needed.
+        learn_tool_usage : Retrieve complete descriptions and usage instructions using the exact names of tools.
+        call_tool : Execute deferred tools according to their instructions, or call non-deferred tools directly.
+    :param tool_names: One or more exact tool names.
+    """
+    from open_webui.utils.tool_search import available_tool_specs, learn_tool_definitions
+
+    metadata = __metadata__ or {}
+    return JSONCodec.dumps(
+        learn_tool_definitions(tool_names, available_tool_specs(metadata), set(metadata.get('deferred_tools') or []))
+    )
 
 
 # To-do tools
