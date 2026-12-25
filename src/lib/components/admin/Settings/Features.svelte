@@ -108,6 +108,7 @@
 		CONTEXT_COMPACTION_PROMPT_TEMPLATE: $i18n.t(
 			'settings.admin.interface.contextCompactionPrompt.label'
 		),
+		SHOW_ALL_TOOL_CALLS: $i18n.t('settings.admin.interface.showAllToolCalls.label'),
 		ENABLE_TOOL_CALL_LABELS: $i18n.t('settings.admin.interface.toolCallLabels.label'),
 		ENABLE_TOOL_PERMISSIONS: $i18n.t('settings.admin.interface.toolPermissions.label'),
 		ENABLE_TOOL_PERMISSIONS_AUTO: $i18n.t('settings.admin.interface.toolPermissionsAuto.label'),
@@ -703,6 +704,14 @@
 					</AdminSettingRow>
 					</div>
 				{/if}
+				<AdminSettingRow
+					label={$i18n.t('settings.admin.interface.showAllToolCalls.label')}
+					description={$i18n.t('settings.admin.interface.showAllToolCalls.description')}
+					let:labelId
+				>
+					<Switch bind:state={chatConfig.SHOW_ALL_TOOL_CALLS} ariaLabelledbyId={labelId} />
+				</AdminSettingRow>
+
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.interface.toolCallLabels.label')}
 					description={$i18n.t('settings.admin.interface.toolCallLabels.description')}

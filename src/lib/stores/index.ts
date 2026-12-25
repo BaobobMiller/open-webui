@@ -693,6 +693,7 @@ type Config = {
 		auto_redirect?: boolean;
 	};
 	ui?: {
+		show_all_tool_calls?: boolean;
 		default_interface_settings?: Record<string, unknown>;
 		visibility?: Visibility;
 		pending_user_overlay_title?: string;

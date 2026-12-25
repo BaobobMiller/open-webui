@@ -505,7 +505,10 @@ export function isHiddenToolCall(item: OutputItem): boolean {
 	);
 }
 
-export function buildOutputDisplayItems(output: OutputItem[] = []): OutputDisplayItem[] {
+export function buildOutputDisplayItems(
+	output: OutputItem[] = [],
+	showAllToolCalls = false
+): OutputDisplayItem[] {
 	const displayItems: OutputDisplayItem[] = [];
 	const currentDetailTokens: OutputDetailToken[] = [];
 	const toolOutputByCallId: Record<string, OutputItem> = {};
@@ -550,13 +553,13 @@ export function buildOutputDisplayItems(output: OutputItem[] = []): OutputDispla
 			displayItems.push({ type: 'visualization', id: `visualization:${call.call_id}`, call });
 		}
 
-		if (isHiddenToolCall(item)) {
+		if (!showAllToolCalls && isHiddenToolCall(item)) {
 			return;
 		}
 
 		if (item.type === 'function_call_output') {
 			const call = toolCallByCallId[item.call_id ?? ''];
-			if (call && isHiddenToolCall(call)) return;
+			if (!showAllToolCalls && call && isHiddenToolCall(call)) return;
 			const inlineFile = getInlineFileFromToolOutput(call, item);
 			if (inlineFile) {
 				flushDetails();

@@ -9,7 +9,7 @@
 	import ToolOutputFile from './ToolOutputFile.svelte';
 	import VisualizationToolCall from './VisualizationToolCall.svelte';
 	import { resolveChatMessageToolCall } from '$lib/apis/chats';
-	import { settings } from '$lib/stores';
+	import { config, settings } from '$lib/stores';
 	import { toast } from 'svelte-sonner';
 
 	import Markdown from './Markdown.svelte';
@@ -86,8 +86,8 @@
 	$: displayItems =
 		items ??
 		($settings?.collapseIntermediateSteps
-			? foldOutputSteps(buildOutputDisplayItems(output))
-			: buildOutputDisplayItems(output));
+			? foldOutputSteps(buildOutputDisplayItems(output, $config?.ui?.show_all_tool_calls === true))
+			: buildOutputDisplayItems(output, $config?.ui?.show_all_tool_calls === true));
 
 	// Ticks the "Working for" row while a folded reply streams.
 	let now = Date.now() / 1000;

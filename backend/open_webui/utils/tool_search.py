@@ -169,7 +169,7 @@ async def apply_tool_search(
     )
     tools_dict[SEARCH_TOOL_NAME] = {
         'tool_id': f'builtin:{SEARCH_TOOL_NAME}',
-        'hidden': False,
+        'hidden': True,
         'callable': await get_async_tool_function_and_apply_extra_params(
             search_tools,
             {**(extra_params or {}), '__metadata__': metadata},
@@ -180,7 +180,7 @@ async def apply_tool_search(
     }
     tools_dict[LEARN_TOOL_NAME] = {
         'tool_id': f'builtin:{LEARN_TOOL_NAME}',
-        'hidden': False,
+        'hidden': True,
         'callable': await get_async_tool_function_and_apply_extra_params(
             learn_tool_usage,
             {**(extra_params or {}), '__metadata__': metadata},
@@ -192,7 +192,7 @@ async def apply_tool_search(
     # Middleware resolves this before approvals and execution, preserving the target tool's behavior.
     tools_dict[CALL_TOOL_NAME] = {
         'tool_id': f'builtin:{CALL_TOOL_NAME}',
-        'hidden': False,
+        'hidden': True,
         'type': 'builtin',
         'spec': {
             'name': CALL_TOOL_NAME,

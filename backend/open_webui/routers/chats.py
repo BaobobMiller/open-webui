@@ -80,6 +80,7 @@ CHAT_CONFIG_KEYS = {
     'CONTEXT_COMPACTION_PROMPT_TEMPLATE': 'chat.context_compaction.prompt_template',
     'VISUALIZATION_PROMPT_TEMPLATE': 'chat.visualizations.prompt_template',
     'ENABLE_TOOL_PERMISSIONS': 'chat.tool_permissions.enable',
+    'SHOW_ALL_TOOL_CALLS': 'chat.show_all_tool_calls',
     'ENABLE_TOOL_CALL_LABELS': 'chat.tool_call_labels.enable',
     'ENABLE_TOOL_PERMISSIONS_AUTO': 'chat.tool_permissions.auto.enable',
     'TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL': 'chat.tool_permissions.auto.decisions.api_base_url',
@@ -284,6 +285,7 @@ class ChatConfigForm(BaseModel):
     CONTEXT_COMPACTION_PROMPT_TEMPLATE: str
     VISUALIZATION_PROMPT_TEMPLATE: str = ''
     ENABLE_TOOL_PERMISSIONS: bool = False
+    SHOW_ALL_TOOL_CALLS: bool = False
     ENABLE_TOOL_CALL_LABELS: bool = False
     ENABLE_TOOL_PERMISSIONS_AUTO: bool = False
     TOOL_PERMISSIONS_AUTO_ENGINE: Literal['', 'decisions'] = ''
@@ -1026,6 +1028,7 @@ async def set_chat_config(form_data: ChatConfigForm, user=Depends(get_admin_user
                 'TOOL_SEARCH_ENGINE',
                 'TOOL_SEARCH_LIST_TOOLS',
                 'ENABLE_TOOL_PERMISSIONS_AUTO',
+                'SHOW_ALL_TOOL_CALLS',
                 'ENABLE_TOOL_CALL_LABELS',
                 'ENABLE_PROGRAMMATIC_TOOL_CALLING',
                 'PROGRAMMATIC_TOOL_CALLING_TIMEOUT',

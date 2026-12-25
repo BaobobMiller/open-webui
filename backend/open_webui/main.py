@@ -2466,6 +2466,7 @@ async def get_app_config(request: Request):
         'skills.lazy_loading.enable',
         'ui.default_models',
         'ui.default_pinned_models',
+        'chat.show_all_tool_calls',
         'ui.default_interface_settings',
         'ui.visibility',
         'ui.i18n',
@@ -2660,6 +2661,7 @@ async def get_app_config(request: Request):
                     'sharepoint_tenant_id': ONEDRIVE_SHAREPOINT_TENANT_ID,
                 },
                 'ui': {
+                    'show_all_tool_calls': bool(config.get('chat.show_all_tool_calls')),
                     'default_interface_settings': config.get('ui.default_interface_settings'),
                     'visibility': config.get('ui.visibility'),
                     'pending_user_overlay_title': config.get('ui.pending_user_overlay_title'),
