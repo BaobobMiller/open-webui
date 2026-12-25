@@ -4330,20 +4330,23 @@ async def search_tools(
     __user__: dict = None,
 ) -> str:
     """
-    Use search_tools to find relevant tools; use learn_tool_usage for their complete usage instructions.
+    List available tools or find tools by keyword, exact name or wildcard.
 
     Purpose: Discover available tools and identify those capable of performing a particular task.
 
-    Basic usage: Select the search method appropriate to your objective:
+    Basic usage: Select the search method appropriate to the user's request:
 
     1. List all available tools -
        Use "*" to retrieve a complete list of available tools. {"query": "*"}
+       If only a list is requested, return the requested information without retrieving usage instructions or executing the listed tools.
 
     2. Keyword Search -
-       Enter keywords describing the functionality you require. {"query": "web search"} Matching tools are returned in order of relevance without truncation.
+       Enter keywords describing the functionality required. {"query": "web search"}
+       Matching tools are returned in order of relevance without truncation.
 
     3. Name Search -
-       Enter the complete name of the tool. {"query": "search_web"} OR Use "*" to represent any number of characters in a tool's name.
+       Enter the complete name of the tool. {"query": "search_web"}
+       OR use "*" to represent any number of characters in a tool's name.
        Find names beginning with "search": {"query": "search*"}
        Find names containing "web": {"query": "*web*"}
 
@@ -4354,6 +4357,8 @@ async def search_tools(
         name: The exact name of the tool.
         description: An abbreviated description of its functionality.
         deferred: true - Execute using call_tool/false - Execute the tool directly.
+
+    Do not repeat searches for information already retrieved. Retrieve complete usage instructions only when requested or needed to accomplish the assigned task.
 
     Operational tool chain:
         search_tools : Locate appropriate tools as needed.
