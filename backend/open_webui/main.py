@@ -238,7 +238,7 @@ from open_webui.runs import (
     stop_run,
 )
 from open_webui.utils import logger
-from open_webui.utils.access_control import get_model_info, has_permission
+from open_webui.utils.access_control import get_inherited_model_params, get_model_info, has_permission
 from open_webui.utils.access_control.folders import has_folder_write_access
 from open_webui.utils.actions import chat_action as chat_action_handler
 from open_webui.utils.asgi_middleware import AppHTTPMiddleware, BrowserCORSMiddleware
@@ -1213,7 +1213,7 @@ async def chat_completion(
             tasks = {key: value and model_capabilities.get(key, True) for key, value in tasks.items()}
 
         default_params = await Config.get('models.default_params', {}) or {}
-        model_params = model_info.params.model_dump() if model_info and model_info.params else {}
+        model_params = await get_inherited_model_params(request, model_info)
         request_params = {key: value for key, value in (form_data.get('params') or {}).items() if value is not None}
         form_data['params'] = request_params
         model_controls = request_params.pop('model_controls', {})
@@ -1701,7 +1701,7 @@ async def chat_completion(
                 capabilities = model_capabilities
                 if form_data['model'] != model_id:
                     target = await get_model_info(request, form_data['model'])
-                    target_params = target.params.model_dump() if target and target.params else {}
+                    target_params = await get_inherited_model_params(request, target)
 
                 controls = target_params.get('model_controls', {})
                 if model.get('agent'):

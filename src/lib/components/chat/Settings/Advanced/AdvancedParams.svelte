@@ -22,6 +22,7 @@
 	export let layout: 'stack' | 'grid' = 'stack';
 
 	export let params: any = {};
+	export let parameterSources: Record<string, string> = {};
 	$: if (params) {
 		onChange(params);
 	}
@@ -428,10 +429,14 @@
 	const suggestionItems = (options: string[]) =>
 		options.map((option) => ({ id: option, name: option }));
 
-	const labelOf = (param: ModelParam) =>
+	const sourceLabel = (key: string, label: string) =>
+		parameterSources[key] ? `${label} · ${$i18n.t(parameterSources[key])}` : label;
+
+	const labelOf = (param: ModelParam) => sourceLabel(param.key,
 		param.ollama
 			? `${param.label} (${$i18n.t('settings.personal.general.parameters.ollama.label')})`
-			: param.label;
+			: param.label
+	);
 
 	const setParam = (key: string, value: unknown) => {
 		params = { ...params, [key]: value };
@@ -657,7 +662,7 @@
 		</div>
 	</div>
 	<div class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
-		{$i18n.t('Default leaves the parameter unset. Changing the display does not change parameter values.')}
+		{$i18n.t('Default leaves the parameter unset. Inherited values are configured by the administrator or base model. Changing the display does not change parameter values.')}
 	</div>
 <div
 	class={layout === 'grid'
@@ -668,7 +673,7 @@
 	{#if !showOnlyChanges || isParameterConfigured(params, 'stream_response')}
 	<div>
 		{@render defaultRow(
-			$i18n.t('settings.personal.general.parameters.streamChatResponse.label'),
+			sourceLabel('stream_response', $i18n.t('settings.personal.general.parameters.streamChatResponse.label')),
 			$i18n.t('settings.personal.general.parameters.streamChatResponse.description'),
 			params?.stream_response === true
 				? $i18n.t('On')
@@ -678,7 +683,7 @@
 			() =>
 				setParam(
 					'stream_response',
-					(params?.stream_response ?? null) === null ? true : params.stream_response ? false : null
+					(params?.stream_response ?? null) === null ? true : params.stream_response ? false : parameterSources.stream_response ? true : null
 				)
 		)}
 	</div>
@@ -687,7 +692,7 @@
 	{#if admin && (!showOnlyChanges || isParameterConfigured(params, 'stream_delta_chunk_size'))}
 		<div>
 			{@render defaultRow(
-				$i18n.t('settings.personal.general.parameters.streamDeltaChunkSize.label'),
+				sourceLabel('stream_delta_chunk_size', $i18n.t('settings.personal.general.parameters.streamDeltaChunkSize.label')),
 				$i18n.t('settings.personal.general.parameters.streamDeltaChunkSize.description'),
 				(params?.stream_delta_chunk_size ?? null) === null ? $i18n.t('Default') : $i18n.t('Custom'),
 				() =>
@@ -716,7 +721,7 @@
 	{#if admin && $config?.features?.enable_context_compaction && (!showOnlyChanges || isParameterConfigured(params, 'compact_token_threshold'))}
 		<div>
 			{@render defaultRow(
-				$i18n.t('settings.personal.general.parameters.contextCompactionThreshold.label'),
+				sourceLabel('compact_token_threshold', $i18n.t('settings.personal.general.parameters.contextCompactionThreshold.label')),
 				$i18n.t('settings.personal.general.parameters.contextCompactionThreshold.description'),
 				(params?.compact_token_threshold ?? null) === null ? $i18n.t('Default') : $i18n.t('Custom'),
 				() =>
@@ -747,7 +752,7 @@
 	{#if !showOnlyChanges || isParameterConfigured(params, 'function_calling')}
 	<div>
 		{@render defaultRow(
-			$i18n.t('settings.personal.general.parameters.functionCalling.label'),
+			sourceLabel('function_calling', $i18n.t('settings.personal.general.parameters.functionCalling.label')),
 			$i18n.t('settings.personal.general.parameters.functionCalling.description'),
 			params?.function_calling === 'native'
 				? $i18n.t('Native')
@@ -761,7 +766,7 @@
 						? 'native'
 						: params.function_calling === 'native'
 							? 'legacy'
-							: null
+							: parameterSources.function_calling ? 'native' : null
 				)
 		)}
 	</div>
@@ -770,7 +775,7 @@
 	{#if !showOnlyChanges || isParameterConfigured(params, 'reasoning_tags')}
 	<div>
 		{@render defaultRow(
-			$i18n.t('settings.personal.general.parameters.reasoningTags.label'),
+			sourceLabel('reasoning_tags', $i18n.t('settings.personal.general.parameters.reasoningTags.label')),
 			$i18n.t('settings.personal.general.parameters.reasoningTags.description'),
 			(params?.reasoning_tags ?? null) === null
 				? $i18n.t('Default')
@@ -788,7 +793,7 @@
 							? true
 							: params.reasoning_tags === true
 								? false
-								: null
+								: parameterSources.reasoning_tags ? ['', ''] : null
 				)
 		)}
 		{#if Array.isArray(params?.reasoning_tags) && params.reasoning_tags.length === 2}
@@ -828,7 +833,7 @@
 			{#if !isParameterConfigured(params, param.key)}
 				{@render defaultRow(labelOf(param), param.tip, $i18n.t('Default'), () => setParam(param.key, param.initial))}
 			{:else}
-				{@render defaultRow(labelOf(param), param.tip, $i18n.t('Custom'), () => setParam(param.key, null))}
+				{@render defaultRow(labelOf(param), param.tip, parameterSources[param.key] ? $i18n.t('Inherited') : $i18n.t('Custom'), () => setParam(param.key, parameterSources[param.key] ? params[param.key] : null))}
 				<div class="bao-nested">
 			{#if param.kind === 'bool'}
 				<UserSettingRow let:labelId className="mt-1">

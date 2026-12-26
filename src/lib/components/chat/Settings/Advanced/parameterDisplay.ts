@@ -16,3 +16,19 @@ export const countModifiedParameters = (params: Record<string, unknown> | null |
 		}
 		return count + (value != null && value !== '' ? 1 : 0);
 	}, 0);
+
+/** Generation parameters inherit per key; null removes a local override. */
+export const mergeConfiguredParameters = (
+	...layers: Record<string, any>[]
+): Record<string, any> => {
+	const result: Record<string, any> = {};
+	for (const layer of layers) {
+		for (const [key, value] of Object.entries(layer ?? {})) {
+			if (value == null) continue;
+			if (key === 'custom_params' && typeof value === 'object' && !Array.isArray(value)) {
+				result[key] = { ...(result[key] ?? {}), ...value };
+			} else result[key] = value;
+		}
+	}
+	return result;
+};

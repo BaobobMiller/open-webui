@@ -863,6 +863,81 @@ class ModelIdForm(BaseModel):
 
 
 # Note: We're not using the typical url path param here, but instead using a query parameter to allow '/' in the id
+# Only ordinary generation parameters are exposed to read-only base-model users.
+# System prompts, approved controls and private custom provider settings are not exposed.
+INHERITED_PUBLIC_PARAMS = {
+    'temperature',
+    'max_tokens',
+    'top_k',
+    'top_p',
+    'min_p',
+    'frequency_penalty',
+    'presence_penalty',
+    'seed',
+    'stop',
+    'reasoning_effort',
+    'logit_bias',
+    'mirostat',
+    'mirostat_eta',
+    'mirostat_tau',
+    'repeat_last_n',
+    'tfs_z',
+    'repeat_penalty',
+    'think',
+    'format',
+    'num_keep',
+    'num_ctx',
+    'num_batch',
+    'use_mmap',
+    'use_mlock',
+    'num_thread',
+    'num_gpu',
+    'keep_alive',
+    'stream_response',
+    'stream_delta_chunk_size',
+    'compact_token_threshold',
+    'function_calling',
+    'reasoning_tags',
+}
+
+
+@router.get('/parameter-defaults')
+async def get_parameter_defaults(
+    request: Request,
+    base_model_id: str | None = None,
+    user=Depends(get_verified_user),
+    db: AsyncSession = Depends(get_async_session),
+):
+    from open_webui.utils.misc import inheritable_model_params
+
+    if user.role != 'admin' and not await has_permission(
+        user.id, 'workspace.models', await Config.get('user.permissions'), db=db
+    ):
+        raise HTTPException(403, ERROR_MESSAGES.ACCESS_PROHIBITED)
+
+    defaults = inheritable_model_params(await Config.get('models.default_params') or {})
+    base_params = {}
+    if base_model_id:
+        base = await Models.get_model_by_id(base_model_id, db=db)
+        if base and not base.base_model_id:
+            if user.role != 'admin' and not (
+                base.user_id == user.id or await AccessGrants.has_access(
+                    user_id=user.id, resource_type='model', resource_id=base.id,
+                    permission='read', db=db,
+                )
+            ):
+                raise HTTPException(403, ERROR_MESSAGES.ACCESS_PROHIBITED)
+            base_params = inheritable_model_params(base.params.model_dump())
+        elif user.role != 'admin':
+            raise HTTPException(403, ERROR_MESSAGES.ACCESS_PROHIBITED)
+
+    if user.role != 'admin':
+        defaults = {key: value for key, value in defaults.items() if key in INHERITED_PUBLIC_PARAMS}
+        base_params = {key: value for key, value in base_params.items() if key in INHERITED_PUBLIC_PARAMS}
+
+    return {'admin': defaults, 'base': base_params}
+
+
 @router.get('/model', response_model=ModelAccessResponse | None)
 async def get_model_by_id(id: str, user=Depends(get_verified_user), db: AsyncSession = Depends(get_async_session)):
     model = await Models.get_model_by_id(id, db=db)

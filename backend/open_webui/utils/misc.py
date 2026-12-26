@@ -48,6 +48,24 @@ def merge_model_params(base: dict, override: dict) -> dict:
     return params
 
 
+def inheritable_model_params(params: dict) -> dict:
+    """Generation settings only; prompts and approved model controls remain model-specific."""
+    return {
+        key: value for key, value in params.items()
+        if key not in {'system', 'model_controls'} and value is not None
+    }
+
+
+def resolve_inherited_model_params(defaults: dict, base: dict, overrides: dict) -> dict:
+    """Keep unset parameters inherited without persisting copies in child models."""
+    inherited = merge_model_params(defaults, inheritable_model_params(base))
+    local = {
+        key: value for key, value in overrides.items()
+        if value is not None or key in {'system', 'model_controls'}
+    }
+    return merge_model_params(inherited, local)
+
+
 def get_response_error_detail(response: object) -> str:
     status_code = getattr(response, 'status_code', None)
     fallback = f'Provider returned HTTP {status_code}' if status_code else 'Provider returned an error'

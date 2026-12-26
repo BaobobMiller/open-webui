@@ -40,6 +40,52 @@ DEFAULT_TOOL_SEARCH_DECISIONS_PROMPT = (
 _MANIFEST_RE = re.compile(r'\n?<available_tools>\n.*?</available_tools>', re.DOTALL)
 
 
+# Future development: AI-selectable search engines, authorized by a global administrator
+# valve and optional per-model authorization, to select the best engine for each task.
+SEARCH_ENGINE_LABELS = {'bm25': 'BM25', 'embeddings': 'Embeddings', 'decisions': 'Decisions API', 'structured_outputs': 'Structured Outputs'}
+OPERATIONAL_TOOL_CHAIN = "Operational tool chain:\n    search_tools : Locate appropriate tools as needed.\n    learn_tool_usage : Retrieve complete descriptions and parameter definitions for deferred tools not already learned. Non-deferred tools are fully published.\n    call_tool : Execute deferred tools according to their instructions. Invoke non-deferred tools directly."
+
+
+def build_search_tools_description(engine: str) -> str:
+    return (
+        "Find available tools by name or functionality.\n"
+        "\n"
+        "Purpose: Discover available tools and identify those capable of performing a particular task.\n"
+        "\n"
+        "Basic usage: Select the search method appropriate to your objective:\n"
+        "\n"
+        "1. Name Search -\n"
+        "   Enter the exact name of the tool. {\"query\": \"search_web\"}\n"
+        "   Use \"*\" to represent any number of characters in a tool name.\n"
+        "   List all available tools: {\"query\": \"*\"}\n"
+        "   Find names beginning with \"search\": {\"query\": \"search*\"}\n"
+        "   Find names containing \"web\": {\"query\": \"*web*\"}\n"
+        "\n"
+        "2. Functionality Search -\n"
+        "   When BM25 is enabled, enter keywords describing the functionality you require. {\"query\": \"web search\"} Matching tools are returned in order of relevance.\n"
+        "   When Embeddings is enabled, describe the required functionality in natural language. {\"query\": \"Find information published on the internet\"} Available tools are ranked by semantic similarity.\n"
+        "   When Decisions API is enabled, describe the task to accomplish. {\"query\": \"Find current information about a product\"} Tools meeting the configured relevance threshold are returned in order of relevance.\n"
+        "   When Structured Outputs is enabled, describe the task to accomplish. {\"query\": \"Find current information about a product\"} The configured evaluation model ranks tools meeting the relevance threshold.\n"
+        f"   Under the current admin configuration, the {SEARCH_ENGINE_LABELS.get(engine, engine)} engine is the active engine.\n"
+        "\n"
+        "Parameters:\n"
+        "    query: Required string. Exact tool name, wildcard name pattern or search criteria.\n"
+        "\n"
+        "Each result contains:\n"
+        "    name: The exact name of the tool.\n"
+        "    description: An abbreviated description of its functionality.\n"
+        "    deferred: true - Complete instructions and parameter definitions are deferred.\n"
+        "              false - Complete instructions and parameter definitions are already published.\n"
+        "\n"
+        "Both deferred and non-deferred tools are searchable regardless of whether deferred tools appear in the published tools list.\n"
+        "The number of search results is not truncated. Do not repeat searches for information already retrieved.\n"
+        "If only a list is requested, return the list without further tool discovery or execution.\n"
+        "\n"
+        "\n"
+        + OPERATIONAL_TOOL_CHAIN
+    )
+
+
 async def get_tool_search_config() -> dict | None:
     """Tool search settings, or None when the feature is off."""
     if not await Config.get('chat.tool_search.enable'):
@@ -145,6 +191,12 @@ async def apply_tool_search(
         get_builtin_tool_spec,
     )
 
+    engine = await Config.get('chat.tool_search.engine', 'bm25')
+    metadata['tool_search_engine'] = engine
+    search_spec = get_builtin_tool_spec(search_tools)
+    search_spec['description'] = build_search_tools_description(engine)
+    learn_spec = get_builtin_tool_spec(learn_tool_usage)
+    learn_spec['description'] = learn_spec['description'].split('Operational tool chain:', 1)[0].rstrip() + '\n\n' + OPERATIONAL_TOOL_CHAIN
     metadata['deferred_tools'] = deferred
     metadata['tool_search_extra_specs'] = {
         tool['function']['name']: tool['function']
@@ -153,10 +205,9 @@ async def apply_tool_search(
     }
     form_data['messages'] = add_or_update_system_message(
         '<available_tools>\n'
-        f'Use `{SEARCH_TOOL_NAME}` to find available tools by capability keywords, exact name or wildcard '
+        f'Use `{SEARCH_TOOL_NAME}` according to its current search instructions to find available tools by functionality, exact name or wildcard '
         'pattern (* lists every available tool). Search returns abbreviated descriptions and whether each tool is deferred. '
-        f'Use `{LEARN_TOOL_NAME}` with a tool_names array of exact names to read complete instructions and '
-        'parameter schemas; use it directly when you already know the names. '
+        f'Use `{LEARN_TOOL_NAME}` only for deferred tools whose complete instructions and parameter schemas are not already known; use exact names. '
         f'Then use `{CALL_TOOL_NAME}` for deferred tools with a calls array of objects, each with tool_name '
         'set to the exact tool name and params set to a JSON-encoded object containing its arguments. '
         'Invoke directly available tools normally. Batch independent calls together; wait for results before '
@@ -175,7 +226,7 @@ async def apply_tool_search(
             {**(extra_params or {}), '__metadata__': metadata},
             get_builtin_function_introspection(search_tools),
         ),
-        'spec': get_builtin_tool_spec(search_tools),
+        'spec': search_spec,
         'type': 'builtin',
     }
     tools_dict[LEARN_TOOL_NAME] = {
@@ -186,7 +237,7 @@ async def apply_tool_search(
             {**(extra_params or {}), '__metadata__': metadata},
             get_builtin_function_introspection(learn_tool_usage),
         ),
-        'spec': get_builtin_tool_spec(learn_tool_usage),
+        'spec': learn_spec,
         'type': 'builtin',
     }
     # Middleware resolves this before approvals and execution, preserving the target tool's behavior.
@@ -218,10 +269,7 @@ async def apply_tool_search(
                 "            Format: \"{\\\"parameter_name\\\": \\\"parameter_value\\\"}\"\n"
                 "            Use \"{}\" for tools requiring no arguments.\n"
                 "\n"
-                "Operational tool chain:\n"
-                "search_tools : Locate appropriate tools as needed.\n"
-                "learn_tool_usage : Retrieve complete descriptions and usage instructions using the exact names of tools.\n"
-                "call_tool : Execute deferred tools according to their instructions, or call non-deferred tools directly."
+                + OPERATIONAL_TOOL_CHAIN
             ),
             'strict': True,
             'parameters': {
@@ -637,7 +685,7 @@ async def search_tools_with_embeddings(query: str, candidates: dict[str, dict], 
 
 
 async def rank_deferred_tools(
-    query: str, candidates: dict[str, dict], *, request=None, user=None
+    query: str, candidates: dict[str, dict], *, engine=None, request=None, user=None
 ) -> list[str]:
     query = (query or '').strip()
     if not query or not candidates:
@@ -648,7 +696,8 @@ async def rank_deferred_tools(
         # Only '*' is a wildcard in tool discovery; escape other fnmatch metacharacters.
         pattern = query.casefold().replace('[', '[[]').replace('?', '[?]')
         return sorted(name for name in candidates if fnmatch.fnmatchcase(name.casefold(), pattern))
-    engine = await Config.get('chat.tool_search.engine', 'bm25')
+    if engine is None:
+        engine = await Config.get('chat.tool_search.engine', 'bm25')
     if engine == 'bm25':
         return search_deferred_tools(query, candidates)
     if engine in ('decisions', 'structured_outputs'):

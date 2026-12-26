@@ -1,5 +1,15 @@
 import { WEBUI_API_BASE_URL } from '$lib/constants';
 
+export const getModelParameterDefaults = async (token: string, baseModelId?: string | null) => {
+	const query = new URLSearchParams();
+	if (baseModelId) query.set('base_model_id', baseModelId);
+	const response = await fetch(`${WEBUI_API_BASE_URL}/models/parameter-defaults?${query}`, {
+		headers: { authorization: `Bearer ${token}` }
+	});
+	if (!response.ok) throw await response.json();
+	return response.json() as Promise<{ admin: Record<string, any>; base: Record<string, any> }>;
+};
+
 export const exportModels = async (token: string, ids?: string[]) => {
 	const query = new URLSearchParams();
 	(ids ?? []).forEach((id) => query.append('ids', id));

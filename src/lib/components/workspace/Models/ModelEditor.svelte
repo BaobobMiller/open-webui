@@ -40,6 +40,7 @@
 	import { getLanguages } from '$lib/i18n';
 	import {
 		getBaseModelTags,
+		getModelParameterDefaults,
 		updateModelAccessGrants,
 		getModelTags,
 		type ModelHistoryEntry,
@@ -49,7 +50,7 @@
 	import { uploadFile, deleteFileById } from '$lib/apis/files';
 
 	import AdvancedParams from '$lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
-	import { countModifiedParameters } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
+	import { countModifiedParameters, mergeConfiguredParameters } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import ModelControls from '$lib/components/admin/Settings/Models/ModelControls.svelte';
 	import ModelSelector from '$lib/components/chat/ModelSelector/Selector.svelte';
 	import Tags from '$lib/components/common/Tags.svelte';
@@ -252,7 +253,54 @@
 		$baseModels.find((entry) => entry.id === (info.base_model_id || id)) ??
 		(info.base_model_id ? null : model);
 
-	$: modifiedParamCount = countModifiedParameters(params);
+	let adminParams: Record<string, any> = {};
+	let baseParams: Record<string, any> = {};
+	let requestedBaseId: string | null | undefined;
+	let parameterDefaultsRequest = 0;
+	const loadParameterDefaults = async (baseId: string | null) => {
+		if (baseId === requestedBaseId) return;
+		requestedBaseId = baseId;
+		const requestId = ++parameterDefaultsRequest;
+		baseParams = {};
+		try {
+			const defaults = await getModelParameterDefaults(getAccessToken(), baseId);
+			if (requestId !== parameterDefaultsRequest) return;
+			adminParams = defaults.admin;
+			baseParams = defaults.base;
+		} catch (error: any) {
+			if (requestId !== parameterDefaultsRequest) return;
+			toast.error($i18n.t('Unable to load inherited model parameters.'));
+		}
+	};
+	$: if (loaded) void loadParameterDefaults(info.base_model_id || null);
+	$: inheritedParams = mergeConfiguredParameters(adminParams, baseParams);
+	$: displayParams = mergeConfiguredParameters(inheritedParams, params);
+	$: parameterSources = Object.fromEntries(
+		Object.keys(inheritedParams)
+			.filter((key) => params[key] == null)
+			.map((key) => [key, baseParams[key] != null ? 'Base Model' : 'Administrator'])
+	);
+	$: modifiedParamCount = countModifiedParameters(displayParams);
+
+	const updateParameterOverride = (key: string, value: unknown) => {
+		if (key === 'custom_params') {
+			const next = (value ?? {}) as Record<string, any>;
+			const previous = params.custom_params ?? {};
+			const inherited = inheritedParams.custom_params ?? {};
+			const overrides: Record<string, any> = {};
+			for (const [name, val] of Object.entries(next)) {
+				if (JSON.stringify(val) !== JSON.stringify(inherited[name]) ||
+					(Object.hasOwn(previous, name) && JSON.stringify(val) === JSON.stringify(previous[name]))) {
+					overrides[name] = val;
+				}
+			}
+			params = { ...params, custom_params: overrides };
+		} else {
+			params = { ...params, [key]: value };
+		}
+		// Recompute even if the user removed an inherited value; it remains inherited.
+		displayParams = mergeConfiguredParameters(inheritedParams, params);
+	};
 
 	let knowledge = [];
 	let toolIds = [];
@@ -902,6 +950,7 @@
 		}
 
 		await loadModel(model);
+		await loadParameterDefaults(info.base_model_id || null);
 		loaded = true;
 	});
 </script>
@@ -1636,12 +1685,12 @@
 										bind:open={showAdvanced}
 										label={$i18n.t('Advanced Params')}
 										description={$i18n.t(
-											'Override generation settings such as temperature, token limits, and sampling. Unmodified settings use the provider defaults.'
+											'Generation settings inherit administrator defaults and base model settings. Local changes override inherited values; unset parameters use provider defaults.'
 										)}
 										summary={modifiedParamCount ? $i18n.t('{{count}} modified', { count: modifiedParamCount }) : $i18n.t('Default')}
 									>
 										<fieldset disabled={readOnly} class="min-w-0 my-2">
-											<AdvancedParams admin={true} custom={true} layout="grid" bind:params />
+											<AdvancedParams admin={true} custom={true} layout="grid" bind:params={displayParams} {parameterSources} onParamChange={updateParameterOverride} />
 										</fieldset>
 									</ModelSettingsSection>
 									<fieldset disabled={readOnly} class="min-w-0">

@@ -4330,41 +4330,9 @@ async def search_tools(
     __user__: dict = None,
 ) -> str:
     """
-    List available tools or find tools by keyword, exact name or wildcard.
+    Find available tools by name or functionality.
 
-    Purpose: Discover available tools and identify those capable of performing a particular task.
-
-    Basic usage: Select the search method appropriate to the user's request:
-
-    1. List all available tools -
-       Use "*" to retrieve a complete list of available tools. {"query": "*"}
-       If only a list is requested, return the requested information without retrieving usage instructions or executing the listed tools.
-
-    2. Keyword Search -
-       Enter keywords describing the functionality required. {"query": "web search"}
-       Matching tools are returned in order of relevance without truncation.
-
-    3. Name Search -
-       Enter the complete name of the tool. {"query": "search_web"}
-       OR use "*" to represent any number of characters in a tool's name.
-       Find names beginning with "search": {"query": "search*"}
-       Find names containing "web": {"query": "*web*"}
-
-    Parameters:
-        query: Required string. Keywords, exact tool name or wildcard name pattern.
-
-    Each result contains:
-        name: The exact name of the tool.
-        description: An abbreviated description of its functionality.
-        deferred: true - Execute using call_tool/false - Execute the tool directly.
-
-    Do not repeat searches for information already retrieved. Retrieve complete usage instructions only when requested or needed to accomplish the assigned task.
-
-    Operational tool chain:
-        search_tools : Locate appropriate tools as needed.
-        learn_tool_usage : Retrieve complete descriptions and usage instructions using the exact names of tools.
-        call_tool : Execute deferred tools according to their instructions, or call non-deferred tools directly.
-    :param query: Keywords, exact tool name or wildcard name pattern.
+    :param query: Exact tool name, wildcard name pattern or search criteria.
     """
     from open_webui.utils.tool_search import (
         ToolSearchError, available_tool_specs, rank_deferred_tools, summarize_tool_matches,
@@ -4378,6 +4346,7 @@ async def search_tools(
         matches = await rank_deferred_tools(
             query,
             candidates,
+            engine=metadata.get('tool_search_engine'),
             request=__request__,
             user=UserModel(**__user__) if __user__ else None,
         )
@@ -4418,10 +4387,6 @@ async def learn_tool_usage(
 
     Unavailable tool names are returned separately.
 
-    Operational tool chain:
-        search_tools : Locate appropriate tools as needed.
-        learn_tool_usage : Retrieve complete descriptions and usage instructions using the exact names of tools.
-        call_tool : Execute deferred tools according to their instructions, or call non-deferred tools directly.
     :param tool_names: One or more exact tool names.
     """
     from open_webui.utils.tool_search import available_tool_specs, learn_tool_definitions
