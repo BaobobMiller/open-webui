@@ -26,7 +26,7 @@ export const mergeConfiguredParameters = (
 		for (const [key, value] of Object.entries(layer ?? {})) {
 			if (value == null) continue;
 			if (key === 'custom_params' && typeof value === 'object' && !Array.isArray(value)) {
-				result[key] = { ...(result[key] ?? {}), ...value };
+				result[key] = { ...(result[key] ?? {}), ...Object.fromEntries(Object.entries(value).filter(([, entry]) => entry != null)) };
 			} else result[key] = value;
 		}
 	}
@@ -53,4 +53,29 @@ export const resolveModelParameterDisplay = (
 		else delete params[key];
 	}
 	return { params, warnings };
+};
+
+/** Source names describe provenance, not whether an override is stored locally. */
+export const OVERRIDE_SOURCES = ['Admin Default', 'Admin Model Override', 'Workspace Override', 'User Override'];
+export const parameterSource = (key: string, params: Record<string, any>, sources: Record<string, string>, localSource: string): string => {
+	const value = key.startsWith('custom_params.') ? params?.custom_params?.[key.slice(14)] : params?.[key];
+	return sources[key] ?? (value != null ? localSource : 'Unmodified');
+};
+
+export const resolveParameterSources = (
+	nativeSources: Record<string, string>,
+	...layers: { params: Record<string, any>; source: string }[]
+): Record<string, string> => {
+	const sources = { ...nativeSources };
+	for (const { params, source } of layers) {
+		for (const [key, value] of Object.entries(params ?? {})) {
+			if (value == null) continue;
+			if (key === 'custom_params' && typeof value === 'object') {
+				for (const [name, customValue] of Object.entries(value)) {
+					if (customValue != null) sources[`custom_params.${name}`] = source;
+				}
+			} else sources[key] = source;
+		}
+	}
+	return sources;
 };

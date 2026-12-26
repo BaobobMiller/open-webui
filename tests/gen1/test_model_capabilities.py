@@ -16,9 +16,9 @@ class ModelCapabilityTests(unittest.TestCase):
         self.assertEqual(profile['native'], {
             'temperature': 0.4, 'stop': ['a', 'b'], 'max_tokens': 100, 'think': 'low'
         })
-        self.assertEqual(profile['native_sources']['temperature'], 'Model Modelfile')
-        self.assertEqual(profile['native_sources']['max_tokens'], 'Ollama Model Parameters')
-        self.assertEqual(profile['native_sources']['think'], 'Ollama Model Metadata')
+        self.assertEqual(profile['native_sources']['temperature'], 'Model File Default')
+        self.assertEqual(profile['native_sources']['max_tokens'], 'Provider Default')
+        self.assertEqual(profile['native_sources']['think'], 'Provider Default')
 
     def test_unknown_is_not_unsupported(self):
         self.assertEqual(profile_from_ollama({})['restrictions'], {})

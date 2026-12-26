@@ -1,5 +1,4 @@
 <script lang="ts">
-	import UserSettingRow from '../UserSettingRow.svelte';
 	import Switch from '$lib/components/common/Switch.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import XMark from '$lib/components/icons/XMark.svelte';
@@ -9,7 +8,7 @@
 	import { getContext } from 'svelte';
 	import type { Writable } from 'svelte/store';
 	import { config } from '$lib/stores';
-	import { isParameterConfigured } from './parameterDisplay';
+	import { isParameterConfigured, parameterSource, OVERRIDE_SOURCES } from './parameterDisplay';
 
 	const i18n = getContext<Writable<i18nType>>('i18n');
 
@@ -19,7 +18,9 @@
 	export let admin = false;
 	// Allows parameters outside the built-in list (saved to params.custom_params).
 	export let custom = false;
+	// Retained for callers using the old layout API; all panels now adapt to their content.
 	export let layout: 'stack' | 'grid' = 'stack';
+	export let localSource = 'User Override';
 
 	export let params: any = {};
 	export let parameterSources: Record<string, string> = {};
@@ -408,7 +409,10 @@
 
 	let showOnlyChanges = false;
 	$: available = modelParams.filter((param) => admin || !param.adminOnly);
-	$: visibleParams = showOnlyChanges ? available.filter((p) => parameterRestrictions[p.key] || parameterWarnings[p.key] || isParameterConfigured(params, p.key)) : available;
+	const makeChanged = (values: any, sources: Record<string, string>, local: string, restrictions: Record<string, any>, warnings: Record<string, string>) =>
+		(key: string) => !!restrictions[key] || !!warnings[key] || OVERRIDE_SOURCES.includes(parameterSource(key, values, sources, local));
+	$: changed = makeChanged(params, parameterSources, localSource, parameterRestrictions, parameterWarnings);
+	$: visibleParams = showOnlyChanges ? available.filter((p) => changed(p.key)) : available;
 	$: customParams = custom && admin ? Object.keys(params?.custom_params ?? {}) : [];
 	// WebUI-specific controls are separately rendered but share the same display filter.
 	$: coreParams = [
@@ -432,15 +436,50 @@
 	const suggestionItems = (options: string[]) =>
 		options.map((option) => ({ id: option, name: option }));
 
-	const isInherited = (key: string) => !!parameterSources[key] && !parameterSources[key].endsWith(' (Local)');
-	const sourceLabel = (key: string, label: string) =>
-		(parameterRestrictions[key] || parameterWarnings[key]) ? `${label} · ${$i18n.t('Model Capability')}` : parameterSources[key] ? `${label} · ${$i18n.t(parameterSources[key])}` : label;
+	const isInherited = (key: string) => !!parameterSources[key] && parameterSources[key] !== localSource;
+	const platformDefaults: Record<string, string> = { stream_response: 'On', function_calling: 'Native', reasoning_tags: 'Automatic', stream_delta_chunk_size: 'Platform minimum' };
+	const makeSourceFor = (values: any, sources: Record<string, string>, local: string, restrictions: Record<string, any>, warnings: Record<string, string>) =>
+		(key: string) => {
+			if (restrictions[key] || warnings[key]) return 'Model Capability';
+			const source = parameterSource(key, values, sources, local);
+			return source === 'Unmodified' && key in platformDefaults ? 'Platform Default' : source;
+		};
+	$: sourceFor = makeSourceFor(params, parameterSources, localSource, parameterRestrictions, parameterWarnings);
+	const sourceTip = (source: string) => source === 'Unmodified' ? 'No override is configured; the effective default is not reported.' : source === 'Model File Default' ? 'Reported in the model file; not sent as an override.' : source === 'Provider Default' ? 'Reported by the provider; not sent as an override.' : source === 'Platform Default' ? 'Applied by the platform when no override is configured.' : source === 'Model Capability' ? 'A verified model limitation affects this setting.' : 'Source of the current configured value.';
 
-	const labelOf = (param: ModelParam) => sourceLabel(param.key,
-		param.ollama
-			? `${param.label} (${$i18n.t('settings.personal.general.parameters.ollama.label')})`
-			: param.label
-	);
+	// Measure actual translated labels and status controls rather than viewport size.
+	function adaptiveColumns(node: HTMLElement) {
+		const canvas = document.createElement('canvas');
+		const ctx = canvas.getContext('2d');
+		let frame = 0;
+		const measure = () => {
+			frame = 0;
+			let required = 0;
+			for (const row of node.querySelectorAll<HTMLElement>('.parameter-heading')) {
+				const label = row.querySelector<HTMLElement>('.parameter-label');
+				const control = row.querySelector<HTMLElement>('.parameter-status');
+				if (!label || !control || !ctx) continue;
+				const style = getComputedStyle(label);
+				ctx.font = [style.fontWeight, style.fontSize, style.fontFamily].join(' ');
+				required = Math.max(required, ctx.measureText(label.textContent ?? '').width + control.scrollWidth + 16);
+			}
+			const gap = parseFloat(getComputedStyle(node).columnGap) || 0;
+			const columns = node.clientWidth >= 2 * required + gap ? '2' : '1';
+			if (node.dataset.columns !== columns) node.dataset.columns = columns;
+		};
+		const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+		const resize = new ResizeObserver(schedule);
+		resize.observe(node);
+		const mutation = new MutationObserver(schedule);
+		mutation.observe(node, { childList: true, subtree: true, characterData: true });
+		document.fonts?.addEventListener('loadingdone', schedule);
+		schedule();
+		return { destroy() { resize.disconnect(); mutation.disconnect(); document.fonts?.removeEventListener('loadingdone', schedule); if (frame) cancelAnimationFrame(frame); } };
+	}
+
+	const labelOf = (param: ModelParam) => param.ollama
+		? `${param.label} (${$i18n.t('settings.personal.general.parameters.ollama.label')})`
+		: param.label;
 
 	const setParam = (key: string, value: unknown) => {
 		if (parameterRestrictions[key] || (value != null && parameterOptions[key]?.length && !parameterOptions[key].includes(value))) return;
@@ -509,9 +548,9 @@
 	const rowLabelClass =
 		'self-center font-normal underline decoration-dotted decoration-base-400/70 underline-offset-4 dark:decoration-base-500';
 	const buttonClass =
-		'p-1 px-3 text-xs flex min-w-[7.5rem] justify-end whitespace-nowrap rounded-sm transition shrink-0 outline-hidden font-normal text-base-900 dark:text-base-100';
+		'p-1 text-xs flex flex-col items-end min-w-[8.5rem] whitespace-nowrap rounded-sm transition shrink-0 outline-hidden font-normal text-base-900 dark:text-base-100';
 	const inputClass =
-		'text-sm w-full bg-transparent outline-hidden outline-none font-normal text-base-900 dark:text-base-100';
+		'text-sm w-full text-right bg-transparent outline-hidden outline-none font-normal text-base-900 dark:text-base-100';
 </script>
 
 {#snippet rangeParam(param: ModelParam)}
@@ -536,7 +575,7 @@
 				on:change={(event) => setNumber(param.key, event)}
 				type="number"
 				aria-label={labelOf(param)}
-				class=" bg-transparent text-center w-14"
+				class="bg-transparent text-right w-20"
 				min={param.min}
 				max={param.open ? undefined : param.max}
 				step={param.step ?? 'any'}
@@ -545,13 +584,11 @@
 	</div>
 {/snippet}
 
-{#snippet removableRow(label: string, tip: string, mono: boolean, onRemove: () => void)}
-	<Tooltip content={tip} placement="top-start" className="inline-tooltip">
-		<UserSettingRow
-			className="w-full py-0.5"
-			labelClassName={tip ? rowLabelClass : 'self-center font-normal'}
-		>
-			<span slot="label" class={mono ? 'font-mono' : ''}>{label}</span>
+{#snippet removableRow(key: string, label: string, tip: string, mono: boolean, onRemove: () => void)}
+	<Tooltip content={tip} placement="top-start" className="w-full inline-tooltip">
+		<div class="parameter-heading">
+			<span class="parameter-label {mono ? 'font-mono' : ''}">{label}</span>
+			<div class="parameter-status flex items-center justify-end gap-1 whitespace-nowrap"><span class="text-xs">{$i18n.t(sourceFor(key))}</span>
 			<button
 				class="flex shrink-0 rounded-sm p-1 text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300"
 				type="button"
@@ -559,49 +596,50 @@
 				on:click={onRemove}
 			>
 				<XMark className="size-3" strokeWidth="2" />
-			</button>
-		</UserSettingRow>
+			</button></div>
+		</div>
 	</Tooltip>
 {/snippet}
 
-{#snippet defaultRow(label: string, tip: string, value: string, onClick: () => void, disabled: boolean = false)}
-	<Tooltip content={tip} placement="top-start" className="inline-tooltip">
-		<UserSettingRow let:labelId className="w-full py-0.5" labelClassName={rowLabelClass}>
-			<span slot="label">{label}</span>
-			<button id={`${labelId}-control`} class={buttonClass} type="button" {disabled} on:click={onClick}>
-				<span class="ms-2 self-center">{value}</span>
+{#snippet defaultRow(key: string, label: string, tip: string, value: string, onClick: () => void, disabled: boolean = false)}
+	{@const source = sourceFor(key)}
+	<Tooltip content={`${tip} ${$i18n.t(sourceTip(source))}`} placement="top-start" className="w-full inline-tooltip">
+		<div class="parameter-heading">
+			<span class="parameter-label {rowLabelClass}">{label}</span>
+			<button class="parameter-status {buttonClass}" type="button" {disabled} aria-label={`${label}: ${$i18n.t(source)} ${value}`} on:click={onClick}>
+				<span>{$i18n.t(source)}</span>
+				{#if value}<span class="text-base-500 dark:text-base-400">{value}</span>{/if}
 			</button>
-		</UserSettingRow>
+		</div>
 	</Tooltip>
 {/snippet}
 
 {#snippet customParameterRows()}
-	{#each customParams as name (name)}
+	{#each (showOnlyChanges ? customParams.filter((name) => changed(`custom_params.${name}`)) : customParams) as name (name)}
 		{@const options = customSuggestions[name] ?? []}
 		<div>
-			{@render removableRow(sourceLabel(`custom_params.${name}`, name), '', true, () => {
+			{@render removableRow(`custom_params.${name}`, name, '', true, () => {
 				const { [name]: _, ...rest } = params.custom_params;
 				setCustom(rest);
 			})}
 			{#if options.length === 2 && options.includes('true') && options.includes('false')}
 				<!-- Saved as text, as the old free-text field did. -->
-				<UserSettingRow let:labelId className="mt-1">
-					<span slot="label">
+				<div class="flex items-center justify-end gap-2 mt-1 text-right">
+					<span>
 						{`${params.custom_params[name]}` === 'true' ? $i18n.t('Enabled') : $i18n.t('Disabled')}
 					</span>
-					<div class=" pe-2">
+					<div class="pe-2 flex justify-end">
 						<Switch
-							ariaLabelledbyId={labelId}
 							state={`${params.custom_params[name]}` === 'true'}
 							on:change={(event) =>
 								setCustom({ ...params.custom_params, [name]: event.detail ? 'true' : 'false' })}
 							ariaLabel={name}
 						/>
 					</div>
-				</UserSettingRow>
+				</div>
 			{:else if options.length}
 				<div
-					class="flex mt-0.5 text-sm"
+					class="parameter-value flex mt-0.5 text-sm"
 					on:focusout={(event) =>
 						setCustom({
 							...params.custom_params,
@@ -667,24 +705,23 @@
 		</div>
 	</div>
 	<div class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">
-		{$i18n.t('Default leaves the parameter unset. Inherited values are configured by the administrator or base model. Changing the display does not change parameter values.')}
+		{$i18n.t('Unmodified leaves the parameter unset. Source labels identify where the effective value comes from. Click a source to configure or reset an override; displayed provider defaults are not saved as overrides.')}
 	</div>
 <div
-	class={layout === 'grid'
-		? 'grid grid-cols-1 gap-x-5 gap-y-1 pb-safe-bottom text-xs text-base-900 dark:text-base-100 sm:grid-cols-2 lg:grid-cols-3'
-		: 'space-y-1 pb-safe-bottom text-xs text-base-900 dark:text-base-100'}
+	class="parameter-grid gap-x-5 gap-y-1 pb-safe-bottom text-xs text-base-900 dark:text-base-100"
+	use:adaptiveColumns
 >
 	<!-- Open WebUI's own settings use the same override filter. -->
-	{#if !showOnlyChanges || isParameterConfigured(params, 'stream_response')}
+	{#if !showOnlyChanges || changed('stream_response')}
 	<div>
 		{@render defaultRow(
-			sourceLabel('stream_response', $i18n.t('settings.personal.general.parameters.streamChatResponse.label')),
+			'stream_response', $i18n.t('settings.personal.general.parameters.streamChatResponse.label'),
 			$i18n.t('settings.personal.general.parameters.streamChatResponse.description'),
 			params?.stream_response === true
 				? $i18n.t('On')
 				: params?.stream_response === false
 					? $i18n.t('Off')
-					: $i18n.t('Default'),
+					: $i18n.t(platformDefaults.stream_response),
 			() =>
 				setParam(
 					'stream_response',
@@ -694,12 +731,12 @@
 	</div>
 
 	{/if}
-	{#if admin && (!showOnlyChanges || isParameterConfigured(params, 'stream_delta_chunk_size'))}
+	{#if admin && (!showOnlyChanges || changed('stream_delta_chunk_size'))}
 		<div>
 			{@render defaultRow(
-				sourceLabel('stream_delta_chunk_size', $i18n.t('settings.personal.general.parameters.streamDeltaChunkSize.label')),
+				'stream_delta_chunk_size', $i18n.t('settings.personal.general.parameters.streamDeltaChunkSize.label'),
 				$i18n.t('settings.personal.general.parameters.streamDeltaChunkSize.description'),
-				(params?.stream_delta_chunk_size ?? null) === null ? $i18n.t('Default') : $i18n.t('Custom'),
+				params?.stream_delta_chunk_size == null ? $i18n.t(platformDefaults.stream_delta_chunk_size) : '',
 				() =>
 					setParam(
 						'stream_delta_chunk_size',
@@ -723,12 +760,12 @@
 		</div>
 	{/if}
 
-	{#if admin && $config?.features?.enable_context_compaction && (!showOnlyChanges || isParameterConfigured(params, 'compact_token_threshold'))}
+	{#if admin && $config?.features?.enable_context_compaction && (!showOnlyChanges || changed('compact_token_threshold'))}
 		<div>
 			{@render defaultRow(
-				sourceLabel('compact_token_threshold', $i18n.t('settings.personal.general.parameters.contextCompactionThreshold.label')),
+				'compact_token_threshold', $i18n.t('settings.personal.general.parameters.contextCompactionThreshold.label'),
 				$i18n.t('settings.personal.general.parameters.contextCompactionThreshold.description'),
-				(params?.compact_token_threshold ?? null) === null ? $i18n.t('Default') : $i18n.t('Custom'),
+				'',
 				() =>
 					setParam(
 						'compact_token_threshold',
@@ -754,16 +791,16 @@
 		</div>
 	{/if}
 
-	{#if !showOnlyChanges || isParameterConfigured(params, 'function_calling') || parameterRestrictions.function_calling}
+	{#if !showOnlyChanges || changed('function_calling') || parameterRestrictions.function_calling}
 	<div>
 		{@render defaultRow(
-			sourceLabel('function_calling', $i18n.t('settings.personal.general.parameters.functionCalling.label')),
+			'function_calling', $i18n.t('settings.personal.general.parameters.functionCalling.label'),
 			parameterRestrictions.function_calling?.reason ? `${parameterRestrictions.function_calling.source}: ${parameterRestrictions.function_calling.reason} ${$i18n.t('Legacy function calling was applied automatically.')}` : $i18n.t('settings.personal.general.parameters.functionCalling.description'),
 			params?.function_calling === 'native'
 				? $i18n.t('Native')
 				: params?.function_calling === 'legacy'
 					? $i18n.t('Legacy')
-					: $i18n.t('Default'),
+					: $i18n.t(platformDefaults.function_calling),
 			() =>
 				setParam(
 					'function_calling',
@@ -778,13 +815,13 @@
 	</div>
 
 	{/if}
-	{#if !showOnlyChanges || isParameterConfigured(params, 'reasoning_tags')}
+	{#if !showOnlyChanges || changed('reasoning_tags')}
 	<div>
 		{@render defaultRow(
-			sourceLabel('reasoning_tags', $i18n.t('settings.personal.general.parameters.reasoningTags.label')),
+			'reasoning_tags', $i18n.t('settings.personal.general.parameters.reasoningTags.label'),
 			$i18n.t('settings.personal.general.parameters.reasoningTags.description'),
 			(params?.reasoning_tags ?? null) === null
-				? $i18n.t('Default')
+				? $i18n.t(platformDefaults.reasoning_tags)
 				: params.reasoning_tags === true
 					? $i18n.t('Enabled')
 					: params.reasoning_tags === false
@@ -835,28 +872,27 @@
 	{/if}
 	<!-- In full view, unset parameters remain visible and are never enabled by rendering. -->
 	{#each visibleParams as param (param.key)}
-		<div class="bao-setting-item">
+		<div class="bao-setting-item min-w-0">
 			{#if parameterRestrictions[param.key]?.mode === 'omit'}
-				{@render defaultRow(labelOf(param), `${parameterRestrictions[param.key].source}: ${parameterRestrictions[param.key].reason}`, $i18n.t('Not Applicable'), () => {}, true)}
+				{@render defaultRow(param.key, labelOf(param), `${parameterRestrictions[param.key].source}: ${parameterRestrictions[param.key].reason}`, $i18n.t('Not Applicable'), () => {}, true)}
 			{:else if !isParameterConfigured(params, param.key)}
-				{@render defaultRow(labelOf(param), parameterWarnings[param.key] || param.tip, $i18n.t('Default'), () => setParam(param.key, parameterOptions[param.key]?.[0] ?? param.initial))}
+				{@render defaultRow(param.key, labelOf(param), parameterWarnings[param.key] || param.tip, '', () => setParam(param.key, parameterOptions[param.key]?.[0] ?? param.initial))}
 			{:else}
-				{@render defaultRow(labelOf(param), parameterWarnings[param.key] || param.tip, ['Model Modelfile', 'Ollama Model Parameters', 'Ollama Model Metadata', 'Model Default'].includes(parameterSources[param.key]) ? $i18n.t('Default') : isInherited(param.key) ? $i18n.t('Inherited') : $i18n.t('Custom'), () => setParam(param.key, isInherited(param.key) ? params[param.key] : null))}
+				{@render defaultRow(param.key, labelOf(param), parameterWarnings[param.key] || param.tip, '', () => setParam(param.key, isInherited(param.key) ? params[param.key] : null))}
 				<div class="bao-nested">
 			{#if param.kind === 'bool'}
-				<UserSettingRow let:labelId className="mt-1">
-					<span slot="label">
+				<div class="flex items-center justify-end gap-2 mt-1 text-right">
+					<span>
 						{params[param.key] ? $i18n.t('Enabled') : $i18n.t('Disabled')}
 					</span>
-					<div class=" pe-2">
+					<div class="pe-2 flex justify-end">
 						<Switch
-							ariaLabelledbyId={labelId}
 							state={!!params[param.key]}
 							on:change={(event) => setParam(param.key, event.detail)}
 							ariaLabel={labelOf(param)}
 						/>
 					</div>
-				</UserSettingRow>
+				</div>
 			{:else if param.kind === 'number' && param.max !== undefined}
 				{@render rangeParam(param)}
 			{:else if param.kind === 'number'}
@@ -882,7 +918,7 @@
 				</select>
 			{:else if param.suggestions}
 				<div
-					class="flex mt-0.5 text-sm"
+					class="parameter-value flex mt-0.5 text-sm"
 					on:focusout={(event) =>
 						setParam(param.key, toValue(param.key, (event.target as HTMLInputElement).value))}
 				>
@@ -924,7 +960,7 @@
 			<h3 class="text-xs font-medium text-base-800 dark:text-base-200">{$i18n.t('Custom Parameters')}</h3>
 			<p class="bao-setting-description text-[0.6875rem] text-base-500 dark:text-base-400">{$i18n.t('Add provider-specific parameters by name. Support depends on the model and provider.')}</p>
 			<div class="bao-setting-children">
-				{@render customParameterRows()}
+				<div class="parameter-grid gap-x-5 gap-y-1" use:adaptiveColumns>{@render customParameterRows()}</div>
 				{@render customParameterPicker()}
 			</div>
 		</section>
@@ -970,3 +1006,13 @@
 		{/if}
 	{/if}
 </div>
+
+<style>
+	.parameter-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+	.parameter-grid > :global(*) { min-width: 0; }
+	.parameter-grid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.parameter-heading { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; row-gap: 0.125rem; width: 100%; }
+	.parameter-label { flex: 1 1 auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+	.parameter-status { margin-left: auto; flex-shrink: 0; text-align: right; }
+	.parameter-value :global(input) { text-align: right; }
+</style>

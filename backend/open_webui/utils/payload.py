@@ -37,18 +37,21 @@ def apply_model_controls(params: dict, controls: dict, model_options: dict) -> d
 
 def apply_chat_model_params(form_data: dict, preset: dict, controls: dict, model_options: dict) -> dict:
     """Prepare the provider request and return the settings used to process its reply."""
-    params = deepcopy(merge_model_params(preset, form_data['params']))
+    overrides = {key: value for key, value in (form_data.get('params') or {}).items() if value is not None}
+    if isinstance(overrides.get('custom_params'), dict):
+        overrides['custom_params'] = {key: value for key, value in overrides['custom_params'].items() if value is not None}
+    params = deepcopy(merge_model_params(preset, overrides))
     params.pop('model_controls', None)
     form_data['params'] = apply_model_controls(params, controls, model_options)
-    if preset.get('stream_response') is not None:
-        form_data['stream'] = preset['stream_response']
+    if params.get('stream_response') is not None:
+        form_data['stream'] = params['stream_response']
 
     settings = {
-        'function_calling': params.get('function_calling') or preset.get('function_calling') or 'native',
-        'stream_delta_chunk_size': preset.get('stream_delta_chunk_size') or params.get('stream_delta_chunk_size'),
+        'function_calling': params.get('function_calling') or 'native',
+        'stream_delta_chunk_size': params.get('stream_delta_chunk_size'),
     }
     for key in ('reasoning_tags', 'compact_token_threshold'):
-        settings[key] = preset[key] if preset.get(key) is not None else params.get(key)
+        settings[key] = params.get(key)
     return settings
 
 
@@ -152,7 +155,12 @@ def apply_params_to_form_data(form_data: dict, model: dict, params: dict | None 
         params = deep_update(params, custom_params)
 
     if model.get('owned_by') == 'ollama':
-        form_data['options'] = {**params, **(form_data.get('options') or {})}
+        options = {**{key: value for key, value in params.items() if value is not None},
+                   **{key: value for key, value in (form_data.get('options') or {}).items() if value is not None}}
+        if options:
+            form_data['options'] = options
+        else:
+            form_data.pop('options', None)
     else:
         if isinstance(params, dict):
             for key, value in params.items():
@@ -307,11 +315,17 @@ def apply_model_params_to_body_ollama(params: dict, form_data: dict) -> dict:
     for key, value in ollama_root_params.items():
         if (param := params.get(key, None)) is not None:
             # Copy the parameter to new name then delete it, to prevent Ollama warning of invalid option provided
-            form_data[key] = value(param)
+            if form_data.get(key) is None:
+                form_data[key] = value(param)
             del params[key]
 
     # Map the remaining generation parameters into options; root-level parameters were handled above.
-    form_data['options'] = apply_model_params_to_body(params, (form_data.get('options', {}) or {}), mappings)
+    options = {key: value for key, value in (form_data.get('options') or {}).items() if value is not None}
+    options = apply_model_params_to_body(params, options, mappings)
+    if options:
+        form_data['options'] = options
+    else:
+        form_data.pop('options', None)
     return form_data
 
 
@@ -435,7 +449,7 @@ def convert_chat_completions_payload_to_ollama(openai_payload: dict) -> dict:
     # If there are advanced parameters in the payload, format them in Ollama's options field
     if openai_payload.get('options'):
         # Copied before key deletions below so the caller's options stay intact
-        ollama_options = dict(openai_payload['options'])
+        ollama_options = {key: value for key, value in openai_payload['options'].items() if value is not None}
         ollama_payload['options'] = ollama_options
 
         def parse_json(value: str) -> dict:
@@ -473,12 +487,12 @@ def convert_chat_completions_payload_to_ollama(openai_payload: dict) -> dict:
         ollama_payload['options'] = ollama_options
 
     # If there is the "stop" parameter in the openai_payload, remap it to the ollama_payload.options
-    if 'stop' in openai_payload:
+    if openai_payload.get('stop') is not None:
         ollama_options = ollama_payload.get('options', {})
         ollama_options['stop'] = openai_payload.get('stop')
         ollama_payload['options'] = ollama_options
 
-    if 'max_tokens' in openai_payload:
+    if openai_payload.get('max_tokens') is not None:
         ollama_options = ollama_payload.get('options', {})
         ollama_options['num_predict'] = openai_payload['max_tokens']
         ollama_payload['options'] = ollama_options
@@ -506,6 +520,9 @@ def convert_chat_completions_payload_to_ollama(openai_payload: dict) -> dict:
         if schema:
             format = schema.get('schema', None)
             ollama_payload['format'] = format
+
+    if not ollama_payload.get('options'):
+        ollama_payload.pop('options', None)
 
     return ollama_payload
 

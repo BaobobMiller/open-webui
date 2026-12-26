@@ -1,7 +1,7 @@
 <script>
 	import { getAccessToken } from '$lib/stores/session';
 	import { getContext, onMount, tick } from 'svelte';
-	import { countModifiedParameters, mergeConfiguredParameters, resolveModelParameterDisplay } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
+	import { countModifiedParameters, mergeConfiguredParameters, resolveModelParameterDisplay, resolveParameterSources } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import ModelSettingsSection from '$lib/components/workspace/Models/ModelSettingsSection.svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -63,9 +63,7 @@
 		previewProfile?.native ?? {}, previewProfile?.restrictions ?? {}, previewProfile?.options ?? {}
 	);
 	$: previewParams = previewResolved.params;
-	$: previewSources = Object.fromEntries(Object.keys(previewParams).map((key) =>
-		[key, defaultParams?.[key] != null ? 'Administrator' : (previewProfile?.native_sources?.[key] ?? 'Model Default')]
-	));
+	$: previewSources = resolveParameterSources(previewProfile?.native_sources ?? {}, { params: defaultParams, source: 'Admin Default' });
 	let builtinTools = {};
 	let promptSuggestions = [];
 	let useDefaultPromptSuggestions = false;
@@ -260,7 +258,7 @@
 							on:change={updateDirty}
 							on:input={updateDirty}
 						>
-							<AdvancedParams admin={true} custom={true} bind:params={defaultParams} />
+							<AdvancedParams admin={true} custom={true} localSource="Admin Default" bind:params={defaultParams} />
 						</div>
 						<div class="mt-2 space-y-2">
 							<label class="text-xs font-medium" for="model-defaults-preview">{$i18n.t('Preview global defaults on a base model')}</label>
@@ -274,7 +272,7 @@
 								<p class="text-xs">{$i18n.t('Loading model parameters…')}</p>
 							{:else if previewProfile}
 								<fieldset disabled class="min-w-0 max-h-[24rem] overflow-y-auto">
-									<AdvancedParams admin={true} custom={true} params={previewParams}
+									<AdvancedParams admin={true} custom={true} localSource="Admin Default" params={previewParams}
 										parameterSources={previewSources} parameterRestrictions={previewProfile.restrictions ?? {}}
 										parameterOptions={previewProfile.options ?? {}} parameterWarnings={previewResolved.warnings} />
 								</fieldset>

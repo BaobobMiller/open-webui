@@ -951,12 +951,12 @@ async def get_parameter_defaults(
                 from open_webui.routers.ollama import inspect_ollama_parameters
                 profile = await inspect_ollama_parameters(request, inspection_id, user)
                 native = {key: value for key, value in profile['native'].items() if key in INHERITED_PUBLIC_PARAMS}
-                native_sources = {key: profile.get('native_sources', {}).get(key, 'Ollama Model Parameters') for key in native}
+                native_sources = {key: profile.get('native_sources', {}).get(key, 'Provider Default') for key in native}
                 if user.role == 'admin':
                     extra = {key: value for key, value in profile['native'].items() if key not in INHERITED_PUBLIC_PARAMS}
                     if extra:
                         native['custom_params'] = extra
-                        native_sources.update({f'custom_params.{key}': profile.get('native_sources', {}).get(key, 'Ollama Model Parameters') for key in extra})
+                        native_sources.update({f'custom_params.{key}': profile.get('native_sources', {}).get(key, 'Provider Default') for key in extra})
                 restrictions, options = profile['restrictions'], profile['options']
             except Exception:
                 log.debug('Provider parameter inspection unavailable', exc_info=True)

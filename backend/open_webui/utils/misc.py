@@ -44,7 +44,10 @@ def merge_model_params(base: dict, override: dict) -> dict:
     base_custom = base.get('custom_params')
     override_custom = override.get('custom_params')
     if isinstance(base_custom, dict) and (override_custom is None or isinstance(override_custom, dict)):
-        params['custom_params'] = {**base_custom, **(override_custom or {})}
+        params['custom_params'] = {
+            **{key: value for key, value in base_custom.items() if value is not None},
+            **{key: value for key, value in (override_custom or {}).items() if value is not None},
+        }
     return params
 
 

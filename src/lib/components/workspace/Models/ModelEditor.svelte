@@ -50,7 +50,7 @@
 	import { uploadFile, deleteFileById } from '$lib/apis/files';
 
 	import AdvancedParams from '$lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
-	import { countModifiedParameters, mergeConfiguredParameters, resolveModelParameterDisplay } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
+	import { countModifiedParameters, mergeConfiguredParameters, resolveModelParameterDisplay, resolveParameterSources } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import ModelControls from '$lib/components/admin/Settings/Models/ModelControls.svelte';
 	import ModelSelector from '$lib/components/chat/ModelSelector/Selector.svelte';
 	import Tags from '$lib/components/common/Tags.svelte';
@@ -289,16 +289,12 @@
 	$: inheritedParams = mergeConfiguredParameters(nativeParams, adminParams, baseParams);
 	$: resolvedParameters = resolveModelParameterDisplay(mergeConfiguredParameters(inheritedParams, params), nativeParams, parameterRestrictions, parameterOptions);
 	$: displayParams = resolvedParameters.params;
-	$: parameterSources = Object.fromEntries([
-		...Object.keys(mergeConfiguredParameters(inheritedParams, params)).map((key) => [
-			key, params[key] != null ? (preset ? 'Workspace Model (Local)' : 'Base Model (Local)') :
-				baseParams[key] != null ? 'Base Model' : adminParams[key] != null ? 'Administrator' : (nativeSources[key] ?? 'Model Default')
-		]),
-		...Object.keys(displayParams.custom_params ?? {}).map((name) => [
-			`custom_params.${name}`, params.custom_params?.[name] != null ? (preset ? 'Workspace Model (Local)' : 'Base Model (Local)') :
-				baseParams.custom_params?.[name] != null ? 'Base Model' : adminParams.custom_params?.[name] != null ? 'Administrator' : (nativeSources[`custom_params.${name}`] ?? 'Model Default')
-		])
-	]);
+	$: localParameterSource = preset ? 'Workspace Override' : 'Admin Model Override';
+	$: parameterSources = resolveParameterSources(nativeSources,
+		{ params: adminParams, source: 'Admin Default' },
+		{ params: baseParams, source: 'Admin Model Override' },
+		{ params, source: localParameterSource }
+	);
 	$: modifiedParamCount = countModifiedParameters(mergeConfiguredParameters(adminParams, baseParams, params));
 
 	const updateParameterOverride = (key: string, value: unknown) => {
@@ -1710,7 +1706,7 @@
 										summary={modifiedParamCount ? $i18n.t('{{count}} modified', { count: modifiedParamCount }) : $i18n.t('Default')}
 									>
 										<fieldset disabled={readOnly} class="min-w-0 my-2">
-											<AdvancedParams admin={true} custom={true} layout="grid" bind:params={displayParams} {parameterSources} {parameterRestrictions} {parameterOptions} parameterWarnings={resolvedParameters.warnings} onParamChange={updateParameterOverride} />
+											<AdvancedParams admin={true} custom={true} localSource={localParameterSource} bind:params={displayParams} {parameterSources} {parameterRestrictions} {parameterOptions} parameterWarnings={resolvedParameters.warnings} onParamChange={updateParameterOverride} />
 										</fieldset>
 									</ModelSettingsSection>
 									<fieldset disabled={readOnly} class="min-w-0">
