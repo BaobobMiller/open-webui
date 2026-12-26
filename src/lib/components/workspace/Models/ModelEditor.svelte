@@ -50,7 +50,7 @@
 	import { uploadFile, deleteFileById } from '$lib/apis/files';
 
 	import AdvancedParams from '$lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
-	import { countModifiedParameters, mergeConfiguredParameters } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
+	import { countModifiedParameters, mergeConfiguredParameters, resolveModelParameterDisplay } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import ModelControls from '$lib/components/admin/Settings/Models/ModelControls.svelte';
 	import ModelSelector from '$lib/components/chat/ModelSelector/Selector.svelte';
 	import Tags from '$lib/components/common/Tags.svelte';
@@ -255,34 +255,54 @@
 
 	let adminParams: Record<string, any> = {};
 	let baseParams: Record<string, any> = {};
-	let requestedBaseId: string | null | undefined;
+	let nativeParams: Record<string, any> = {};
+	let nativeSources: Record<string, string> = {};
+	let parameterRestrictions: Record<string, any> = {};
+	let parameterOptions: Record<string, any[]> = {};
+	let requestedBaseId: string | undefined;
 	let parameterDefaultsRequest = 0;
-	const loadParameterDefaults = async (baseId: string | null) => {
-		if (baseId === requestedBaseId) return;
-		requestedBaseId = baseId;
+	const loadParameterDefaults = async (baseId: string | null, modelId: string | null) => {
+		const key = JSON.stringify([baseId, modelId]);
+		if (key === requestedBaseId) return;
+		requestedBaseId = key;
 		const requestId = ++parameterDefaultsRequest;
 		baseParams = {};
+		nativeParams = {};
+		nativeSources = {};
+		parameterRestrictions = {};
+		parameterOptions = {};
 		try {
-			const defaults = await getModelParameterDefaults(getAccessToken(), baseId);
+			const defaults = await getModelParameterDefaults(getAccessToken(), baseId, modelId);
 			if (requestId !== parameterDefaultsRequest) return;
 			adminParams = defaults.admin;
 			baseParams = defaults.base;
+			nativeParams = defaults.native ?? {};
+			nativeSources = defaults.native_sources ?? {};
+			parameterRestrictions = defaults.restrictions ?? {};
+			parameterOptions = defaults.options ?? {};
 		} catch (error: any) {
 			if (requestId !== parameterDefaultsRequest) return;
 			toast.error($i18n.t('Unable to load inherited model parameters.'));
 		}
 	};
-	$: if (loaded) void loadParameterDefaults(info.base_model_id || null);
-	$: inheritedParams = mergeConfiguredParameters(adminParams, baseParams);
-	$: displayParams = mergeConfiguredParameters(inheritedParams, params);
-	$: parameterSources = Object.fromEntries(
-		Object.keys(inheritedParams)
-			.filter((key) => params[key] == null)
-			.map((key) => [key, baseParams[key] != null ? 'Base Model' : 'Administrator'])
-	);
-	$: modifiedParamCount = countModifiedParameters(displayParams);
+	$: if (loaded) void loadParameterDefaults(info.base_model_id || null, !preset ? id : null);
+	$: inheritedParams = mergeConfiguredParameters(nativeParams, adminParams, baseParams);
+	$: resolvedParameters = resolveModelParameterDisplay(mergeConfiguredParameters(inheritedParams, params), nativeParams, parameterRestrictions, parameterOptions);
+	$: displayParams = resolvedParameters.params;
+	$: parameterSources = Object.fromEntries([
+		...Object.keys(mergeConfiguredParameters(inheritedParams, params)).map((key) => [
+			key, params[key] != null ? (preset ? 'Workspace Model (Local)' : 'Base Model (Local)') :
+				baseParams[key] != null ? 'Base Model' : adminParams[key] != null ? 'Administrator' : (nativeSources[key] ?? 'Model Default')
+		]),
+		...Object.keys(displayParams.custom_params ?? {}).map((name) => [
+			`custom_params.${name}`, params.custom_params?.[name] != null ? (preset ? 'Workspace Model (Local)' : 'Base Model (Local)') :
+				baseParams.custom_params?.[name] != null ? 'Base Model' : adminParams.custom_params?.[name] != null ? 'Administrator' : (nativeSources[`custom_params.${name}`] ?? 'Model Default')
+		])
+	]);
+	$: modifiedParamCount = countModifiedParameters(mergeConfiguredParameters(adminParams, baseParams, params));
 
 	const updateParameterOverride = (key: string, value: unknown) => {
+		if (parameterRestrictions[key]) return;
 		if (key === 'custom_params') {
 			const next = (value ?? {}) as Record<string, any>;
 			const previous = params.custom_params ?? {};
@@ -299,7 +319,7 @@
 			params = { ...params, [key]: value };
 		}
 		// Recompute even if the user removed an inherited value; it remains inherited.
-		displayParams = mergeConfiguredParameters(inheritedParams, params);
+		displayParams = resolveModelParameterDisplay(mergeConfiguredParameters(inheritedParams, params), nativeParams, parameterRestrictions, parameterOptions).params;
 	};
 
 	let knowledge = [];
@@ -950,7 +970,7 @@
 		}
 
 		await loadModel(model);
-		await loadParameterDefaults(info.base_model_id || null);
+		await loadParameterDefaults(info.base_model_id || null, !preset ? id : null);
 		loaded = true;
 	});
 </script>
@@ -1690,7 +1710,7 @@
 										summary={modifiedParamCount ? $i18n.t('{{count}} modified', { count: modifiedParamCount }) : $i18n.t('Default')}
 									>
 										<fieldset disabled={readOnly} class="min-w-0 my-2">
-											<AdvancedParams admin={true} custom={true} layout="grid" bind:params={displayParams} {parameterSources} onParamChange={updateParameterOverride} />
+											<AdvancedParams admin={true} custom={true} layout="grid" bind:params={displayParams} {parameterSources} {parameterRestrictions} {parameterOptions} parameterWarnings={resolvedParameters.warnings} onParamChange={updateParameterOverride} />
 										</fieldset>
 									</ModelSettingsSection>
 									<fieldset disabled={readOnly} class="min-w-0">
@@ -1820,7 +1840,7 @@
 										disabled={readOnly}
 									/>
 									<!-- Lazy loading lists every skill to native models, so attached skills change nothing. -->
-									{#if !($config?.features?.enable_skill_lazy_loading && capabilities.builtin_tools && builtinTools.skills !== false && (params.function_calling ?? defaultFunctionCalling) !== 'legacy')}
+									{#if !($config?.features?.enable_skill_lazy_loading && capabilities.builtin_tools && builtinTools.skills !== false && (displayParams.function_calling ?? defaultFunctionCalling) !== 'legacy')}
 										<SkillsSelector
 											bind:selectedSkillIds={skillIds}
 											skills={skillsList}
@@ -1846,7 +1866,7 @@
 								<div class="space-y-0.5">
 									<Capabilities
 										bind:capabilities
-										functionCalling={params.function_calling ?? defaultFunctionCalling}
+										functionCalling={displayParams.function_calling ?? defaultFunctionCalling}
 										bind:defaultFeatureIds
 										bind:builtinTools
 										disabled={readOnly}

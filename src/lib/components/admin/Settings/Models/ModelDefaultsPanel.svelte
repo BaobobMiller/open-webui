@@ -1,17 +1,18 @@
 <script>
 	import { getAccessToken } from '$lib/stores/session';
 	import { getContext, onMount, tick } from 'svelte';
-	import { countModifiedParameters } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
+	import { countModifiedParameters, mergeConfiguredParameters, resolveModelParameterDisplay } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import ModelSettingsSection from '$lib/components/workspace/Models/ModelSettingsSection.svelte';
 	import { toast } from 'svelte-sonner';
 
 	const i18n = getContext('i18n');
 
-	import { config as appConfig, tools } from '$lib/stores';
+	import { config as appConfig, tools, baseModels } from '$lib/stores';
 	import { DEFAULT_CAPABILITIES } from '$lib/constants';
 	import { getModelsConfig, setModelsConfig, setDefaultPromptSuggestions } from '$lib/apis/configs';
 	import { getBackendConfig } from '$lib/apis';
 	import { getTools } from '$lib/apis/tools';
+	import { getModelParameterDefaults } from '$lib/apis/models';
 	import { getLanguages } from '$lib/i18n';
 	import { resolveLocalizedPromptSuggestions } from '$lib/utils/localizedContent';
 
@@ -39,6 +40,32 @@
 	let toolIds = [];
 	let machineId = '';
 	let defaultParams = {};
+	let previewModelId = '';
+	let previewProfile = null;
+	let previewLoading = false;
+	let previewRequest = 0;
+	const loadPreview = async (id) => {
+		const request = ++previewRequest;
+		previewProfile = null;
+		previewLoading = !!id;
+		if (!id) return;
+		try {
+			const profile = await getModelParameterDefaults(getAccessToken(), null, id);
+			if (request === previewRequest) previewProfile = profile;
+		} catch (error) {
+			if (request === previewRequest) toast.error($i18n.t('Unable to load model parameter defaults.'));
+		} finally {
+			if (request === previewRequest) previewLoading = false;
+		}
+	};
+	$: previewResolved = resolveModelParameterDisplay(
+		mergeConfiguredParameters(previewProfile?.native ?? {}, defaultParams ?? {}),
+		previewProfile?.native ?? {}, previewProfile?.restrictions ?? {}, previewProfile?.options ?? {}
+	);
+	$: previewParams = previewResolved.params;
+	$: previewSources = Object.fromEntries(Object.keys(previewParams).map((key) =>
+		[key, defaultParams?.[key] != null ? 'Administrator' : (previewProfile?.native_sources?.[key] ?? 'Model Default')]
+	));
 	let builtinTools = {};
 	let promptSuggestions = [];
 	let useDefaultPromptSuggestions = false;
@@ -234,6 +261,24 @@
 							on:input={updateDirty}
 						>
 							<AdvancedParams admin={true} custom={true} bind:params={defaultParams} />
+						</div>
+						<div class="mt-2 space-y-2">
+							<label class="text-xs font-medium" for="model-defaults-preview">{$i18n.t('Preview global defaults on a base model')}</label>
+							<select id="model-defaults-preview" class="w-full text-xs bg-transparent border border-base-300 dark:border-base-600 rounded-md p-1" bind:value={previewModelId} on:change={() => loadPreview(previewModelId)}>
+								<option value="">{$i18n.t('Select a base model')}</option>
+								{#each ($baseModels ?? []).filter((model) => !model.preset && model.owned_by === 'ollama') as model}
+									<option value={model.id}>{model.name ?? model.id}</option>
+								{/each}
+							</select>
+							{#if previewLoading}
+								<p class="text-xs">{$i18n.t('Loading model parameters…')}</p>
+							{:else if previewProfile}
+								<fieldset disabled class="min-w-0 max-h-[24rem] overflow-y-auto">
+									<AdvancedParams admin={true} custom={true} params={previewParams}
+										parameterSources={previewSources} parameterRestrictions={previewProfile.restrictions ?? {}}
+										parameterOptions={previewProfile.options ?? {}} parameterWarnings={previewResolved.warnings} />
+								</fieldset>
+							{/if}
 						</div>
 				</ModelSettingsSection>
 

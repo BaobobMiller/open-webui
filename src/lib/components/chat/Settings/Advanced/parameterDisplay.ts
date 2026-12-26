@@ -32,3 +32,25 @@ export const mergeConfiguredParameters = (
 	}
 	return result;
 };
+
+/** Apply verified provider constraints to display values, without saving over requested settings. */
+export const resolveModelParameterDisplay = (
+	values: Record<string, any>,
+	native: Record<string, any>,
+	restrictions: Record<string, any>,
+	options: Record<string, any[]>
+) => {
+	const params = { ...values };
+	const warnings: Record<string, string> = {};
+	for (const [key, rule] of Object.entries(restrictions ?? {})) {
+		if (rule.mode === 'omit') delete params[key];
+		if (rule.mode === 'force') params[key] = rule.value;
+	}
+	for (const [key, allowed] of Object.entries(options ?? {})) {
+		if (restrictions?.[key] || params[key] == null || allowed.includes(params[key])) continue;
+		warnings[key] = 'The configured value is not supported by this model; the model default is used.';
+		if (allowed.includes(native[key])) params[key] = native[key];
+		else delete params[key];
+	}
+	return { params, warnings };
+};

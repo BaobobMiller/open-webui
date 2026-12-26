@@ -1346,6 +1346,11 @@ async def chat_completion_tools_handler(
         template = DEFAULT_TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE
 
     tools_function_calling_prompt = tools_function_calling_generation_template(template, tools_specs)
+    tools_function_calling_prompt += (
+        '\nSelect tools only when needed to fulfill the current request. '
+        'Respond with {"tool_calls": []} when the request can be answered without tools. '
+        'Do not search the web simply to formulate a conversational response.'
+    )
     payload = get_tools_function_calling_payload(body['messages'], system_model_id, tools_function_calling_prompt)
 
     try:
@@ -1460,8 +1465,8 @@ async def chat_completion_tools_handler(
                         skip_files = True
 
             # check if "tool_calls" in result
-            if result.get('tool_calls'):
-                for tool_call in result.get('tool_calls'):
+            if isinstance(result.get('tool_calls'), list):
+                for tool_call in result['tool_calls']:
                     await tool_call_handler(tool_call)
             else:
                 await tool_call_handler(result)
@@ -3481,6 +3486,51 @@ async def process_chat_payload(request, form_data, user, metadata, model):
             )
 
     return form_data, metadata, events, False
+
+
+async def recover_legacy_tool_selection(request, form_data, metadata, user, events):
+    """Recover an early native-tool rejection without rerunning the entire middleware.
+
+    Only platform-resolved tools can be retried. Never silently discard external
+    function definitions. This path is only called before a provider reply starts.
+    """
+    from open_webui.utils.models import add_tether_model
+    from open_webui.utils.tool_search import strip_deferred_tools_manifest, SEARCH_TOOL_NAME, LEARN_TOOL_NAME, CALL_TOOL_NAME
+
+    tools = metadata.get('tools') or {}
+    if not tools or not form_data.get('tools') or form_data.get('tool_choice') == 'none':
+        return False
+    if any((spec.get('function') or {}).get('name') not in tools for spec in form_data['tools']):
+        return False
+    if metadata.get('assistant_message_id'):
+        # An approval resume or previous tool execution must not be replayed.
+        return False
+    legacy_tools = {name: tool for name, tool in tools.items()
+                    if name not in {SEARCH_TOOL_NAME, LEARN_TOOL_NAME, CALL_TOOL_NAME}}
+    metadata['params']['function_calling'] = 'legacy'
+    metadata['tools'] = legacy_tools
+    form_data.pop('tools', None)
+    form_data.pop('tool_choice', None)
+    for message in form_data.get('messages', []):
+        if message.get('role') == 'system' and isinstance(message.get('content'), str):
+            message['content'] = strip_deferred_tools_manifest(message['content'])
+    form_data['messages'] = set_tool_approval_prompt(form_data['messages'])
+    extra_params = {
+        '__event_emitter__': await get_event_emitter(metadata),
+        '__event_call__': await get_event_call(metadata),
+        '__metadata__': metadata,
+    }
+    models = await add_tether_model(request, user, form_data.get('model'))
+    _, flags = await chat_completion_tools_handler(request, form_data, extra_params, user, models, legacy_tools)
+    sources = flags.get('sources', [])
+    if sources:
+        form_data['messages'] = await apply_source_context_to_messages(
+            request, form_data['messages'], sources, metadata.setdefault('citation_source_ids', {}),
+            metadata.get('base_user_prompt') or get_last_user_message(form_data['messages']),
+        )
+        metadata.setdefault('sources', []).extend(sources)
+        events.append({'sources': sources})
+    return True
 
 
 async def preload_memory(request, messages: list[dict], user, model: dict, folder=None) -> list[dict]:

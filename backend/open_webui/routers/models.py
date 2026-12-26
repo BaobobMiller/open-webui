@@ -905,6 +905,7 @@ INHERITED_PUBLIC_PARAMS = {
 async def get_parameter_defaults(
     request: Request,
     base_model_id: str | None = None,
+    model_id: str | None = None,
     user=Depends(get_verified_user),
     db: AsyncSession = Depends(get_async_session),
 ):
@@ -935,7 +936,32 @@ async def get_parameter_defaults(
         defaults = {key: value for key, value in defaults.items() if key in INHERITED_PUBLIC_PARAMS}
         base_params = {key: value for key, value in base_params.items() if key in INHERITED_PUBLIC_PARAMS}
 
-    return {'admin': defaults, 'base': base_params}
+    native, native_sources, restrictions, options = {}, {}, {}, {}
+    inspection_id = base_model_id or model_id
+    if inspection_id:
+        # A read-only user must be authorized on the actual base model before provider inspection.
+        if user.role != 'admin' and not base_model_id:
+            raise HTTPException(403, ERROR_MESSAGES.ACCESS_PROHIBITED)
+        model = request.app.state.MODELS.get(inspection_id)
+        if not model:
+            await get_all_models(request, user=user)
+            model = request.app.state.MODELS.get(inspection_id)
+        if model and model.get('owned_by') == 'ollama' and not model.get('preset'):
+            try:
+                from open_webui.routers.ollama import inspect_ollama_parameters
+                profile = await inspect_ollama_parameters(request, inspection_id, user)
+                native = {key: value for key, value in profile['native'].items() if key in INHERITED_PUBLIC_PARAMS}
+                native_sources = {key: profile.get('native_sources', {}).get(key, 'Ollama Model Parameters') for key in native}
+                if user.role == 'admin':
+                    extra = {key: value for key, value in profile['native'].items() if key not in INHERITED_PUBLIC_PARAMS}
+                    if extra:
+                        native['custom_params'] = extra
+                        native_sources.update({f'custom_params.{key}': profile.get('native_sources', {}).get(key, 'Ollama Model Parameters') for key in extra})
+                restrictions, options = profile['restrictions'], profile['options']
+            except Exception:
+                log.debug('Provider parameter inspection unavailable', exc_info=True)
+    return {'admin': defaults, 'base': base_params, 'native': native,
+            'native_sources': native_sources, 'restrictions': restrictions, 'options': options}
 
 
 @router.get('/model', response_model=ModelAccessResponse | None)

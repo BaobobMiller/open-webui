@@ -279,6 +279,7 @@ from open_webui.utils.middleware import (
     build_chat_response_context,
     process_chat_payload,
     process_chat_response,
+    recover_legacy_tool_selection,
     publish_chat_failed_event,
     route_chat_model,
 )
@@ -1722,6 +1723,24 @@ async def chat_completion(
                     'tool_approval_mode': tool_approval_mode,
                     'model_controls': model_controls,
                 }
+                # Resolve provider capability constraints before choosing native or legacy tools.
+                if model.get('owned_by') == 'ollama' and not model.get('pipe'):
+                    resolved_id = getattr(request, 'base_model_id', None) or (
+                        (model.get('info') or {}).get('base_model_id') or form_data['model']
+                    )
+                    try:
+                        profile = await ollama.inspect_ollama_parameters(request, resolved_id, user)
+                        request.state.ollama_parameter_profile = profile
+                        if 'function_calling' in profile.get('restrictions', {}) and metadata['params'].get('function_calling') != 'legacy':
+                            metadata['params']['function_calling'] = 'legacy'
+                            form_data['params']['function_calling'] = 'legacy'
+                            if request_params.get('function_calling') == 'native':
+                                await ollama.notify_capability_correction(metadata, 'Native tool calling is not supported; Legacy function calling is applied.')
+                        if 'think' in profile.get('restrictions', {}):
+                            # Final provider payload validation also prevents model or custom options from reintroducing it.
+                            form_data['params'].pop('think', None)
+                    except Exception:
+                        log.debug('Model capability inspection failed; provider validation remains available', exc_info=True)
                 if form_data.get('stream') and capabilities.get('usage'):
                     form_data['stream_options'] = {**(form_data.get('stream_options') or {}), 'include_usage': True}
 
@@ -1767,7 +1786,16 @@ async def chat_completion(
 
                     asyncio.create_task(run_router_title_generation())
 
-                response = await chat_completion_handler(request, form_data, user)
+                try:
+                    response = await chat_completion_handler(request, form_data, user)
+                except ollama.ModelCapabilityError as exc:
+                    if exc.capability != 'native_tools' or metadata.get('params', {}).get('function_calling') == 'legacy':
+                        raise
+                    recovered = await recover_legacy_tool_selection(request, form_data, metadata, user, events)
+                    if not recovered:
+                        raise
+                    await ollama.notify_capability_correction(metadata, 'Native tool calling is not supported; Legacy function calling is applied.', retry=True)
+                    response = await chat_completion_handler(request, form_data, user)
 
                 if isinstance(response, Response) and response.status_code >= 400:
                     error_detail = get_response_error_detail(response)

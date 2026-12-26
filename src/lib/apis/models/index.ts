@@ -1,13 +1,14 @@
 import { WEBUI_API_BASE_URL } from '$lib/constants';
 
-export const getModelParameterDefaults = async (token: string, baseModelId?: string | null) => {
+export const getModelParameterDefaults = async (token: string, baseModelId?: string | null, modelId?: string | null) => {
 	const query = new URLSearchParams();
 	if (baseModelId) query.set('base_model_id', baseModelId);
+	if (modelId) query.set('model_id', modelId);
 	const response = await fetch(`${WEBUI_API_BASE_URL}/models/parameter-defaults?${query}`, {
 		headers: { authorization: `Bearer ${token}` }
 	});
 	if (!response.ok) throw await response.json();
-	return response.json() as Promise<{ admin: Record<string, any>; base: Record<string, any> }>;
+	return response.json() as Promise<{ admin: Record<string, any>; base: Record<string, any>; native: Record<string, any>; native_sources: Record<string, string>; restrictions: Record<string, any>; options: Record<string, any[]> }>;
 };
 
 export const exportModels = async (token: string, ids?: string[]) => {

@@ -40,6 +40,10 @@ from open_webui.utils.headers import get_headers_and_cookies
 from open_webui.utils.json_codec import JSONCodec
 from open_webui.utils.misc import calculate_sha256
 from open_webui.utils.model_ids import strip_provider_model_prefix
+from open_webui.utils.model_capabilities import (
+    classify_ollama_error, enforce_ollama_payload, profile_cache_key,
+    profile_from_ollama, record_restriction,
+)
 from open_webui.utils.payload import (
     apply_model_params_to_body_ollama,
     apply_model_params_to_body_openai,
@@ -354,9 +358,11 @@ def merge_models_lists(model_lists) -> list[dict]:
                 continue
             if model_id not in merged:
                 entry['urls'] = [idx]
+                entry['digests'] = {str(idx): entry.get('digest') or entry.get('modified_at')}
                 merged[model_id] = entry
             else:
                 merged[model_id]['urls'].append(idx)
+                merged[model_id]['digests'][str(idx)] = entry.get('digest') or entry.get('modified_at')
     return list(merged.values())
 
 
@@ -1158,6 +1164,86 @@ async def get_ollama_url(request: Request, model: str, url_idx: int | None = Non
     return url, url_idx
 
 
+class ModelCapabilityError(HTTPException):
+    """An early provider rejection that can be recovered by the chat pipeline."""
+    def __init__(self, original: HTTPException, capability: str):
+        super().__init__(original.status_code, original.detail, original.headers)
+        self.capability = capability
+
+
+async def inspect_ollama_parameters(request, model_id: str, user, url_idx=None) -> dict:
+    """Inspect without loading weights; cache by connection and model revision."""
+    url, idx = await get_ollama_url(request, model_id, url_idx, user)
+    _, api_config, key = await get_ollama_connection(idx)
+    actual_id = strip_provider_model_prefix(model_id, api_config.get('prefix_id'))
+    tag = request.app.state.OLLAMA_MODELS.get(model_id) or {}
+    revision = str((tag.get('digests') or {}).get(str(idx)) or tag.get('digest') or tag.get('modified_at') or '')
+    cache_key = profile_cache_key(url, actual_id, revision)
+    cache = getattr(request.app.state, 'model_capability_profiles', None)
+    if cache is None:
+        cache = {}
+        request.app.state.model_capability_profiles = cache
+    cached = cache.get(cache_key)
+    if cached and time.monotonic() - cached['inspected_at'] < 300:
+        return cached
+    profile = {'native': {}, 'restrictions': {}, 'options': {}}
+    inspected = False
+    try:
+        info = await asyncio.wait_for(send_request(
+            f'{url}/api/show', payload=JSONCodec.dumps({'model': actual_id}),
+            key=key, user=user, api_config=api_config, request=request,
+        ), timeout=5)
+        if isinstance(info, dict):
+            profile = profile_from_ollama(info)
+            inspected = True
+    except Exception:
+        log.debug('Model metadata inspection unavailable for %s', model_id, exc_info=True)
+    # Confirmed provider errors are retained across process restarts for this revision.
+    try:
+        observations = await Config.get(cache_key, {}) or {}
+    except Exception:
+        log.debug('Could not read saved capability observations', exc_info=True)
+        observations = {}
+    if revision or time.time() - observations.get('updated_at', 0) < 86400:
+        for rule in observations.get('rules', []):
+            if rule in ('thinking', 'native_tools'):
+                record_restriction(profile, rule)
+    profile.update(cache_key=cache_key, model_id=model_id, url_idx=idx,
+                   inspected_at=time.monotonic() if inspected else time.monotonic() - 270)
+    if len(cache) >= 512:
+        cache.pop(next(iter(cache)))
+    cache[cache_key] = profile
+    return profile
+
+
+async def remember_ollama_limitation(profile, rule):
+    correction = record_restriction(profile, rule)
+    key = profile['cache_key']
+    try:
+        observations = await Config.get(key, {}) or {}
+        rules = sorted(set(observations.get('rules', [])) | {rule})
+        await Config.upsert({key: {'rules': rules, 'updated_at': time.time()}})
+    except Exception:
+        log.exception('Could not persist learned model limitation; retained in memory')
+    return correction
+
+
+async def notify_capability_correction(metadata, reason, retry=False):
+    if not metadata:
+        return
+    try:
+        from open_webui.socket.main import get_event_emitter
+        emitter = await get_event_emitter(metadata)
+        if emitter:
+            await emitter({'type': 'status', 'data': {
+                'action': 'model_configuration', 'description': reason + (
+                    ' The request is being retried.' if retry else ''
+                ), 'done': True,
+            }})
+    except Exception:
+        log.debug('Could not emit model configuration notice', exc_info=True)
+
+
 @router.post('/api/chat')
 @router.post('/api/chat/{url_idx}')
 async def generate_chat_completion(
@@ -1213,24 +1299,41 @@ async def generate_chat_completion(
     else:
         await check_model_access(user, None, bypass_filter)
 
-    url, url_idx = await get_ollama_url(request, payload['model'], url_idx, user)
+    profile = getattr(request.state, 'ollama_parameter_profile', None)
+    if not profile or profile.get('model_id') != payload['model'] or (url_idx is not None and profile.get('url_idx') != url_idx):
+        profile = await inspect_ollama_parameters(request, payload['model'], user, url_idx)
+    url, url_idx = await get_ollama_url(request, payload['model'], profile['url_idx'], user)
+    enforce_ollama_payload(payload, profile)
     api_configs = await Config.get('ollama.api_configs', {})
     api_config = resolve_api_config(api_configs, url_idx, url)
 
     prefix_id = api_config.get('prefix_id')
     payload['model'] = strip_provider_model_prefix(payload['model'], prefix_id)
 
-    return await send_request(
-        f'{url}/api/chat',
-        payload=JSONCodec.dumps(payload),
-        key=get_api_key(url_idx, url, api_configs),
-        user=user,
-        stream=form_data.stream,
-        content_type='application/x-ndjson',
-        metadata=metadata,
-        api_config=api_config,
-        request=request,
-    )
+    for attempt in range(2):
+        try:
+            return await send_request(
+                f'{url}/api/chat',
+                payload=JSONCodec.dumps(payload),
+                key=get_api_key(url_idx, url, api_configs),
+                user=user,
+                stream=form_data.stream,
+                content_type='application/x-ndjson',
+                metadata=metadata,
+                api_config=api_config,
+                request=request,
+            )
+        except HTTPException as exc:
+            rule = classify_ollama_error(exc.status_code, exc.detail, payload)
+            if not rule:
+                raise
+            correction = await remember_ollama_limitation(profile, rule)
+            if rule == 'native_tools':
+                raise ModelCapabilityError(exc, rule) from exc
+            if attempt:
+                raise
+            enforce_ollama_payload(payload, profile)
+            await notify_capability_correction(metadata, correction['reason'] + ' Thinking is now Not Applicable.', retry=True)
 
 
 # TODO: we should update this part once Ollama supports other types
