@@ -81,6 +81,7 @@ from open_webui.config import (
 )
 from open_webui.constants import ERROR_MESSAGES, TASKS
 from open_webui.env import (
+    CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE,
     AIOHTTP_CLIENT_SESSION_SSL,
     AUDIT_EXCLUDED_PATHS,
     AUDIT_INCLUDED_PATHS,
@@ -293,6 +294,8 @@ from open_webui.utils.models import (
 )
 from open_webui.routers.openai import get_tether_model, get_tether_models
 from open_webui.utils.payload import apply_chat_model_params
+from open_webui.utils.model_capabilities import platform_parameter_profile
+from open_webui.utils.context_compaction import resolve_compaction_config_limits
 from open_webui.utils.oauth import (
     OAuthClientInformationFull,
     OAuthClientManager,
@@ -2469,6 +2472,8 @@ async def get_app_config(request: Request):
         'comments.enable',
         'notifications.enable',
         'chat.context_compaction.enable',
+        'chat.context_compaction.token_threshold',
+        'chat.context_compaction.token_cap',
         'chat.tool_permissions.enable',
         'chat.tool_permissions.auto.enable',
         'web.search.enable',
@@ -2525,6 +2530,9 @@ async def get_app_config(request: Request):
 
     return {
         **({'onboarding': True} if onboarding else {}),
+        **({'parameter_profile': platform_parameter_profile(
+            CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE, *resolve_compaction_config_limits(config)
+        )} if user is not None else {}),
         'status': True,
         'name': app.state.WEBUI_NAME,
         'version': VERSION,

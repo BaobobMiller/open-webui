@@ -240,14 +240,20 @@ async def _load_config() -> dict:
         'chat.context_compaction.retention_percentage',
         'chat.context_compaction.prompt_template',
     )
-    token_threshold = _parse_positive_int(values.get('chat.context_compaction.token_threshold')) or 80000
+    token_threshold, token_cap = resolve_compaction_config_limits(values)
     return {
         'enable': bool(values.get('chat.context_compaction.enable', False)),
         'token_threshold': token_threshold,
-        'token_cap': _parse_positive_int(values.get('chat.context_compaction.token_cap')) or token_threshold,
+        'token_cap': token_cap,
         'retention_percentage': _clamp_retention_percentage(values.get('chat.context_compaction.retention_percentage')),
         'prompt_template': values.get('chat.context_compaction.prompt_template', '') or '',
     }
+
+
+def resolve_compaction_config_limits(values: dict) -> tuple[int, int]:
+    """The configured global threshold and cap, with runtime fallbacks."""
+    threshold = _parse_positive_int(values.get('chat.context_compaction.token_threshold')) or 80000
+    return threshold, _parse_positive_int(values.get('chat.context_compaction.token_cap')) or threshold
 
 
 def _parse_positive_int(value: Any) -> int | None:

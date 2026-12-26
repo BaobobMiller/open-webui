@@ -3,10 +3,21 @@ import unittest
 from open_webui.utils.model_capabilities import (
     classify_ollama_error, enforce_ollama_payload, parse_ollama_parameters,
     profile_from_ollama, profile_cache_key, record_restriction,
+    platform_parameter_profile, resolve_stream_delta_chunk_size,
 )
 
 
 class ModelCapabilityTests(unittest.TestCase):
+    def test_platform_defaults_use_runtime_settings(self):
+        profile = platform_parameter_profile(4, 90000, 70000)
+        self.assertEqual(profile['defaults']['stream_delta_chunk_size'], 4)
+        self.assertEqual(profile['defaults']['compact_token_threshold'], 70000)
+        self.assertEqual(profile['limits']['stream_delta_chunk_size'], {'min': 4})
+        self.assertEqual(profile['limits']['compact_token_threshold'], {'max': 70000})
+        self.assertEqual(resolve_stream_delta_chunk_size(4, 2), 4)
+        self.assertEqual(resolve_stream_delta_chunk_size(4, 8), 8)
+        self.assertEqual(platform_parameter_profile(0, 70000, 90000)['defaults']['stream_delta_chunk_size'], 1)
+
     def test_reported_defaults_and_sources(self):
         profile = profile_from_ollama({
             'modelfile': 'FROM example\nPARAMETER temperature 0.4\nPARAMETER stop "a"\nPARAMETER stop "b"',

@@ -149,6 +149,7 @@ from open_webui.utils.misc import (
 from open_webui.utils.models import check_model_access
 from open_webui.utils.oauth import get_system_oauth_token
 from open_webui.utils.payload import apply_params_to_form_data, apply_system_prompt_to_body
+from open_webui.utils.model_capabilities import DEFAULT_REASONING_TAG_DETECTION, resolve_stream_delta_chunk_size
 from open_webui.utils.plugin import load_function_module_by_id
 from open_webui.utils.response import (
     convert_responses_stream_to_chat_completions,
@@ -5325,7 +5326,7 @@ async def streaming_chat_response_handler(response, ctx):
                 )
 
             reasoning_tags_param = metadata.get('params', {}).get('reasoning_tags')
-            DETECT_REASONING_TAGS = reasoning_tags_param is not False
+            DETECT_REASONING_TAGS = DEFAULT_REASONING_TAG_DETECTION if reasoning_tags_param is None else reasoning_tags_param is not False
 
             # Legacy tool-calling only: native FC gets execute_code as a builtin tool.
             # Same five authz gates as utils/tools.py get_builtin_tools.
@@ -5397,9 +5398,9 @@ async def streaming_chat_response_handler(response, ctx):
                     form_data['model'] = current_form_data['model']
 
                     delta_count = 0
-                    delta_chunk_size = max(
+                    delta_chunk_size = resolve_stream_delta_chunk_size(
                         CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE,
-                        int(metadata.get('params', {}).get('stream_delta_chunk_size') or 1),
+                        metadata.get('params', {}).get('stream_delta_chunk_size'),
                     )
                     last_delta_data = None
                     last_delta_type = None

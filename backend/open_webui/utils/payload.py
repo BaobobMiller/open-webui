@@ -6,6 +6,7 @@ from fastapi import HTTPException
 
 from open_webui.utils.chat_variables import render_chat_variables, render_user_variables
 from open_webui.utils.json_codec import JSONCodec
+from open_webui.utils.model_capabilities import DEFAULT_FUNCTION_CALLING
 from open_webui.utils.misc import (
     add_or_update_system_message,
     convert_logit_bias_input_to_json,
@@ -47,7 +48,7 @@ def apply_chat_model_params(form_data: dict, preset: dict, controls: dict, model
         form_data['stream'] = params['stream_response']
 
     settings = {
-        'function_calling': params.get('function_calling') or 'native',
+        'function_calling': params.get('function_calling') or DEFAULT_FUNCTION_CALLING,
         'stream_delta_chunk_size': params.get('stream_delta_chunk_size'),
     }
     for key in ('reasoning_tags', 'compact_token_threshold'):

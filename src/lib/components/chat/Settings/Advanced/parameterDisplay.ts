@@ -59,7 +59,7 @@ export const resolveModelParameterDisplay = (
 export const OVERRIDE_SOURCES = ['Admin Default', 'Admin Model Override', 'Workspace Override', 'User Override'];
 export const parameterSource = (key: string, params: Record<string, any>, sources: Record<string, string>, localSource: string): string => {
 	const value = key.startsWith('custom_params.') ? params?.custom_params?.[key.slice(14)] : params?.[key];
-	return sources[key] ?? (value != null ? localSource : 'Unmodified');
+	return sources[key] ?? (value != null ? localSource : 'Not Configured');
 };
 
 export const resolveParameterSources = (
@@ -78,4 +78,33 @@ export const resolveParameterSources = (
 		}
 	}
 	return sources;
+};
+
+/** Resolve the source and displayed effective value using the existing capability profile.
+ * This never writes a default or correction back into configured parameters. */
+export const presentParameter = (
+	key: string, params: Record<string, any>, sources: Record<string, string>,
+	localSource: string, restrictions: Record<string, any>,
+	warnings: Record<string, string>, defaults: Record<string, any>,
+	limits: Record<string, { min?: number; max?: number }>
+): { source: string; value: any; notSent: boolean } => {
+	const rule = restrictions[key];
+	if (rule?.mode === 'omit') return { source: 'Not Applicable', value: undefined, notSent: true };
+	let value = key.startsWith('custom_params.') ? params?.custom_params?.[key.slice(14)] : params?.[key];
+	let source = parameterSource(key, params, sources, localSource);
+	if (rule?.mode === 'force') return { source: 'Model Capability', value: rule.value, notSent: false };
+	if (warnings[key]) return { source: 'Model Capability', value, notSent: value == null };
+	if (value == null && defaults[key] != null) {
+		value = defaults[key];
+		source = 'Platform Default';
+	}
+	if (value == null) return { source: 'Not Configured', value: undefined, notSent: true };
+	const limit = limits[key];
+	if (limit && typeof value === 'number') {
+		const requested = key === 'compact_token_threshold' && value <= 0 ? defaults[key] : Math.trunc(value);
+		const effective = Math.min(limit.max ?? Infinity, Math.max(limit.min ?? -Infinity, requested));
+		if (effective !== value) source = 'Platform Default';
+		value = effective;
+	}
+	return { source, value, notSent: false };
 };

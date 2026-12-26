@@ -595,6 +595,10 @@ type Document = {
 };
 
 type Config = {
+	parameter_profile?: {
+		defaults: Record<string, any>;
+		limits: Record<string, { min?: number; max?: number }>;
+	};
 	file?: {
 		max_size?: number | null;
 		max_count?: number | null;

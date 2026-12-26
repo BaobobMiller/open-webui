@@ -9,6 +9,34 @@ import json
 import re
 from hashlib import sha256
 
+# Runtime defaults for Platform 1 parameters. These are not provider overrides.
+DEFAULT_CHAT_STREAM_RESPONSE = True
+DEFAULT_FUNCTION_CALLING = 'native'
+DEFAULT_REASONING_TAG_DETECTION = True
+
+
+def resolve_stream_delta_chunk_size(platform_minimum: int, configured=None) -> int:
+    return max(platform_minimum, int(configured or 1))
+
+
+def platform_parameter_profile(stream_minimum: int, compaction_threshold: int, compaction_cap: int) -> dict:
+    """Read-only settings presentation, using the same values as runtime."""
+    minimum = resolve_stream_delta_chunk_size(stream_minimum)
+    return {
+        'defaults': {
+            'stream_response': DEFAULT_CHAT_STREAM_RESPONSE,
+            'function_calling': DEFAULT_FUNCTION_CALLING,
+            'reasoning_tags': DEFAULT_REASONING_TAG_DETECTION,
+            'stream_delta_chunk_size': minimum,
+            'compact_token_threshold': min(compaction_threshold, compaction_cap),
+        },
+        'limits': {
+            'stream_delta_chunk_size': {'min': minimum},
+            'compact_token_threshold': {'max': compaction_cap},
+        },
+    }
+
+
 # Each rule independently describes the parameter, provider capability, and correction.
 # More provider adapters or constraints can use the same profile and correction pipeline.
 RULES = {
