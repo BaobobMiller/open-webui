@@ -483,7 +483,7 @@
 		if (detail.kind === 'unset') parts.push('No explicit value in the initializer.');
 		return parts.join(' ');
 	};
-	const sourceTip = (source: string) => source === 'Not Configured' ? 'No known applicable default or configured override; no value is sent by Platform 1.' : source === 'Not Applicable' ? 'A verified model limitation prevents this parameter from being sent.' : source === 'Model File Default' ? 'Reported in the model file.' : source === 'Provider Default' ? 'Reported by the provider or extracted from its exact release source.' : source === 'Platform Default' ? 'Applied by the platform when no override is configured.' : source === 'Model Capability' ? 'A verified model limitation affects this setting.' : 'Source of the current configured value.';
+	const sourceTip = (source: string) => source === 'Not Configured' ? 'No known applicable default or configured override; no value is sent by Platform 1.' : source === 'Not Applicable' ? 'A verified model limitation prevents this parameter from being sent.' : source === 'Model File Default' ? 'Reported in the model file.' : source === 'Ollama Default' ? 'Reported by Ollama or extracted from its exact release source.' : source === 'Provider Default' ? 'Reported by the provider.' : source === 'Platform Default' ? 'Applied by the platform when no override is configured.' : source === 'Model Capability' ? 'A verified model limitation affects this setting.' : 'Source of the current configured value.';
 
 	// Size the shared right-hand cells from their actual contents, not their allocated width.
 	function adaptiveColumns(node: HTMLElement) {
@@ -1029,12 +1029,12 @@
 		{@const extra = Object.entries(providerProfile.options).filter(([key]) => !reservedNames.has(key) && !customParams.includes(key))}
 		{#if extra.length}
 			<section class="bao-setting-item">
-				<h3 class="text-xs font-medium">{$i18n.t('Additional Provider Defaults')} · Ollama v{providerProfile.version}</h3>
+				<h3 class="text-xs font-medium">{$i18n.t('Additional Ollama Defaults')} · Ollama v{providerProfile.version}</h3>
 				<div class="parameter-grid gap-x-5" use:adaptiveColumns>
 					{#each extra as [key, detail] (key)}
 						<div>
 							<Tooltip content={providerTip(key, providerProfile)} placement="top-start" className="w-full inline-tooltip">
-								<div class="parameter-heading"><span class="parameter-label font-mono">{key}</span><span class="parameter-status text-xs">{$i18n.t(detail.kind === 'ignored' ? 'Not Applicable' : detail.kind === 'unset' && !detail.runner ? 'Not Configured' : 'Provider Default')}</span></div>
+								<div class="parameter-heading"><span class="parameter-label font-mono">{key}</span><span class="parameter-status text-xs">{$i18n.t(detail.kind === 'ignored' ? 'Not Applicable' : detail.kind === 'unset' && !detail.runner ? 'Not Configured' : 'Ollama Default')}</span></div>
 							</Tooltip>
 							<div class="parameter-readout">{detail.kind === 'literal' ? valueText(key, detail.value) : $i18n.t('Not Sent')}</div>
 						</div>

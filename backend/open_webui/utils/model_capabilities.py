@@ -80,7 +80,7 @@ def profile_from_ollama(info: dict) -> dict:
     configured = parse_ollama_parameters('\n'.join(line.strip()[10:] for line in modelfile.splitlines() if line.strip().startswith('PARAMETER '))) if isinstance(modelfile, str) else {}
     reported = parse_ollama_parameters(info.get('parameters') or '')
     native = {**configured, **reported}
-    native_sources = {key: 'Model File Default' if key in configured and configured[key] == value else 'Provider Default' for key, value in native.items()}
+    native_sources = {key: 'Model File Default' if key in configured and configured[key] == value else 'Ollama Default' for key, value in native.items()}
     capabilities = info.get('capabilities')
     known = isinstance(capabilities, list) and bool(capabilities)
     thinking = info.get('thinking')
@@ -95,7 +95,7 @@ def profile_from_ollama(info: dict) -> dict:
                 options['think'] = values
             if 'default' in thinking:
                 native['think'] = thinking['default']
-                native_sources['think'] = 'Provider Default'
+                native_sources['think'] = 'Ollama Default'
         if unsupported:
             restrictions[rule['parameter']] = {**rule, 'source': 'Ollama model capabilities', 'rule': name}
     return {'native': native, 'native_sources': native_sources, 'restrictions': restrictions, 'options': options}

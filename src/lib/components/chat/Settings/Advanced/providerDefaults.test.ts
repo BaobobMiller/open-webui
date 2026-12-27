@@ -14,8 +14,8 @@ describe('release source defaults', () => {
 		presentParameter(key, params, sources, 'Admin Model Override', restrictions, {}, {}, {}, defaults);
 	it('displays literal initializers without inserting a request parameter', () => {
 		const params = Object.freeze({});
-		expect(present('temperature', params)).toEqual({ source: 'Provider Default', value: 0.8, notSent: false });
-		expect(present('min_p', params)).toEqual({ source: 'Provider Default', value: 0, notSent: false });
+		expect(present('temperature', params)).toEqual({ source: 'Ollama Default', value: 0.8, notSent: false });
+		expect(present('min_p', params)).toEqual({ source: 'Ollama Default', value: 0, notSent: false });
 		expect(params).toEqual({});
 	});
 	it('preserves model, administrator and capability decisions', () => {
@@ -24,8 +24,8 @@ describe('release source defaults', () => {
 		expect(present('temperature', {}, {}, { temperature: { mode: 'omit' } }).source).toBe('Not Applicable');
 	});
 	it('does not confuse environment fallback, unset, and ignored options', () => {
-		expect(present('num_ctx')).toEqual({ source: 'Provider Default', value: undefined, notSent: true });
-		expect(present('use_mmap').source).toBe('Provider Default');
+		expect(present('num_ctx')).toEqual({ source: 'Ollama Default', value: undefined, notSent: true });
+		expect(present('use_mmap').source).toBe('Ollama Default');
 		expect(present('stop').source).toBe('Not Configured');
 		expect(present('ignored').source).toBe('Not Applicable');
 		expect(present('unrecognized').source).toBe('Not Configured');

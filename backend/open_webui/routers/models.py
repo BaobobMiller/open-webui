@@ -986,12 +986,12 @@ async def get_parameter_defaults(
                         provider_profile = {**provider_profile, 'options': {key: detail for key, detail in provider_profile['options'].items() if key in INHERITED_PUBLIC_PARAMS}}
                 inspection_status = 'ok' if profile.get('inspected') else 'unavailable'
                 native = {key: value for key, value in profile['native'].items() if key in INHERITED_PUBLIC_PARAMS}
-                native_sources = {key: profile.get('native_sources', {}).get(key, 'Provider Default') for key in native}
+                native_sources = {key: profile.get('native_sources', {}).get(key, 'Ollama Default') for key in native}
                 if user.role == 'admin':
                     extra = {key: value for key, value in profile['native'].items() if key not in INHERITED_PUBLIC_PARAMS}
                     if extra:
                         native['custom_params'] = extra
-                        native_sources.update({f'custom_params.{key}': profile.get('native_sources', {}).get(key, 'Provider Default') for key in extra})
+                        native_sources.update({f'custom_params.{key}': profile.get('native_sources', {}).get(key, 'Ollama Default') for key in extra})
                 restrictions, options = profile['restrictions'], profile['options']
             except Exception:
                 inspection_status = 'unavailable'

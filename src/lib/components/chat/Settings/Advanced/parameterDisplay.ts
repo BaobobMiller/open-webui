@@ -106,8 +106,8 @@ export const presentParameter = (
 	if (value == null) {
 		const detail = providerDefaults[key.startsWith('custom_params.') ? key.slice(14) : key];
 		if (detail?.kind === 'ignored') return { source: 'Not Applicable', value: undefined, notSent: true };
-		if (detail?.kind === 'literal') return { source: 'Provider Default', value: detail.value, notSent: false };
-		if (detail?.kind === 'expression' || (detail?.kind === 'unset' && detail.runner)) return { source: 'Provider Default', value: undefined, notSent: true };
+		if (detail?.kind === 'literal') return { source: 'Ollama Default', value: detail.value, notSent: false };
+		if (detail?.kind === 'expression' || (detail?.kind === 'unset' && detail.runner)) return { source: 'Ollama Default', value: undefined, notSent: true };
 		return { source: 'Not Configured', value: undefined, notSent: true };
 	}
 	const limit = limits[key];
