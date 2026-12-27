@@ -135,6 +135,17 @@ export const getOllamaUrls = async (token: string = '') => {
 	return res.OLLAMA_BASE_URLS;
 };
 
+export type OllamaConnectionStatus = { enabled: boolean; total: number; reachable: number };
+
+export const getOllamaConnectionStatus = async (token: string, signal?: AbortSignal): Promise<OllamaConnectionStatus> => {
+	const response = await fetch(`${OLLAMA_API_BASE_URL}/api/connection-status`, {
+		headers: { Authorization: `Bearer ${token}` },
+		signal
+	});
+	if (!response.ok) throw new Error('Unable to verify Ollama connections');
+	return response.json();
+};
+
 export const getOllamaVersion = async (token: string, urlIdx?: number) => {
 	let error = null;
 

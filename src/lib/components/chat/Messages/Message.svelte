@@ -106,7 +106,7 @@
 	role="listitem"
 	aria-live={messageId === history.currentId ? 'polite' : undefined}
 	class="bao-conversation-message flex flex-col justify-between w-full {($settings?.widescreenMode ?? null)
-		? 'max-w-full'
+		? 'bao-conversation-widescreen'
 		: 'bao-conversation-width'} mx-auto rounded-lg group message-listitem"
 	class:hidden={shownInReply}
 	class:message-virtualized={!isWebKit && !isFirefox && !wasCurrentTurn}

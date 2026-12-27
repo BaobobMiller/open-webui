@@ -1764,6 +1764,15 @@ html.high-contrast:not(.dark) .shimmer::after {
 		margin-block-end: var(--bao-description-gap);
 	}
 	.bao-conversation-width { max-inline-size: var(--bao-conversation-width); }
+	.bao-conversation-widescreen {
+		max-inline-size: min(100%, max(var(--bao-conversation-width), var(--bao-widescreen-width, 100%)));
+	}
+	.bao-settings-page-bound {
+		inline-size: 100%;
+		max-inline-size: min(100%, calc(var(--bao-conversation-width) + 2.5rem));
+		margin-inline: auto;
+	}
+	.bao-settings-page-bound-wide { max-inline-size: min(100%, 84rem); }
 	.bao-conversation-message {
 		padding-inline: var(--bao-conversation-message-padding);
 		margin-block-end: var(--bao-conversation-message-gap);

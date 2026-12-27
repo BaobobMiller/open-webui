@@ -560,6 +560,35 @@ async def get_ollama_loaded_models(
     return {'models': merge_models_lists(r.get('models', []) if r else None for r in responses)}
 
 
+@router.get('/api/connection-status')
+async def get_ollama_connection_status(request: Request, user=Depends(get_verified_user)):
+    """Report only reachability counts for enabled Ollama connections; never load models."""
+    enabled, urls, configs = await get_ollama_runtime_config()
+    if not enabled:
+        return {'enabled': False, 'total': 0, 'reachable': 0}
+
+    async def probe(idx, url, api_config):
+        try:
+            session = await get_session()
+            headers, cookies = await get_headers_and_cookies(
+                request, url, get_api_key(idx, url, configs), api_config, user=user
+            )
+            async with session.get(
+                f'{url}/api/version', headers=headers, cookies=cookies,
+                ssl=AIOHTTP_CLIENT_SESSION_SSL, timeout=aiohttp.ClientTimeout(total=3),
+            ) as response:
+                if response.status != 200:
+                    return False
+                data = await response.json(loads=JSONCodec.loads)
+                return isinstance(data, dict) and isinstance(data.get('version'), str) and bool(data['version'])
+        except Exception:
+            return False
+
+    targets = [(idx, url, resolve_api_config(configs, idx, url)) for idx, url in enumerate(urls)]
+    results = await asyncio.gather(*(probe(idx, url, cfg) for idx, url, cfg in targets if cfg.get('enable', True)))
+    return {'enabled': bool(results), 'total': len(results), 'reachable': sum(results)}
+
+
 @router.get('/api/version')
 @router.get('/api/version/{url_idx}')
 async def get_ollama_versions(

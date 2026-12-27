@@ -2074,7 +2074,7 @@
 		<div class=" mx-auto inset-x-0 bg-transparent flex justify-center">
 			<div
 				class="flex flex-col px-3 {($settings?.widescreenMode ?? null)
-					? 'max-w-full'
+					? 'bao-conversation-widescreen'
 					: 'bao-conversation-width'} w-full"
 			>
 				<div class="relative">
@@ -2127,7 +2127,7 @@
 		<div class="bg-transparent">
 			<div
 				class="{($settings?.widescreenMode ?? null)
-					? 'max-w-full'
+					? 'bao-conversation-widescreen'
 					: 'bao-conversation-width'} px-2 mx-auto inset-x-0"
 			>
 				<div class="">

@@ -16,6 +16,7 @@
 	import { normalizeAppFontFamily, setAppFontFamily, setTextScale } from '$lib/utils/text-scale';
 	import InterfaceSettingsSection from './InterfaceSettingsSection.svelte';
 	import PresentationSettings from './PresentationSettings.svelte';
+	import { normalizeWidescreenWidth } from '$lib/utils/presentation';
 
 	import Minus from '$lib/components/icons/Minus.svelte';
 	import Plus from '$lib/components/icons/Plus.svelte';
@@ -50,6 +51,7 @@
 
 	let responseAutoCopy = false;
 	let widescreenMode = false;
+	let widescreenWidth = 100;
 	let splitLargeChunks = false;
 	let scrollOnBranchChange = true;
 	let scrollOnResponseGeneration = true;
@@ -209,7 +211,8 @@
 			'temporaryChatByDefault',
 			'titleAutoGenerate',
 			'webSearch',
-			'widescreenMode'
+			'widescreenMode',
+			'widescreenWidth'
 		],
 		input: [
 			'ctrlEnterToSend',
@@ -450,6 +453,7 @@
 		landingPageMode = currentSettings?.landingPageMode ?? '';
 		chatBubble = currentSettings?.chatBubble ?? true;
 		widescreenMode = currentSettings?.widescreenMode ?? false;
+		widescreenWidth = normalizeWidescreenWidth(currentSettings?.widescreenWidth);
 		splitLargeChunks = currentSettings?.splitLargeChunks ?? false;
 		scrollOnBranchChange = currentSettings?.scrollOnBranchChange ?? true;
 		scrollOnResponseGeneration = currentSettings?.scrollOnResponseGeneration ?? true;
@@ -1097,8 +1101,23 @@
 					</div>
 				</div>
 				<p class={settingDescriptionClass}>
-					{$i18n.t('settings.personal.interface.widescreenMode.description')}
+					{$i18n.t('Use a wider chat area, with a configurable maximum percentage of the available space.')}
 				</p>
+				{#if widescreenMode}
+					<div class="bao-setting-children">
+						<div class={settingRowClass}>
+							<label class={settingLabelClass} for="widescreen-width-slider">{$i18n.t('Widescreen width')}</label>
+							<div class={settingControlClass}>
+								<div class="flex items-center gap-2">
+									<input id="widescreen-width-slider" type="range" min="25" max="100" step="1" bind:value={widescreenWidth}
+										on:change={() => saveSettings({ widescreenWidth })} />
+									<span class="text-xs tabular-nums">{widescreenWidth}%</span>
+								</div>
+							</div>
+						</div>
+						<p class={settingDescriptionClass}>{$i18n.t('Maximum chat width as a percentage of the available space. Smaller windows retain the normal readable width.')}</p>
+					</div>
+				{/if}
 			</div>
 		{/if}
 

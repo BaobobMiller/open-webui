@@ -24,6 +24,7 @@
 	import { createPyodideWorker } from '$lib/pyodide/createPyodideWorker';
 	import { toast } from 'svelte-sonner';
 	import Toaster from '$lib/components/common/Toaster.svelte';
+	import ConnectionStatus from '$lib/components/common/ConnectionStatus.svelte';
 
 	import { onMount, tick, setContext, onDestroy } from 'svelte';
 	import {
@@ -207,7 +208,7 @@
 			}
 
 			disconnectWarningShown = true;
-			toast.warning($i18n.t('Connection lost. Reconnecting...'));
+			// ConnectionStatus remains visible until the socket reconnects.
 		}, resumeDelay + DISCONNECT_TOAST_DELAY_MS);
 	};
 
@@ -228,6 +229,10 @@
 		_socket.on('connect_error', (err) => {
 			console.log('connect_error', err);
 			socketLost.set(true);
+			if (!disconnectWarningShown && !disconnectToastTimer) {
+				disconnectReason = 'transport error';
+				scheduleDisconnectToast();
+			}
 		});
 
 		if (enableWebsocket) {
@@ -1414,6 +1419,9 @@
 
 <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
+{#if loaded && $user && ['user', 'admin'].includes($user.role)}
+	<ConnectionStatus webuiDisconnected={disconnectWarningShown && $socketLost} />
+{/if}
 <div aria-live="polite">
 	<Toaster />
 </div>

@@ -480,7 +480,8 @@ type Settings = {
 	textScale?: number;
 	presentation?: Record<string, number | string>;
 	fontFamily?: string | null;
-	widescreenMode?: null;
+	widescreenMode?: boolean | null;
+	widescreenWidth?: number;
 	largeTextAsFile?: boolean;
 	promptAutocomplete?: boolean;
 	hapticFeedback?: boolean;

@@ -751,28 +751,23 @@
 		localStorage.setItem('sidebarWidth', String($sidebarWidth));
 	};
 
-	// Side padding sits inside each part of a page, not around the panel, so scroll areas reach
-	// the window edge and keep their scrollbar there. Rows such as Save keep 12px on the right.
+	// Preserve existing page padding and each page's own scroll container inside the width cap.
 	const pagePaddingClass = [
 		'[&>*>.overflow-y-auto]:px-4 md:[&>*>.overflow-y-auto]:px-5',
 		'[&>.overflow-y-auto]:px-4 md:[&>.overflow-y-auto]:px-5',
 		'[&>*:not(.overflow-y-auto)>*:not(.overflow-y-auto)]:ps-4 [&>*:not(.overflow-y-auto)>*:not(.overflow-y-auto)]:pe-3 md:[&>*:not(.overflow-y-auto)>*:not(.overflow-y-auto)]:ps-5'
 	].join(' ');
-	// Caps a page's scrolling content at the chat's width (58rem), keeping at least the usual side
-	// padding. The vertical padding also sits inside the scroll area, so it scrolls with the content,
-	// and shrinks to nothing as the extra side room does, so a narrow page sits under the breadcrumb.
-	// Data-heavy pages use the full width and sit right under the breadcrumb.
-	const fullWidthTabs = [
+	// Every settings page has a finite content width, independent of chat widescreen mode.
+	// Data-heavy pages receive a larger, still bounded, content area.
+	const wideDataTabs = [
 		'archived_chats',
 		'usage',
 		'admin:analytics',
-		'admin:models',
 		'admin:users',
 		'admin:groups',
 		'admin:teams',
 		'admin:functions'
 	];
-	const chatWidthClass = 'bao-settings-content-width';
 
 	const tabButtonClass = (active: boolean) =>
 		`bao-settings-nav-item bao-settings-page-item md:w-full shrink-0 transition-colors duration-75 ${
@@ -1207,7 +1202,7 @@
 		{/if}
 	</nav>
 
-	<div class="flex-1 min-w-0 min-h-0 flex flex-col">
+	<div class="flex-1 min-w-0 min-h-0 flex flex-col bao-settings-page-bound" class:bao-settings-page-bound-wide={wideDataTabs.includes(selectedTab)}>
 		<nav
 			aria-label={$i18n.t('Breadcrumb')}
 			class="shrink-0 flex items-center h-7 mt-2 px-4 md:px-5"
@@ -1223,12 +1218,9 @@
 			</ol>
 		</nav>
 		<div
-			class="flex-1 min-h-0 overflow-hidden {fullWidthTabs.includes(selectedTab)
+			class="flex-1 min-h-0 overflow-hidden {wideDataTabs.includes(selectedTab)
 				? 'mt-1'
-				: 'mt-3'} pb-3 {pagePaddingClass} {($settings?.widescreenMode ?? null) ||
-			fullWidthTabs.includes(selectedTab)
-				? ''
-				: chatWidthClass}"
+				: 'mt-3'} pb-3 {pagePaddingClass}"
 			id={isAdminTab(selectedTab) ? adminTabPanelId(selectedTab) : undefined}
 		>
 			{#if selectedTab === 'general'}
