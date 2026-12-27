@@ -198,7 +198,7 @@
 		}}
 	>
 		<div
-			class="m-auto max-w-full {sizeToWidth(size)} {size !== 'full'
+			class="m-auto max-w-full {size === 'full' ? 'bao-fullscreen-modal' : ''} {sizeToWidth(size)} {size !== 'full'
 				? 'mx-2'
 				: ''} shadow-3xl min-h-fit scrollbar-hidden {className} bao-modal-frame"
 			in:flyAndScale|global

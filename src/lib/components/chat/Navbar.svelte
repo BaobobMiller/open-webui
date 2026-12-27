@@ -19,6 +19,7 @@
 	import { slide } from 'svelte/transition';
 
 	import Tooltip from '../common/Tooltip.svelte';
+	import ConnectionStatusIcon from '../common/ConnectionStatusIcon.svelte';
 	import AdjustmentsHorizontal from '../icons/AdjustmentsHorizontal.svelte';
 
 	import PencilSquare from '../icons/PencilSquare.svelte';
@@ -103,7 +104,7 @@
 {/snippet}
 
 {#snippet renderChatActions()}
-	{#if !tabbed}{@render renderTemporaryChatToggle()}{/if}
+	{#if !tabbed}<ConnectionStatusIcon />{@render renderTemporaryChatToggle()}{/if}
 	{#if $mobile && !$temporaryChat && chat && chat.id}
 		<Tooltip content={$i18n.t('New Chat')}>
 			<button

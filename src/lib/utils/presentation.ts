@@ -722,6 +722,8 @@ export const applyPresentation = (preferences: unknown) => {
 export const normalizeWidescreenWidth = (value: unknown): number =>
 	typeof value === 'number' && Number.isFinite(value) ? Math.max(25, Math.min(100, Math.round(value))) : 100;
 
-export const applyWidescreenWidth = (value: unknown) => {
-	if (typeof document !== 'undefined') document.documentElement.style.setProperty('--bao-widescreen-width', `${normalizeWidescreenWidth(value)}%`);
+export const applyWidescreenWidth = (value: unknown, enabled: boolean) => {
+	if (typeof document === 'undefined') return;
+	document.documentElement.style.setProperty('--bao-widescreen-width', `${normalizeWidescreenWidth(value)}%`);
+	document.documentElement.classList.toggle('bao-widescreen-enabled', enabled);
 };

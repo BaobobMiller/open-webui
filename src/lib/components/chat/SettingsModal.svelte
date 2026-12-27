@@ -27,6 +27,7 @@
 	import { getBackendConfig } from '$lib/apis';
 
 	import Modal from '../common/Modal.svelte';
+	import ConnectionStatusIcon from '../common/ConnectionStatusIcon.svelte';
 	import Search from '../icons/Search.svelte';
 	import ChevronRight from '../icons/ChevronRight.svelte';
 	import ShieldCheck from '../icons/ShieldCheck.svelte';
@@ -757,7 +758,7 @@
 		'[&>.overflow-y-auto]:px-4 md:[&>.overflow-y-auto]:px-5',
 		'[&>*:not(.overflow-y-auto)>*:not(.overflow-y-auto)]:ps-4 [&>*:not(.overflow-y-auto)>*:not(.overflow-y-auto)]:pe-3 md:[&>*:not(.overflow-y-auto)>*:not(.overflow-y-auto)]:ps-5'
 	].join(' ');
-	// Every settings page has a finite content width, independent of chat widescreen mode.
+	// Settings retain a readable default width when global widescreen mode is disabled.
 	// Data-heavy pages receive a larger, still bounded, content area.
 	const wideDataTabs = [
 		'archived_chats',
@@ -842,7 +843,7 @@
 <Modal
 	size="full"
 	containerClassName="p-0 [scrollbar-gutter:auto]!"
-	className="h-[100dvh] flex flex-col md:flex-row bg-base-0 dark:bg-base-900 border-0! overflow-hidden"
+	className="bao-settings-modal h-[100dvh] flex flex-col md:flex-row bg-base-0 dark:bg-base-900 border-0! overflow-hidden"
 	ariaLabel={$i18n.t('Settings')}
 	show={modalShow && mounted}
 	onRequestClose={close}
@@ -1202,6 +1203,7 @@
 		{/if}
 	</nav>
 
+	<div class="contents bao-settings-main">
 	<div class="flex-1 min-w-0 min-h-0 flex flex-col bao-settings-page-bound" class:bao-settings-page-bound-wide={wideDataTabs.includes(selectedTab)}>
 		<nav
 			aria-label={$i18n.t('Breadcrumb')}
@@ -1216,6 +1218,7 @@
 					{availableSettings.find((tab) => tab.id === selectedTab)?.title ?? ''}
 				</li>
 			</ol>
+			<div class="ms-auto shrink-0"><ConnectionStatusIcon /></div>
 		</nav>
 		<div
 			class="flex-1 min-h-0 overflow-hidden {wideDataTabs.includes(selectedTab)
@@ -1425,5 +1428,6 @@
 				{/await}
 			{/if}
 		</div>
+	</div>
 	</div>
 </Modal>

@@ -17,7 +17,7 @@
 	import { getBanners } from '$lib/apis/configs';
 	import { getMachines } from '$lib/apis/machines';
 	import { setAppFontFamily, setTextScale } from '$lib/utils/text-scale';
-	import { applyPresentation, applyWidescreenWidth } from '$lib/utils/presentation';
+	import { applyPresentation } from '$lib/utils/presentation';
 
 	import { WEBUI_VERSION, WEBUI_API_BASE_URL, WEBUI_BUILD_CHANNEL } from '$lib/constants';
 	import { compareVersion } from '$lib/utils';
@@ -82,7 +82,6 @@
 	let version;
 	let handledSettingsUrl = '';
 	$: applyPresentation($settings?.presentation);
-	$: applyWidescreenWidth($settings?.widescreenWidth);
 
 	const clearChatInputStorage = () => {
 		const chatInputKeys = Object.keys(localStorage).filter((key) => key.startsWith('chat-input'));
@@ -580,7 +579,7 @@
 				<Sidebar />
 
 				{#if loaded}
-					<main class="contents" inert={$mobile && $showSidebar}>
+					<main class="contents bao-scalable-main" class:bao-sidebar-open={$showSidebar && !$mobile} inert={$mobile && $showSidebar}>
 						<div id="main-content" tabindex="-1" class="sr-only start-0 top-0"></div>
 						{#if routeHasTabs || usePageTabs}
 							<Chat

@@ -1101,7 +1101,7 @@
 					</div>
 				</div>
 				<p class={settingDescriptionClass}>
-					{$i18n.t('Use a wider chat area, with a configurable maximum percentage of the available space.')}
+					{$i18n.t('Control the width of every page, including chat, workspace and settings, without changing the left navigation pane.')}
 				</p>
 				{#if widescreenMode}
 					<div class="bao-setting-children">
@@ -1115,7 +1115,7 @@
 								</div>
 							</div>
 						</div>
-						<p class={settingDescriptionClass}>{$i18n.t('Maximum chat width as a percentage of the available space. Smaller windows retain the normal readable width.')}</p>
+						<p class={settingDescriptionClass}>{$i18n.t('Maximum page width as a percentage of the space available beside navigation. Smaller windows retain the normal readable width.')}</p>
 					</div>
 				{/if}
 			</div>

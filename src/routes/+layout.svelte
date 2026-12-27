@@ -10,6 +10,7 @@
 		watchBrowserActivity,
 		watchSession
 	} from '$lib/stores/session';
+	import { applyWidescreenWidth } from '$lib/utils/presentation';
 	import { setTheme } from '$lib/utils/theme';
 	import {
 		playNotificationSound,
@@ -164,6 +165,7 @@
 	let heartbeatInterval = null;
 	let disconnectToastTimer = null;
 	let disconnectWarningShown = false;
+	$: applyWidescreenWidth($settings?.widescreenWidth, !!$user && ['user', 'admin'].includes($user.role) && $settings?.widescreenMode === true);
 	let pageIsVisible = true;
 	let pageWasHidden = false;
 	let lastVisibleAt = Date.now();
@@ -208,7 +210,7 @@
 			}
 
 			disconnectWarningShown = true;
-			// ConnectionStatus remains visible until the socket reconnects.
+			toast.warning($i18n.t('Connection lost. Reconnecting...'));
 		}, resumeDelay + DISCONNECT_TOAST_DELAY_MS);
 	};
 
@@ -1420,7 +1422,7 @@
 <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
 {#if loaded && $user && ['user', 'admin'].includes($user.role)}
-	<ConnectionStatus webuiDisconnected={disconnectWarningShown && $socketLost} />
+	<ConnectionStatus />
 {/if}
 <div aria-live="polite">
 	<Toaster />

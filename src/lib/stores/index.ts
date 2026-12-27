@@ -8,6 +8,7 @@ import { APP_NAME } from '$lib/constants';
 import { type Writable, derived, get, writable } from 'svelte/store';
 import type { CommentTarget } from '$lib/apis/comments';
 import type { Team } from '$lib/apis/teams';
+import type { OllamaConnectionStatus } from '$lib/apis/ollama';
 import type { ModelConfig } from '$lib/apis';
 import type { Banner } from '$lib/types';
 import type { FolderDetails } from './folderStates';
@@ -39,6 +40,7 @@ export const mobile = writable(false);
 
 export const socket: Writable<null | Socket> = writable(null);
 export const socketLost: Writable<boolean> = writable(false);
+export const ollamaConnectionStatus = writable<OllamaConnectionStatus | null>(null);
 
 // Runs when a lost connection comes back, not when it is first made.
 export const onSocketRestored = (callback: () => void) => {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ConnectionStatusIcon from '../common/ConnectionStatusIcon.svelte';
 	import { getAccessToken } from '$lib/stores/session';
 	import type { AppLayoutContext, MachineContext } from '$lib/types';
 	import { gitRequest, type GitStatus } from '$lib/apis/machines/git';
@@ -3066,6 +3067,9 @@
 				</Dropdown>
 			{/if}
 		</div>
+		{#if !fullWidth || (layoutRects.groups[group.id]?.top === 0 && layoutRects.groups[group.id].left + layoutRects.groups[group.id].width > 0.999)}
+			<ConnectionStatusIcon />
+		{/if}
 		{#if group.activeId === mainChatTabId}
 			<div class="flex shrink-0 items-center gap-2">
 				{@render tabBarActions?.()}

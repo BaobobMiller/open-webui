@@ -1764,9 +1764,7 @@ html.high-contrast:not(.dark) .shimmer::after {
 		margin-block-end: var(--bao-description-gap);
 	}
 	.bao-conversation-width { max-inline-size: var(--bao-conversation-width); }
-	.bao-conversation-widescreen {
-		max-inline-size: min(100%, max(var(--bao-conversation-width), var(--bao-widescreen-width, 100%)));
-	}
+	.bao-conversation-widescreen { max-inline-size: 100%; }
 	.bao-settings-page-bound {
 		inline-size: 100%;
 		max-inline-size: min(100%, calc(var(--bao-conversation-width) + 2.5rem));
@@ -1784,13 +1782,39 @@ html.high-contrast:not(.dark) .shimmer::after {
 	}
 	.bao-composer { border-radius: var(--bao-composer-radius); }
 }
-.bao-settings-content-width > .overflow-y-auto,
-.bao-settings-content-width > * > .overflow-y-auto {
+/* Scale page content within the available area, leaving the navigation pane docked. */
+html.bao-widescreen-enabled {
+	--bao-ui-max-width: min(100%, max(var(--bao-conversation-width), var(--bao-widescreen-width, 100%)));
+}
+html.bao-widescreen-enabled .bao-scalable-main {
+	display: flex;
+	flex: 1 1 0%;
+	min-inline-size: 0;
+	justify-content: center;
+}
+@media (min-width: 768px) {
+	html.bao-widescreen-enabled .bao-scalable-main.bao-sidebar-open {
+		margin-inline-start: var(--sidebar-width);
+	}
+}
+html.bao-widescreen-enabled .bao-scalable-main > :not(#main-content),
+html.bao-widescreen-enabled .bao-settings-page-bound,
+html.bao-widescreen-enabled .bao-fullscreen-modal:not(.bao-settings-modal) {
+	max-inline-size: var(--bao-ui-max-width);
+}
+html.bao-widescreen-enabled .bao-settings-main {
+	display: flex;
+	flex: 1 1 0%;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+html:not(.bao-widescreen-enabled) .bao-settings-content-width > .overflow-y-auto,
+html:not(.bao-widescreen-enabled) .bao-settings-content-width > * > .overflow-y-auto {
 	padding-inline: max(1rem, calc((100% - var(--bao-conversation-width)) / 2)) !important;
 }
 @media (min-width: 768px) {
-	.bao-settings-content-width > .overflow-y-auto,
-	.bao-settings-content-width > * > .overflow-y-auto {
+	html:not(.bao-widescreen-enabled) .bao-settings-content-width > .overflow-y-auto,
+	html:not(.bao-widescreen-enabled) .bao-settings-content-width > * > .overflow-y-auto {
 		padding-inline: max(1.25rem, calc((100% - var(--bao-conversation-width)) / 2)) !important;
 		padding-block: clamp(0px, calc((100% - var(--bao-conversation-width)) / 2), 1.5rem) !important;
 	}
