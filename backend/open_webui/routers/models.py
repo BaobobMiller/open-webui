@@ -949,6 +949,7 @@ async def get_parameter_defaults(
         base_params['model_file_params'] = [key for key in selections if key in INHERITED_PUBLIC_PARAMS]
 
     native, native_sources, restrictions, options = {}, {}, {}, {}
+    provider_profile = {'status': 'not_applicable', 'options': {}}
     inspection_status = 'not_applicable'
     inspection_id = base_model_id or model_id
     if inspection_id:
@@ -963,8 +964,26 @@ async def get_parameter_defaults(
             inspection_status = 'unavailable'
         if model and model.get('owned_by') == 'ollama' and not model.get('preset'):
             try:
-                from open_webui.routers.ollama import inspect_ollama_parameters
+                from open_webui.routers.ollama import inspect_ollama_parameters, inspect_ollama_release_defaults
                 profile = await inspect_ollama_parameters(request, inspection_id, user, refresh=refresh)
+                if profile.get('inspected'):
+                    try:
+                        provider_profile = await inspect_ollama_release_defaults(request, profile, user, refresh=refresh)
+                        version = provider_profile.get('version')
+                        # A server upgrade can change reported metadata even if the
+                        # model digest is unchanged. Reinspect on a known version change.
+                        previous_version = profile.get('source_version')
+                        if version and previous_version and version != previous_version:
+                            profile = await inspect_ollama_parameters(request, inspection_id, user, url_idx=profile['url_idx'], refresh=True)
+                        if version:
+                            profile['source_version'] = version
+                        if not profile.get('inspected'):
+                            provider_profile = {'status': 'unavailable', 'options': {}}
+                    except Exception:
+                        provider_profile = {'status': 'unavailable', 'options': {}}
+                        log.debug('Ollama release defaults unavailable', exc_info=True)
+                    if user.role != 'admin':
+                        provider_profile = {**provider_profile, 'options': {key: detail for key, detail in provider_profile['options'].items() if key in INHERITED_PUBLIC_PARAMS}}
                 inspection_status = 'ok' if profile.get('inspected') else 'unavailable'
                 native = {key: value for key, value in profile['native'].items() if key in INHERITED_PUBLIC_PARAMS}
                 native_sources = {key: profile.get('native_sources', {}).get(key, 'Provider Default') for key in native}
@@ -979,7 +998,7 @@ async def get_parameter_defaults(
                 log.debug('Provider parameter inspection unavailable', exc_info=True)
     return {'admin': defaults, 'base': base_params, 'native': native,
             'native_sources': native_sources, 'restrictions': restrictions, 'options': options,
-            'inspection_status': inspection_status}
+            'inspection_status': inspection_status, 'provider_profile': provider_profile}
 
 
 @router.get('/model', response_model=ModelAccessResponse | None)

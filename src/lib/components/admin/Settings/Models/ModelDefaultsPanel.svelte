@@ -280,7 +280,7 @@
 								<fieldset disabled class="min-w-0 max-h-[24rem] overflow-y-auto">
 									<AdvancedParams admin={true} custom={true} localSource="Admin Default" params={previewParams}
 										parameterSources={previewSources} parameterRestrictions={previewProfile.restrictions ?? {}}
-										parameterOptions={previewProfile.options ?? {}} parameterWarnings={previewResolved.warnings} />
+										providerProfile={previewProfile.provider_profile ?? null} parameterOptions={previewProfile.options ?? {}} parameterWarnings={previewResolved.warnings} />
 								</fieldset>
 							{/if}
 						</div>

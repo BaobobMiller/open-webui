@@ -83,11 +83,15 @@ export const resolveParameterSources = (
 
 /** Resolve the source and displayed effective value using the existing capability profile.
  * This never writes a default or correction back into configured parameters. */
+export type ProviderDefaultDetail = { kind: 'literal' | 'expression' | 'unset' | 'ignored'; value?: any; expression?: string; fallback?: any; environment?: string; runner?: boolean; implicit?: boolean };
+export type ProviderDefaultProfile = { status: string; version?: string; options: Record<string, ProviderDefaultDetail> };
+
 export const presentParameter = (
 	key: string, params: Record<string, any>, sources: Record<string, string>,
 	localSource: string, restrictions: Record<string, any>,
 	warnings: Record<string, string>, defaults: Record<string, any>,
-	limits: Record<string, { min?: number; max?: number }>
+	limits: Record<string, { min?: number; max?: number }>,
+	providerDefaults: Record<string, ProviderDefaultDetail> = {}
 ): { source: string; value: any; notSent: boolean } => {
 	const rule = restrictions[key];
 	if (rule?.mode === 'omit') return { source: 'Not Applicable', value: undefined, notSent: true };
@@ -99,7 +103,13 @@ export const presentParameter = (
 		value = defaults[key];
 		source = 'Platform Default';
 	}
-	if (value == null) return { source: 'Not Configured', value: undefined, notSent: true };
+	if (value == null) {
+		const detail = providerDefaults[key.startsWith('custom_params.') ? key.slice(14) : key];
+		if (detail?.kind === 'ignored') return { source: 'Not Applicable', value: undefined, notSent: true };
+		if (detail?.kind === 'literal') return { source: 'Provider Default', value: detail.value, notSent: false };
+		if (detail?.kind === 'expression' || (detail?.kind === 'unset' && detail.runner)) return { source: 'Provider Default', value: undefined, notSent: true };
+		return { source: 'Not Configured', value: undefined, notSent: true };
+	}
 	const limit = limits[key];
 	if (limit && typeof value === 'number') {
 		const requested = key === 'compact_token_threshold' && value <= 0 ? defaults[key] : Math.trunc(value);

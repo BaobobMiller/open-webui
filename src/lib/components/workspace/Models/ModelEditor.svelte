@@ -257,6 +257,7 @@
 	let baseParams: Record<string, any> = {};
 	let nativeParams: Record<string, any> = {};
 	let nativeSources: Record<string, string> = {};
+	let providerProfile: import('$lib/components/chat/Settings/Advanced/parameterDisplay').ProviderDefaultProfile | null = null;
 	let parameterRestrictions: Record<string, any> = {};
 	let parameterOptions: Record<string, any[]> = {};
 	let requestedBaseId: string | undefined;
@@ -270,6 +271,7 @@
 		baseParams = {};
 		nativeParams = {};
 		nativeSources = {};
+		providerProfile = null;
 		parameterRestrictions = {};
 		parameterOptions = {};
 		try {
@@ -279,6 +281,7 @@
 			baseParams = defaults.base;
 			nativeParams = defaults.native ?? {};
 			nativeSources = defaults.native_sources ?? {};
+			providerProfile = defaults.provider_profile ?? null;
 			parameterRestrictions = defaults.restrictions ?? {};
 			parameterOptions = defaults.options ?? {};
 			inspectionUnavailable = defaults.inspection_status === 'unavailable';
@@ -1745,7 +1748,7 @@
 												</div>
 											{/if}
 											<AdvancedParams admin={true} custom={true} localSource={localParameterSource} bind:params={displayParams} {parameterSources} {parameterRestrictions} {parameterOptions} parameterWarnings={resolvedParameters.warnings}
-												baseSourceSelection={admin && !preset} selectedModelFileParams={preset ? baseParams.model_file_params ?? [] : params.model_file_params ?? []} {nativeParams} {adminParams} onSourceToggle={toggleParameterSource} onParamChange={updateParameterOverride} />
+												baseSourceSelection={admin && !preset} selectedModelFileParams={preset ? baseParams.model_file_params ?? [] : params.model_file_params ?? []} {nativeParams} {nativeSources} {providerProfile} {adminParams} onSourceToggle={toggleParameterSource} onParamChange={updateParameterOverride} />
 										</fieldset>
 									</ModelSettingsSection>
 									<fieldset disabled={readOnly} class="min-w-0">

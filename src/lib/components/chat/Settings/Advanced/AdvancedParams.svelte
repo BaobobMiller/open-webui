@@ -9,7 +9,7 @@
 	import type { Writable } from 'svelte/store';
 	import { config } from '$lib/stores';
 	import { themeBackground } from '$lib/utils/theme';
-	import { isParameterConfigured, parameterSource, presentParameter, OVERRIDE_SOURCES, getParameterValue, compareParameter, parameterComparisonColors } from './parameterDisplay';
+	import { isParameterConfigured, parameterSource, presentParameter, OVERRIDE_SOURCES, getParameterValue, compareParameter, parameterComparisonColors, type ProviderDefaultProfile } from './parameterDisplay';
 
 	const i18n = getContext<Writable<i18nType>>('i18n');
 
@@ -25,6 +25,8 @@
 	export let baseSourceSelection = false;
 	export let selectedModelFileParams: string[] = [];
 	export let nativeParams: Record<string, any> = {};
+	export let nativeSources: Record<string, string> = {};
+	export let providerProfile: ProviderDefaultProfile | null = null;
 	export let adminParams: Record<string, any> = {};
 	export let onSourceToggle: (key: string) => void = () => {};
 
@@ -447,9 +449,9 @@
 	let platformLimits: Record<string, { min?: number; max?: number }> = {};
 	$: platformDefaults = $config?.parameter_profile?.defaults ?? {};
 	$: platformLimits = $config?.parameter_profile?.limits ?? {};
-	const makePresentation = (values: any, sources: Record<string, string>, local: string, restrictions: Record<string, any>, warnings: Record<string, string>, defaults: Record<string, any>, limits: Record<string, { min?: number; max?: number }>) =>
-		(key: string) => presentParameter(key, values, sources, local, restrictions, warnings, defaults, limits);
-	$: presentationFor = makePresentation(params, parameterSources, localSource, parameterRestrictions, parameterWarnings, platformDefaults, platformLimits);
+	const makePresentation = (values: any, sources: Record<string, string>, local: string, restrictions: Record<string, any>, warnings: Record<string, string>, defaults: Record<string, any>, limits: Record<string, { min?: number; max?: number }>, profile: ProviderDefaultProfile | null) =>
+		(key: string) => presentParameter(key, values, sources, local, restrictions, warnings, defaults, limits, profile?.options ?? {});
+	$: presentationFor = makePresentation(params, parameterSources, localSource, parameterRestrictions, parameterWarnings, platformDefaults, platformLimits, providerProfile);
 	const sourceName = (source: string) => source === 'Model File Default' ? 'Model File' : source;
 	$: comparisonColors = parameterComparisonColors($themeBackground, ($config?.ui?.default_interface_settings?.parameterComparisonColors ?? {}) as Record<string, unknown>);
 	const comparisonFor = (enabled: boolean, native: Record<string, any>, admin: Record<string, any>, values: Record<string, any>, restrictions: Record<string, any>, selected: string[]) =>
@@ -468,7 +470,20 @@
 		if (key === 'function_calling' && typeof value === 'string') return $i18n.t(value === 'native' ? 'Native' : value === 'legacy' ? 'Legacy' : value);
 		return typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value ?? '');
 	};
-	const sourceTip = (source: string) => source === 'Not Configured' ? 'No known applicable default or configured override; no value is sent by Platform 1.' : source === 'Not Applicable' ? 'A verified model limitation prevents this parameter from being sent.' : source === 'Model File Default' ? 'Reported in the model file.' : source === 'Provider Default' ? 'Reported by the provider.' : source === 'Platform Default' ? 'Applied by the platform when no override is configured.' : source === 'Model Capability' ? 'A verified model limitation affects this setting.' : 'Source of the current configured value.';
+	const providerTip = (key: string, profile: ProviderDefaultProfile | null) => {
+		const detail = profile?.options?.[key.startsWith('custom_params.') ? key.slice(14) : key];
+		if (!detail) return '';
+		const parts = [`Ollama v${profile?.version}: release-source initializer, separate from configured values sent by Platform 1.`];
+		if (detail.kind === 'literal') parts.push(`Initial value: ${valueText(key, detail.value)}.`);
+		if (detail.expression) parts.push(`Resolved by Ollama: ${detail.expression}.`);
+		if (detail.fallback != null) parts.push(`Source fallback: ${detail.fallback} (not verified on this server).`);
+		if (detail.environment) parts.push(`Server environment: ${detail.environment}.`);
+		if (detail.runner) parts.push('The runner may resolve or adjust this setting at load time.');
+		if (detail.kind === 'ignored') parts.push('The release source explicitly identifies this option as ignored.');
+		if (detail.kind === 'unset') parts.push('No explicit value in the initializer.');
+		return parts.join(' ');
+	};
+	const sourceTip = (source: string) => source === 'Not Configured' ? 'No known applicable default or configured override; no value is sent by Platform 1.' : source === 'Not Applicable' ? 'A verified model limitation prevents this parameter from being sent.' : source === 'Model File Default' ? 'Reported in the model file.' : source === 'Provider Default' ? 'Reported by the provider or extracted from its exact release source.' : source === 'Platform Default' ? 'Applied by the platform when no override is configured.' : source === 'Model Capability' ? 'A verified model limitation affects this setting.' : 'Source of the current configured value.';
 
 	// Size the shared right-hand cells from their actual contents, not their allocated width.
 	function adaptiveColumns(node: HTMLElement) {
@@ -640,7 +655,7 @@
 
 {#snippet removableRow(key: string, label: string, tip: string, mono: boolean, onRemove: () => void)}
 	{@const compare = comparison(key)}
-	<Tooltip content={compare.unavailable ? $i18n.t('Selected model default unavailable; click to reset to the administrator default.') : compare.toggle ? `${$i18n.t('Admin Default')}: ${valueText(key, compare.admin)} · ${$i18n.t('Model File')}: ${valueText(key, compare.native)}` : tip} placement="top-start" className="w-full inline-tooltip">
+	<Tooltip content={compare.unavailable ? $i18n.t('Selected model default unavailable; click to reset to the administrator default.') : compare.toggle ? `${$i18n.t('Admin Default')}: ${valueText(key, compare.admin)} · ${$i18n.t(sourceName(nativeSources[key] ?? 'Provider Default'))}: ${valueText(key, compare.native)}` : `${tip} ${providerTip(key, providerProfile)}`} placement="top-start" className="w-full inline-tooltip">
 		<div class="parameter-heading">
 			<span class="parameter-label {mono ? 'font-mono' : ''}">{label}</span>
 			<div class="parameter-status flex items-center justify-center gap-1 whitespace-nowrap">
@@ -666,7 +681,7 @@
 	{@const compare = comparison(key)}
 	{@const value = presentation.notSent ? $i18n.t('Not Sent') : valueText(key, presentation.value)}
 	{@const constrained = !presentation.notSent && params?.[key] != null && presentation.value !== params[key] && typeof presentation.value === 'number'}
-	<Tooltip content={`${tip} ${$i18n.t(sourceTip(presentation.source))}${compare.unavailable ? ` ${$i18n.t('Selected model default unavailable; click to reset to the administrator default.')}` : compare.toggle ? ` ${$i18n.t('Admin Default')}: ${valueText(key, compare.admin)} · ${$i18n.t('Model File')}: ${valueText(key, compare.native)}. ${$i18n.t('Click to switch source.')}` : ''}${constrained ? ' ' + $i18n.t('The effective value is limited by the server configuration; the editable value below is the requested override.') : ''}`} placement="top-start" className="w-full inline-tooltip">
+	<Tooltip content={`${tip} ${$i18n.t(sourceTip(presentation.source))} ${providerTip(key, providerProfile)}${compare.unavailable ? ` ${$i18n.t('Selected model default unavailable; click to reset to the administrator default.')}` : compare.toggle ? ` ${$i18n.t('Admin Default')}: ${valueText(key, compare.admin)} · ${$i18n.t(sourceName(nativeSources[key] ?? 'Provider Default'))}: ${valueText(key, compare.native)}. ${$i18n.t('Click to switch source.')}` : ''}${constrained ? ' ' + $i18n.t('The effective value is limited by the server configuration; the editable value below is the requested override.') : ''}`} placement="top-start" className="w-full inline-tooltip">
 		<div class="parameter-heading">
 			<span class="parameter-label {rowLabelClass}">{label}</span>
 			<button class="parameter-status {buttonClass}" type="button" {disabled} style:color={comparisonColor(compare.direction, comparisonColors)} aria-label={`${label}: ${$i18n.t(sourceName(presentation.source))} ${value}${comparisonMark(compare.direction)}`} on:click={() => compare.toggle ? onSourceToggle(key) : onClick()}>
@@ -1010,6 +1025,24 @@
 		{@render customParameterRows()}
 	{/if}
 </div>
+	{#if !showOnlyChanges && custom && admin && providerProfile?.status === 'verified'}
+		{@const extra = Object.entries(providerProfile.options).filter(([key]) => !reservedNames.has(key) && !customParams.includes(key))}
+		{#if extra.length}
+			<section class="bao-setting-item">
+				<h3 class="text-xs font-medium">{$i18n.t('Additional Provider Defaults')} · Ollama v{providerProfile.version}</h3>
+				<div class="parameter-grid gap-x-5" use:adaptiveColumns>
+					{#each extra as [key, detail] (key)}
+						<div>
+							<Tooltip content={providerTip(key, providerProfile)} placement="top-start" className="w-full inline-tooltip">
+								<div class="parameter-heading"><span class="parameter-label font-mono">{key}</span><span class="parameter-status text-xs">{$i18n.t(detail.kind === 'ignored' ? 'Not Applicable' : detail.kind === 'unset' && !detail.runner ? 'Not Configured' : 'Provider Default')}</span></div>
+							</Tooltip>
+							<div class="parameter-readout">{detail.kind === 'literal' ? valueText(key, detail.value) : $i18n.t('Not Sent')}</div>
+						</div>
+					{/each}
+				</div>
+			</section>
+		{/if}
+	{/if}
 	{#if !showOnlyChanges && custom && admin}
 		<section class="bao-setting-item">
 			<h3 class="text-xs font-medium text-base-800 dark:text-base-200">{$i18n.t('Custom Parameters')}</h3>

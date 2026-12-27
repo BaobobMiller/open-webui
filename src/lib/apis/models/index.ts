@@ -9,7 +9,7 @@ export const getModelParameterDefaults = async (token: string, baseModelId?: str
 		headers: { authorization: `Bearer ${token}` }
 	});
 	if (!response.ok) throw await response.json();
-	return response.json() as Promise<{ admin: Record<string, any>; base: Record<string, any>; native: Record<string, any>; native_sources: Record<string, string>; restrictions: Record<string, any>; options: Record<string, any[]>; inspection_status?: 'ok' | 'unavailable' | 'not_applicable' }>;
+	return response.json() as Promise<{ admin: Record<string, any>; base: Record<string, any>; native: Record<string, any>; native_sources: Record<string, string>; restrictions: Record<string, any>; options: Record<string, any[]>; inspection_status?: 'ok' | 'unavailable' | 'not_applicable'; provider_profile?: { status: string; version?: string; options: Record<string, any> } }>;
 };
 
 export const exportModels = async (token: string, ids?: string[]) => {

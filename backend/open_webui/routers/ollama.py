@@ -22,6 +22,7 @@ from open_webui.env import (
     AIOHTTP_FILE_STREAM_CHUNK_SIZE,
     BYPASS_MODEL_ACCESS_CONTROL,
     MODELS_CACHE_TTL,
+    OFFLINE_MODE,
     REDIS_KEY_PREFIX,
 )
 from open_webui.events import EVENTS, publish_event, publish_model_provider_request_failed
@@ -44,6 +45,7 @@ from open_webui.utils.model_capabilities import (
     classify_ollama_error, enforce_ollama_payload, profile_cache_key,
     profile_from_ollama, record_restriction,
 )
+from open_webui.utils.ollama_defaults import OllamaDefaultProfiles
 from open_webui.utils.payload import (
     apply_model_params_to_body_ollama,
     apply_model_params_to_body_openai,
@@ -1171,6 +1173,20 @@ class ModelCapabilityError(HTTPException):
         self.capability = capability
 
 
+_ollama_default_profiles = OllamaDefaultProfiles()
+
+
+async def inspect_ollama_release_defaults(request, profile, user, refresh=False):
+    """Settings-only lookup: no network source reads in the generation path."""
+    idx = profile['url_idx']
+    url, api_config, key = await get_ollama_connection(idx)
+    version = await _ollama_default_profiles.version((url, idx), lambda: send_request(
+        f'{url}/api/version', method='GET', key=key, user=user,
+        api_config=api_config, request=request,
+    ), refresh=refresh)
+    return await _ollama_default_profiles.profile(version, Config, offline=OFFLINE_MODE, refresh=refresh)
+
+
 async def inspect_ollama_parameters(request, model_id: str, user, url_idx=None, refresh=False) -> dict:
     """Inspect without loading weights; cache by connection and model revision."""
     url, idx = await get_ollama_url(request, model_id, url_idx, user)
@@ -1193,7 +1209,7 @@ async def inspect_ollama_parameters(request, model_id: str, user, url_idx=None, 
             f'{url}/api/show', payload=JSONCodec.dumps({'model': actual_id}),
             key=key, user=user, api_config=api_config, request=request,
         ), timeout=5)
-        if isinstance(info, dict):
+        if isinstance(info, dict) and any(field in info for field in ('parameters', 'modelfile', 'model_info', 'details', 'capabilities')):
             profile = profile_from_ollama(info)
             inspected = True
     except Exception:
@@ -1208,8 +1224,10 @@ async def inspect_ollama_parameters(request, model_id: str, user, url_idx=None, 
         for rule in observations.get('rules', []):
             if rule in ('thinking', 'native_tools'):
                 record_restriction(profile, rule)
-    profile.update(cache_key=cache_key, model_id=model_id, url_idx=idx,
-                   inspected_at=time.monotonic() if inspected else time.monotonic() - 270)
+    profile.update(cache_key=cache_key, model_id=model_id, url_idx=idx, inspected=inspected,
+                   inspected_at=time.monotonic())
+    if cached and cached.get('source_version'):
+        profile['source_version'] = cached['source_version']
     if len(cache) >= 512:
         cache.pop(next(iter(cache)))
     cache[cache_key] = profile
