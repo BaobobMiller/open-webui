@@ -294,7 +294,7 @@ from open_webui.utils.models import (
 )
 from open_webui.routers.openai import get_tether_model, get_tether_models
 from open_webui.utils.payload import apply_chat_model_params
-from open_webui.utils.model_capabilities import platform_parameter_profile
+from open_webui.utils.model_capabilities import platform_parameter_profile, ollama_selection_values
 from open_webui.utils.context_compaction import resolve_compaction_config_limits
 from open_webui.utils.oauth import (
     OAuthClientInformationFull,
@@ -1730,7 +1730,7 @@ async def chat_completion(
                         request.state.ollama_parameter_profile = profile
                     except Exception:
                         log.debug('Model capability inspection failed; provider validation remains available', exc_info=True)
-                preset = resolve_model_file_defaults(default_params, target_params, profile.get('native', {}))
+                preset = resolve_model_file_defaults(default_params, target_params, ollama_selection_values(profile))
                 metadata['model'] = model
                 metadata['params'] = {
                     **apply_chat_model_params(form_data, preset, controls, model_controls.get(form_data['model'], {})),

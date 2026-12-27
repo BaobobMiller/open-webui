@@ -2,7 +2,7 @@ import unittest
 
 from open_webui.utils.model_capabilities import (
     classify_ollama_error, enforce_ollama_payload, parse_ollama_parameters,
-    profile_from_ollama, profile_cache_key, record_restriction,
+    profile_from_ollama, profile_cache_key, record_restriction, ollama_selection_values,
     platform_parameter_profile, resolve_stream_delta_chunk_size,
 )
 
@@ -30,6 +30,26 @@ class ModelCapabilityTests(unittest.TestCase):
         self.assertEqual(profile['native_sources']['temperature'], 'Model File Default')
         self.assertEqual(profile['native_sources']['max_tokens'], 'Ollama Default')
         self.assertEqual(profile['native_sources']['think'], 'Ollama Default')
+
+    def test_declared_context_is_selectable_but_not_an_implicit_default(self):
+        info = {'model_info': {'general.architecture': 'qwen3', 'qwen3.context_length': 40960,
+                               'vision.context_length': 2048}}
+        profile = profile_from_ollama(info)
+        self.assertEqual(profile['model_context_length'], 40960)
+        self.assertNotIn('num_ctx', profile['native'])
+        self.assertEqual(ollama_selection_values(profile)['num_ctx'], 40960)
+        # Explicit model configuration takes precedence over declared capacity.
+        profile = profile_from_ollama({**info, 'modelfile': 'FROM example\nPARAMETER num_ctx 8192'})
+        self.assertEqual(ollama_selection_values(profile)['num_ctx'], 8192)
+        self.assertEqual(profile['native_sources']['num_ctx'], 'Model File Default')
+
+    def test_missing_or_invalid_architecture_context_does_not_invent_value(self):
+        for meta in ({}, {'other.context_length': 40960},
+                     {'general.architecture': 'qwen3', 'qwen3.context_length': True},
+                     {'general.architecture': 'qwen3', 'qwen3.context_length': -1}):
+            profile = profile_from_ollama({'model_info': meta})
+            self.assertIsNone(profile['model_context_length'])
+            self.assertNotIn('num_ctx', ollama_selection_values(profile))
 
     def test_unknown_is_not_unsupported(self):
         self.assertEqual(profile_from_ollama({})['restrictions'], {})

@@ -43,7 +43,7 @@ from open_webui.utils.misc import calculate_sha256, resolve_model_file_defaults
 from open_webui.utils.model_ids import strip_provider_model_prefix
 from open_webui.utils.model_capabilities import (
     classify_ollama_error, enforce_ollama_payload, profile_cache_key,
-    profile_from_ollama, record_restriction,
+    profile_from_ollama, record_restriction, ollama_selection_values,
 )
 from open_webui.utils.ollama_defaults import OllamaDefaultProfiles
 from open_webui.utils.payload import (
@@ -1326,7 +1326,7 @@ async def generate_chat_completion(
         inherited = await get_inherited_model_params(request, model_info)
         if inherited.get('model_file_params'):
             selected = resolve_model_file_defaults(
-                await Config.get('models.default_params', {}) or {}, inherited, profile.get('native', {})
+                await Config.get('models.default_params', {}) or {}, inherited, ollama_selection_values(profile)
             )
             payload = apply_model_params_to_body_ollama(selected, payload)
     url, url_idx = await get_ollama_url(request, payload['model'], profile['url_idx'], user)

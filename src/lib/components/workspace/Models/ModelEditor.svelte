@@ -50,7 +50,7 @@
 	import { uploadFile, deleteFileById } from '$lib/apis/files';
 
 	import AdvancedParams from '$lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
-	import { countModifiedParameters, mergeConfiguredParameters, resolveModelParameterDisplay, resolveParameterSources, resolveNativeSelections, getParameterValue } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
+	import { countModifiedParameters, mergeConfiguredParameters, resolveModelParameterDisplay, resolveParameterSources, resolveNativeSelections, nativeSelectionCandidates, toggleBaseParameterSource } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import ModelControls from '$lib/components/admin/Settings/Models/ModelControls.svelte';
 	import ModelSelector from '$lib/components/chat/ModelSelector/Selector.svelte';
 	import Tags from '$lib/components/common/Tags.svelte';
@@ -257,6 +257,8 @@
 	let baseParams: Record<string, any> = {};
 	let nativeParams: Record<string, any> = {};
 	let nativeSources: Record<string, string> = {};
+	let modelContextLength: number | null = null;
+	$: selectionCandidates = nativeSelectionCandidates(nativeParams, nativeSources, modelContextLength);
 	let providerProfile: import('$lib/components/chat/Settings/Advanced/parameterDisplay').ProviderDefaultProfile | null = null;
 	let parameterRestrictions: Record<string, any> = {};
 	let parameterOptions: Record<string, any[]> = {};
@@ -271,6 +273,7 @@
 		baseParams = {};
 		nativeParams = {};
 		nativeSources = {};
+		modelContextLength = null;
 		providerProfile = null;
 		parameterRestrictions = {};
 		parameterOptions = {};
@@ -281,6 +284,7 @@
 			baseParams = defaults.base;
 			nativeParams = defaults.native ?? {};
 			nativeSources = defaults.native_sources ?? {};
+			modelContextLength = defaults.model_context_length ?? null;
 			providerProfile = defaults.provider_profile ?? null;
 			parameterRestrictions = defaults.restrictions ?? {};
 			parameterOptions = defaults.options ?? {};
@@ -296,36 +300,27 @@
 	$: inherited = resolveNativeSelections(
 		mergeConfiguredParameters(nativeParams, adminParams, baseParams),
 		resolveParameterSources(nativeSources, { params: adminParams, source: 'Admin Default' }, { params: baseParams, source: 'Admin Model Override' }),
-		baseParams.model_file_params ?? [], nativeParams, nativeSources
+		baseParams.model_file_params ?? [], selectionCandidates.params, selectionCandidates.sources
 	);
 	$: inheritedParams = inherited.params;
 	const resolveEditorParameters = (inherited: { params: Record<string, any>; sources: Record<string, string> }, local: Record<string, any>, isPreset: boolean, source: string, native: Record<string, any>, nativeSources: Record<string, string>) =>
 		resolveNativeSelections(mergeConfiguredParameters(inherited.params, local),
 			resolveParameterSources(inherited.sources, { params: local, source }),
 			isPreset ? [] : local.model_file_params ?? [], native, nativeSources);
-	$: effectiveParameters = resolveEditorParameters(inherited, params, preset, localParameterSource, nativeParams, nativeSources);
+	$: effectiveParameters = resolveEditorParameters(inherited, params, preset, localParameterSource, selectionCandidates.params, selectionCandidates.sources);
 	$: resolvedParameters = resolveModelParameterDisplay(effectiveParameters.params, nativeParams, parameterRestrictions, parameterOptions);
 	$: displayParams = resolvedParameters.params;
 	$: parameterSources = effectiveParameters.sources;
 	$: modifiedParamCount = countModifiedParameters(mergeConfiguredParameters(adminParams, baseParams, params)) + (params.model_file_params?.length ?? 0);
 
 	const refreshParameterDisplay = () => {
-		const effective = resolveEditorParameters(inherited, params, preset, localParameterSource, nativeParams, nativeSources);
+		const effective = resolveEditorParameters(inherited, params, preset, localParameterSource, selectionCandidates.params, selectionCandidates.sources);
 		displayParams = resolveModelParameterDisplay(effective.params, nativeParams, parameterRestrictions, parameterOptions).params;
 	};
 
 	const toggleParameterSource = (key: string) => {
 		if (preset || !admin || parameterRestrictions[key]) return;
-		const selected = new Set<string>(params.model_file_params ?? []);
-		if (selected.has(key)) selected.delete(key);
-		else if (getParameterValue(nativeParams, key) == null || getParameterValue(adminParams, key) == null) return;
-		else if (parameterSources[key] === 'Admin Default') selected.add(key);
-		else selected.delete(key); // Model File or custom -> Admin Default.
-		if (key.startsWith('custom_params.')) {
-			const customParams = { ...(params.custom_params ?? {}) };
-			delete customParams[key.slice(14)];
-			params = { ...params, custom_params: customParams, model_file_params: [...selected] };
-		} else params = { ...params, [key]: null, model_file_params: [...selected] };
+		params = toggleBaseParameterSource(params, key, adminParams, selectionCandidates.params);
 		refreshParameterDisplay();
 	};
 
@@ -1748,7 +1743,7 @@
 												</div>
 											{/if}
 											<AdvancedParams admin={true} custom={true} localSource={localParameterSource} bind:params={displayParams} {parameterSources} {parameterRestrictions} {parameterOptions} parameterWarnings={resolvedParameters.warnings}
-												baseSourceSelection={admin && !preset} selectedModelFileParams={preset ? baseParams.model_file_params ?? [] : params.model_file_params ?? []} {nativeParams} {nativeSources} {providerProfile} {adminParams} onSourceToggle={toggleParameterSource} onParamChange={updateParameterOverride} />
+												baseSourceSelection={admin && !preset} selectedModelFileParams={preset ? baseParams.model_file_params ?? [] : params.model_file_params ?? []} nativeParams={selectionCandidates.params} nativeSources={selectionCandidates.sources} {providerProfile} {adminParams} onSourceToggle={toggleParameterSource} onParamChange={updateParameterOverride} />
 										</fieldset>
 									</ModelSettingsSection>
 									<fieldset disabled={readOnly} class="min-w-0">

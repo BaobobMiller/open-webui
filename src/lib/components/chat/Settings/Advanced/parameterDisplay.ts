@@ -123,6 +123,27 @@ export const presentParameter = (
 export const getParameterValue = (params: Record<string, any>, key: string) =>
 	key.startsWith('custom_params.') ? params?.custom_params?.[key.slice(14)] : params?.[key];
 
+/** Model metadata is a selectable alternative, not an automatically applied num_ctx. */
+export const nativeSelectionCandidates = (native: Record<string, any>, sources: Record<string, string>, contextLength: number | null) => {
+	if (native.num_ctx != null || !Number.isInteger(contextLength) || contextLength == null || contextLength <= 0) return { params: native, sources };
+	return { params: { ...native, num_ctx: contextLength }, sources: { ...sources, num_ctx: 'Model Context Length' } };
+};
+
+/** Source clicks change provenance only. A numeric/text edit creates the local value separately. */
+export const toggleBaseParameterSource = (local: Record<string, any>, key: string, admin: Record<string, any>, native: Record<string, any>) => {
+	const selected = new Set<string>(local.model_file_params ?? []);
+	if (selected.has(key)) selected.delete(key);
+	else if (getParameterValue(local, key) != null) { /* Reset an explicit local override to inheritance. */ }
+	else if (getParameterValue(admin, key) != null && getParameterValue(native, key) != null) selected.add(key);
+	else return local; // No alternate source: never clone an inherited value.
+	if (key.startsWith('custom_params.')) {
+		const customParams = { ...(local.custom_params ?? {}) };
+		delete customParams[key.slice(14)];
+		return { ...local, custom_params: customParams, model_file_params: [...selected] };
+	}
+	return { ...local, [key]: null, model_file_params: [...selected] };
+};
+
 export const resolveNativeSelections = (values: Record<string, any>, sources: Record<string, string>, selected: string[], native: Record<string, any>, nativeSources: Record<string, string>) => {
 	const params = mergeConfiguredParameters(values);
 	const resolvedSources = { ...sources };

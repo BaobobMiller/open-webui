@@ -454,15 +454,23 @@
 	$: presentationFor = makePresentation(params, parameterSources, localSource, parameterRestrictions, parameterWarnings, platformDefaults, platformLimits, providerProfile);
 	const sourceName = (source: string) => source === 'Model File Default' ? 'Model File' : source;
 	$: comparisonColors = parameterComparisonColors($themeBackground, ($config?.ui?.default_interface_settings?.parameterComparisonColors ?? {}) as Record<string, unknown>);
-	const comparisonFor = (enabled: boolean, native: Record<string, any>, admin: Record<string, any>, values: Record<string, any>, restrictions: Record<string, any>, selected: string[]) =>
-		(key: string) => ({
-			toggle: enabled && !restrictions[key] && (selected.includes(key) || (getParameterValue(native, key) != null && getParameterValue(admin, key) != null)),
-			unavailable: enabled && selected.includes(key) && getParameterValue(native, key) == null,
-			direction: enabled && !restrictions[key] ? compareParameter(getParameterValue(values, key), getParameterValue(native, key)) : '',
-			native: getParameterValue(native, key),
-			admin: getParameterValue(admin, key)
-		});
-	$: comparison = comparisonFor(baseSourceSelection, nativeParams, adminParams, params, parameterRestrictions, selectedModelFileParams);
+	const comparisonFor = (enabled: boolean, native: Record<string, any>, admin: Record<string, any>, values: Record<string, any>, restrictions: Record<string, any>, selected: string[], sources: Record<string, string>) =>
+		(key: string) => {
+			const nativeValue = getParameterValue(native, key);
+			const adminValue = getParameterValue(admin, key);
+			const both = nativeValue != null && adminValue != null;
+			const localOverride = sources[key] === 'Admin Model Override';
+			return {
+				toggle: enabled && !restrictions[key] && (selected.includes(key) || both || localOverride),
+				unavailable: enabled && selected.includes(key) && nativeValue == null,
+				both,
+				sourceOnly: enabled && (key === 'num_ctx' || adminValue != null || nativeValue != null || localOverride),
+				direction: enabled && !restrictions[key] ? compareParameter(getParameterValue(values, key), nativeValue) : '',
+				native: nativeValue,
+				admin: adminValue
+			};
+		};
+	$: comparison = comparisonFor(baseSourceSelection, nativeParams, adminParams, params, parameterRestrictions, selectedModelFileParams, parameterSources);
 	const comparisonMark = (direction: string) => direction === 'below' ? ' ↓' : direction === 'above' ? ' ↑' : direction === 'different' ? ' ≠' : '';
 	const comparisonColor = (direction: string, colors: { below: string; above: string }) => direction === 'below' || direction === 'above' ? colors[direction] : undefined;
 	const valueText = (key: string, value: any) => {
@@ -483,7 +491,7 @@
 		if (detail.kind === 'unset') parts.push('No explicit value in the initializer.');
 		return parts.join(' ');
 	};
-	const sourceTip = (source: string) => source === 'Not Configured' ? 'No known applicable default or configured override; no value is sent by Platform 1.' : source === 'Not Applicable' ? 'A verified model limitation prevents this parameter from being sent.' : source === 'Model File Default' ? 'Reported in the model file.' : source === 'Ollama Default' ? 'Reported by Ollama or extracted from its exact release source.' : source === 'Provider Default' ? 'Reported by the provider.' : source === 'Platform Default' ? 'Applied by the platform when no override is configured.' : source === 'Model Capability' ? 'A verified model limitation affects this setting.' : 'Source of the current configured value.';
+	const sourceTip = (source: string) => source === 'Not Configured' ? 'No known applicable default or configured override; no value is sent by Platform 1.' : source === 'Not Applicable' ? 'A verified model limitation prevents this parameter from being sent.' : source === 'Model File Default' ? 'Reported in the model file.' : source === 'Model Context Length' ? 'Context length declared by the model in Ollama show; selected explicitly as num_ctx, not the server runtime default.' : source === 'Ollama Default' ? 'Reported by Ollama or extracted from its exact release source.' : source === 'Provider Default' ? 'Reported by the provider.' : source === 'Platform Default' ? 'Applied by the platform when no override is configured.' : source === 'Model Capability' ? 'A verified model limitation affects this setting.' : 'Source of the current configured value.';
 
 	// Size the shared right-hand cells from their actual contents, not their allocated width.
 	function adaptiveColumns(node: HTMLElement) {
@@ -681,10 +689,10 @@
 	{@const compare = comparison(key)}
 	{@const value = presentation.notSent ? $i18n.t('Not Sent') : valueText(key, presentation.value)}
 	{@const constrained = !presentation.notSent && params?.[key] != null && presentation.value !== params[key] && typeof presentation.value === 'number'}
-	<Tooltip content={`${tip} ${$i18n.t(sourceTip(presentation.source))} ${providerTip(key, providerProfile)}${compare.unavailable ? ` ${$i18n.t('Selected model default unavailable; click to reset to the administrator default.')}` : compare.toggle ? ` ${$i18n.t('Admin Default')}: ${valueText(key, compare.admin)} · ${$i18n.t(sourceName(nativeSources[key] ?? 'Provider Default'))}: ${valueText(key, compare.native)}. ${$i18n.t('Click to switch source.')}` : ''}${constrained ? ' ' + $i18n.t('The effective value is limited by the server configuration; the editable value below is the requested override.') : ''}`} placement="top-start" className="w-full inline-tooltip">
+	<Tooltip content={`${tip} ${$i18n.t(sourceTip(presentation.source))} ${providerTip(key, providerProfile)}${compare.unavailable ? ` ${$i18n.t('Selected model default unavailable; click to reset to the administrator default.')}` : compare.toggle && compare.both ? ` ${$i18n.t('Admin Default')}: ${valueText(key, compare.admin)} · ${$i18n.t(sourceName(nativeSources[key] ?? 'Provider Default'))}: ${valueText(key, compare.native)}. ${$i18n.t('Click to switch source.')}${nativeSources[key] === 'Model Context Length' ? ' ' + $i18n.t('Declared model context length, not the server default.') : ''}` : compare.toggle ? ' ' + $i18n.t('Click to reset to inherited settings.') : compare.sourceOnly ? ' ' + $i18n.t('No alternate model default is available.') : ''}${constrained ? ' ' + $i18n.t('The effective value is limited by the server configuration; the editable value below is the requested override.') : ''}`} placement="top-start" className="w-full inline-tooltip">
 		<div class="parameter-heading">
 			<span class="parameter-label {rowLabelClass}">{label}</span>
-			<button class="parameter-status {buttonClass}" type="button" {disabled} style:color={comparisonColor(compare.direction, comparisonColors)} aria-label={`${label}: ${$i18n.t(sourceName(presentation.source))} ${value}${comparisonMark(compare.direction)}`} on:click={() => compare.toggle ? onSourceToggle(key) : onClick()}>
+			<button class="parameter-status {buttonClass}" type="button" disabled={disabled || (compare.sourceOnly && !compare.toggle)} style:color={comparisonColor(compare.direction, comparisonColors)} aria-label={`${label}: ${$i18n.t(sourceName(presentation.source))} ${value}${comparisonMark(compare.direction)}`} on:click={() => compare.toggle ? onSourceToggle(key) : onClick()}>
 				{$i18n.t(sourceName(presentation.source))}{comparisonMark(compare.direction)}
 			</button>
 		</div>
@@ -943,7 +951,7 @@
 		<div class="bao-setting-item min-w-0">
 			{#if parameterRestrictions[param.key]?.mode === 'omit'}
 				{@render defaultRow(param.key, labelOf(param), `${parameterRestrictions[param.key].source}: ${parameterRestrictions[param.key].reason}`, true, () => {}, true)}
-			{:else if !isParameterConfigured(params, param.key)}
+			{:else if !isParameterConfigured(params, param.key) && !(baseSourceSelection && param.key === 'num_ctx')}
 				{@render defaultRow(param.key, labelOf(param), parameterWarnings[param.key] || param.tip, false, () => setParam(param.key, parameterOptions[param.key]?.[0] ?? param.initial))}
 			{:else}
 				{@render defaultRow(param.key, labelOf(param), parameterWarnings[param.key] || param.tip, false, () => setParam(param.key, isInherited(param.key) ? params[param.key] : null))}
@@ -961,7 +969,7 @@
 						/>
 					</div>
 				</div>
-			{:else if param.kind === 'number' && param.max !== undefined}
+			{:else if param.kind === 'number' && param.max !== undefined && isParameterConfigured(params, param.key)}
 				{@render rangeParam(param)}
 			{:else if param.kind === 'number'}
 				<div class="flex mt-0.5 space-x-2">

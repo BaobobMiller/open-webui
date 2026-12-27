@@ -81,6 +81,16 @@ def profile_from_ollama(info: dict) -> dict:
     reported = parse_ollama_parameters(info.get('parameters') or '')
     native = {**configured, **reported}
     native_sources = {key: 'Model File Default' if key in configured and configured[key] == value else 'Ollama Default' for key, value in native.items()}
+    # Ollama show reports the model's declared context size in GGUF metadata.
+    # It is a selectable model-specific target, not an implicit num_ctx option.
+    model_info = info.get('model_info')
+    context_length = None
+    if isinstance(model_info, dict):
+        architecture = model_info.get('general.architecture')
+        if isinstance(architecture, str) and architecture:
+            length = model_info.get(f'{architecture}.context_length')
+            if type(length) is int and 0 < length <= 2**31 - 1:
+                context_length = length
     capabilities = info.get('capabilities')
     known = isinstance(capabilities, list) and bool(capabilities)
     thinking = info.get('thinking')
@@ -98,7 +108,17 @@ def profile_from_ollama(info: dict) -> dict:
                 native_sources['think'] = 'Ollama Default'
         if unsupported:
             restrictions[rule['parameter']] = {**rule, 'source': 'Ollama model capabilities', 'rule': name}
-    return {'native': native, 'native_sources': native_sources, 'restrictions': restrictions, 'options': options}
+    return {'native': native, 'native_sources': native_sources, 'restrictions': restrictions, 'options': options,
+            'model_context_length': context_length}
+
+
+def ollama_selection_values(profile: dict) -> dict:
+    """Values available for an explicit model-source selection, never implicit defaults."""
+    native = dict(profile.get('native') or {})
+    length = profile.get('model_context_length')
+    if native.get('num_ctx') is None and type(length) is int and 0 < length <= 2**31 - 1:
+        native['num_ctx'] = length
+    return native
 
 
 def classify_ollama_error(status: int, detail, payload: dict) -> str | None:

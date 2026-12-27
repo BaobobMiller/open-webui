@@ -950,6 +950,7 @@ async def get_parameter_defaults(
 
     native, native_sources, restrictions, options = {}, {}, {}, {}
     provider_profile = {'status': 'not_applicable', 'options': {}}
+    model_context_length = None
     inspection_status = 'not_applicable'
     inspection_id = base_model_id or model_id
     if inspection_id:
@@ -985,6 +986,7 @@ async def get_parameter_defaults(
                     if user.role != 'admin':
                         provider_profile = {**provider_profile, 'options': {key: detail for key, detail in provider_profile['options'].items() if key in INHERITED_PUBLIC_PARAMS}}
                 inspection_status = 'ok' if profile.get('inspected') else 'unavailable'
+                model_context_length = profile.get('model_context_length') if profile.get('inspected') else None
                 native = {key: value for key, value in profile['native'].items() if key in INHERITED_PUBLIC_PARAMS}
                 native_sources = {key: profile.get('native_sources', {}).get(key, 'Ollama Default') for key in native}
                 if user.role == 'admin':
@@ -998,7 +1000,8 @@ async def get_parameter_defaults(
                 log.debug('Provider parameter inspection unavailable', exc_info=True)
     return {'admin': defaults, 'base': base_params, 'native': native,
             'native_sources': native_sources, 'restrictions': restrictions, 'options': options,
-            'inspection_status': inspection_status, 'provider_profile': provider_profile}
+            'inspection_status': inspection_status, 'provider_profile': provider_profile,
+            'model_context_length': model_context_length}
 
 
 @router.get('/model', response_model=ModelAccessResponse | None)
