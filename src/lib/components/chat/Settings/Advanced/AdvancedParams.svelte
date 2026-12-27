@@ -1032,25 +1032,18 @@
 	{#if showOnlyChanges && custom && admin}
 		{@render customParameterRows()}
 	{/if}
-</div>
 	{#if !showOnlyChanges && custom && admin && providerProfile?.status === 'verified'}
-		{@const extra = Object.entries(providerProfile.options).filter(([key]) => !reservedNames.has(key) && !customParams.includes(key))}
+		{@const extra = Object.keys(providerProfile.options).filter((key) => !reservedNames.has(key) && !customParams.includes(key))}
 		{#if extra.length}
-			<section class="bao-setting-item">
-				<h3 class="text-xs font-medium">{$i18n.t('Additional Ollama Defaults')} · Ollama v{providerProfile.version}</h3>
-				<div class="parameter-grid gap-x-5" use:adaptiveColumns>
-					{#each extra as [key, detail] (key)}
-						<div>
-							<Tooltip content={providerTip(key, providerProfile)} placement="top-start" className="w-full inline-tooltip">
-								<div class="parameter-heading"><span class="parameter-label font-mono">{key}</span><span class="parameter-status text-xs">{$i18n.t(detail.kind === 'ignored' ? 'Not Applicable' : detail.kind === 'unset' && !detail.runner ? 'Not Configured' : 'Ollama Default')}</span></div>
-							</Tooltip>
-							<div class="parameter-readout">{detail.kind === 'literal' ? valueText(key, detail.value) : $i18n.t('Not Sent')}</div>
-						</div>
-					{/each}
+			<h3 class="col-span-full text-xs font-medium text-base-800 dark:text-base-200">{$i18n.t('Additional Ollama Defaults')} · Ollama v{providerProfile.version}</h3>
+			{#each extra as key (key)}
+				<div class="bao-setting-item min-w-0">
+					{@render defaultRow(key, `${key} (${$i18n.t('settings.personal.general.parameters.ollama.label')})`, '', true, () => {}, true)}
 				</div>
-			</section>
+			{/each}
 		{/if}
 	{/if}
+</div>
 	{#if !showOnlyChanges && custom && admin}
 		<section class="bao-setting-item">
 			<h3 class="text-xs font-medium text-base-800 dark:text-base-200">{$i18n.t('Custom Parameters')}</h3>
