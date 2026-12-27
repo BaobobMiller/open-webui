@@ -452,34 +452,65 @@
 	};
 	const sourceTip = (source: string) => source === 'Not Configured' ? 'No known applicable default or configured override; no value is sent by Platform 1.' : source === 'Not Applicable' ? 'A verified model limitation prevents this parameter from being sent.' : source === 'Model File Default' ? 'Reported in the model file; not sent as an override.' : source === 'Provider Default' ? 'Reported by the provider; not sent as an override.' : source === 'Platform Default' ? 'Applied by the platform when no override is configured.' : source === 'Model Capability' ? 'A verified model limitation affects this setting.' : 'Source of the current configured value.';
 
-	// Measure actual translated labels and status controls rather than viewport size.
+	// Size the shared right-hand cells from their actual contents, not their allocated width.
 	function adaptiveColumns(node: HTMLElement) {
 		const canvas = document.createElement('canvas');
 		const ctx = canvas.getContext('2d');
 		let frame = 0;
+		const textWidth = (element: HTMLElement, text: string) => {
+			const style = getComputedStyle(element);
+			if (!ctx) return 0;
+			ctx.font = [style.fontStyle, style.fontWeight, style.fontSize, style.fontFamily].join(' ');
+			return ctx.measureText(text.trim()).width + (parseFloat(style.letterSpacing) || 0) * Math.max(0, text.trim().length - 1);
+		};
 		const measure = () => {
 			frame = 0;
-			let required = 0;
-			for (const row of node.querySelectorAll<HTMLElement>('.parameter-heading')) {
-				const label = row.querySelector<HTMLElement>('.parameter-label');
-				const control = row.querySelector<HTMLElement>('.parameter-status');
-				if (!label || !control || !ctx) continue;
-				const style = getComputedStyle(label);
-				ctx.font = [style.fontWeight, style.fontSize, style.fontFamily].join(' ');
-				required = Math.max(required, ctx.measureText(label.textContent ?? '').width + control.scrollWidth + 16);
+			if (!node.clientWidth) return;
+			let labelWidth = 0;
+			let cellWidth = 0;
+			for (const label of node.querySelectorAll<HTMLElement>('.parameter-label')) {
+				labelWidth = Math.max(labelWidth, textWidth(label, label.textContent ?? ''));
 			}
+			for (const cell of node.querySelectorAll<HTMLElement>('.parameter-status, .parameter-readout')) {
+				const action = cell.querySelector('button');
+				const actionWidth = action ? action.getBoundingClientRect().width + 4 : 0;
+				cellWidth = Math.max(cellWidth, textWidth(cell, cell.textContent ?? '') + actionWidth);
+			}
+			for (const child of node.querySelectorAll<HTMLElement>('.parameter-child')) {
+				const controls = Array.from(child.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input:not([type=range]), select'));
+				const controlsWidth = controls.reduce((width, control) => {
+					const value = control instanceof HTMLSelectElement
+						? control.selectedOptions[0]?.text ?? control.value
+						: control.value || control.placeholder;
+					const extra = control instanceof HTMLSelectElement || control.type === 'number' ? 24 : 8;
+					return width + textWidth(control, value ?? '') + extra;
+				}, 0) + Math.max(0, controls.length - 1) * 8;
+				cellWidth = Math.max(cellWidth, controlsWidth);
+				for (const toggle of child.querySelectorAll<HTMLElement>('.parameter-toggle')) {
+					const label = toggle.querySelector('span');
+					const control = toggle.querySelector('div');
+					if (label && control) cellWidth = Math.max(cellWidth, textWidth(label, label.textContent ?? '') + control.getBoundingClientRect().width + 8);
+				}
+			}
+			// A long value can use the full single-column row without overflowing the panel.
+			const width = Math.ceil(Math.min(node.clientWidth, cellWidth + 8));
 			const gap = parseFloat(getComputedStyle(node).columnGap) || 0;
+			const required = labelWidth + width + 16;
 			const columns = node.clientWidth >= 2 * required + gap ? '2' : '1';
 			if (node.dataset.columns !== columns) node.dataset.columns = columns;
+			const cellWidthStyle = `${width}px`;
+			if (node.style.getPropertyValue('--parameter-cell-width') !== cellWidthStyle) node.style.setProperty('--parameter-cell-width', cellWidthStyle);
 		};
 		const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
 		const resize = new ResizeObserver(schedule);
 		resize.observe(node);
 		const mutation = new MutationObserver(schedule);
-		mutation.observe(node, { childList: true, subtree: true, characterData: true });
+		mutation.observe(node, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['value', 'selected'] });
+		node.addEventListener('input', schedule);
+		node.addEventListener('change', schedule);
 		document.fonts?.addEventListener('loadingdone', schedule);
 		schedule();
-		return { destroy() { resize.disconnect(); mutation.disconnect(); document.fonts?.removeEventListener('loadingdone', schedule); if (frame) cancelAnimationFrame(frame); } };
+		return { destroy() { resize.disconnect(); mutation.disconnect(); node.removeEventListener('input', schedule); node.removeEventListener('change', schedule); document.fonts?.removeEventListener('loadingdone', schedule); if (frame) cancelAnimationFrame(frame); } };
 	}
 
 	const labelOf = (param: ModelParam) => param.ollama
@@ -553,14 +584,14 @@
 	const rowLabelClass =
 		'self-start font-normal underline decoration-dotted decoration-base-400/70 underline-offset-4 dark:decoration-base-500';
 	const buttonClass =
-		'py-0.5 text-xs flex items-center justify-end min-w-[8.5rem] whitespace-nowrap rounded-sm transition shrink-0 outline-hidden font-normal text-base-900 dark:text-base-100';
+		'py-0.5 text-xs flex items-center justify-center whitespace-nowrap rounded-sm transition shrink-0 outline-hidden font-normal text-base-900 dark:text-base-100';
 	const inputClass =
-		'text-sm w-full text-right bg-transparent outline-hidden outline-none font-normal text-base-900 dark:text-base-100';
+		'text-sm w-full text-center bg-transparent outline-hidden outline-none font-normal text-base-900 dark:text-base-100';
 </script>
 
 {#snippet rangeParam(param: ModelParam)}
-	<div class="flex mt-0.5 space-x-2">
-		<div class=" flex-1">
+	<div class="parameter-range flex mt-0.5 gap-x-2 gap-y-1">
+		<div class="parameter-slider">
 			<input
 				type="range"
 				aria-label={labelOf(param)}
@@ -574,13 +605,13 @@
 				class="w-full h-2 rounded-lg appearance-none cursor-pointer dark:bg-base-700"
 			/>
 		</div>
-		<div>
+		<div class="parameter-range-cell">
 			<input
 				value={params[param.key]}
 				on:change={(event) => setNumber(param.key, event)}
 				type="number"
 				aria-label={labelOf(param)}
-				class="bg-transparent text-right w-20"
+				class="bg-transparent text-center w-full"
 				min={param.min}
 				max={param.open ? undefined : param.max}
 				step={param.step ?? 'any'}
@@ -593,7 +624,7 @@
 	<Tooltip content={tip} placement="top-start" className="w-full inline-tooltip">
 		<div class="parameter-heading">
 			<span class="parameter-label {mono ? 'font-mono' : ''}">{label}</span>
-			<div class="parameter-status flex items-center justify-end gap-1 whitespace-nowrap"><span class="text-xs">{$i18n.t(sourceName(presentationFor(key).source))}</span>
+			<div class="parameter-status flex items-center justify-center gap-1 whitespace-nowrap"><span class="text-xs">{$i18n.t(sourceName(presentationFor(key).source))}</span>
 			<button
 				class="flex shrink-0 rounded-sm p-1 text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300"
 				type="button"
@@ -635,7 +666,7 @@
 			<div class="parameter-child">
 			{#if options.length === 2 && options.includes('true') && options.includes('false')}
 				<!-- Saved as text, as the old free-text field did. -->
-				<div class="flex items-center justify-end gap-2 mt-1 text-right">
+				<div class="parameter-toggle flex items-center justify-center gap-2 mt-1 text-center">
 					<span>
 						{`${params.custom_params[name]}` === 'true' ? $i18n.t('Enabled') : $i18n.t('Disabled')}
 					</span>
@@ -751,7 +782,7 @@
 					)
 			)}
 			{#if (params?.stream_delta_chunk_size ?? null) !== null}
-				<div class="parameter-child">{@render rangeParam({
+				<div class="parameter-child parameter-range-child">{@render rangeParam({
 					key: 'stream_delta_chunk_size',
 					label: $i18n.t('settings.personal.general.parameters.streamDeltaChunkSize.label'),
 					tip: '',
@@ -876,9 +907,9 @@
 				{@render defaultRow(param.key, labelOf(param), parameterWarnings[param.key] || param.tip, false, () => setParam(param.key, parameterOptions[param.key]?.[0] ?? param.initial))}
 			{:else}
 				{@render defaultRow(param.key, labelOf(param), parameterWarnings[param.key] || param.tip, false, () => setParam(param.key, isInherited(param.key) ? params[param.key] : null))}
-				<div class="bao-nested parameter-child">
+				<div class="bao-nested parameter-child" class:parameter-range-child={param.kind === 'number' && param.max !== undefined}>
 			{#if param.kind === 'bool'}
-				<div class="flex items-center justify-end gap-2 mt-1 text-right">
+				<div class="parameter-toggle flex items-center justify-center gap-2 mt-1 text-center">
 					<span>
 						{params[param.key] ? $i18n.t('Enabled') : $i18n.t('Disabled')}
 					</span>
@@ -1012,8 +1043,20 @@
 	.parameter-grid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.parameter-heading { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; row-gap: 0.125rem; width: 100%; }
 	.parameter-label { flex: 1 1 auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-	.parameter-status { margin-left: auto; flex-shrink: 0; text-align: right; }
-	.parameter-readout, .parameter-child { padding-inline-end: 2ch; }
-	.parameter-readout { text-align: right; overflow-wrap: anywhere; }
-	.parameter-value :global(input) { text-align: right; }
+	.parameter-status, .parameter-readout, .parameter-child, .parameter-range-cell {
+		width: var(--parameter-cell-width, auto);
+		max-width: 100%;
+		margin-inline-start: auto;
+		text-align: center;
+		box-sizing: border-box;
+	}
+	.parameter-status { flex-shrink: 0; }
+	.parameter-readout { overflow-wrap: anywhere; }
+	.parameter-child { padding-inline: 0; min-width: 0; }
+	.parameter-range-child { width: 100%; }
+	.parameter-range { flex-wrap: wrap; align-items: center; }
+	.parameter-slider { flex: 1 1 3rem; min-width: 0; }
+	.parameter-range-cell { flex-shrink: 0; }
+	.parameter-value :global(input), .parameter-child :global(input:not([type=range])), .parameter-child :global(select) { text-align: center; min-width: 0; }
+	.parameter-child :global(select) { text-align-last: center; }
 </style>
