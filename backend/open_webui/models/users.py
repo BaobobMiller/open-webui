@@ -101,6 +101,7 @@ class InterfaceSettings(BaseModel):
     renderMarkdownInPreviews: bool | None = None
     chatBubble: bool | None = None
     widescreenMode: bool | None = None
+    widescreenWidth: int | None = None
     splitLargeChunks: bool | None = None
     scrollOnBranchChange: bool | None = None
     scrollOnResponseGeneration: bool | None = None

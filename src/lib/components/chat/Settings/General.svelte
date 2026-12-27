@@ -184,7 +184,7 @@
 	</div>
 
 	{#if canEditInterface}
-		<div class="shrink-0 flex justify-end pt-3 text-sm font-normal">
+		<div class="shrink-0 flex justify-end pt-3 text-sm font-normal bao-page-action-bar">
 			<button
 				class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 				type="submit"

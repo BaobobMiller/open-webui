@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getAccessToken, clearAccessToken } from '$lib/stores/session';
+	import { setAppFontFamily, setTextScale } from '$lib/utils/text-scale';
 	import { themeBackground } from '$lib/utils/theme';
 	import { parameterComparisonColors } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import { v4 as uuidv4 } from 'uuid';
@@ -108,13 +109,15 @@
 			await updateI18n(res.I18N ?? cleaned);
 			_banners.set(await setBanners(getAccessToken(), banners));
 			await config.set(await getBackendConfig());
-			if (JSON.stringify(savedConfig?.DEFAULT_INTERFACE_SETTINGS?.presentation ?? null) !== JSON.stringify(defaultInterfaceSettings.presentation ?? null)) {
+			if (JSON.stringify(savedConfig?.DEFAULT_INTERFACE_SETTINGS ?? {}) !== JSON.stringify(defaultInterfaceSettings)) {
 				const effective = await getUserSettings(getAccessToken()).catch((error) => {
 					console.error(error);
 					return null;
 				});
 				if (effective) {
-					userUiSettings.update((current) => ({ ...current, presentation: effective.ui?.presentation }));
+					userUiSettings.set(effective.ui ?? {});
+					setTextScale(effective.ui?.textScale ?? 1);
+					setAppFontFamily(effective.ui?.fontFamily ?? null);
 				}
 			}
 			await tick();
@@ -239,7 +242,7 @@
 			</AdminSettingSection>
 		</div>
 
-		<div class="flex justify-end pt-3 text-sm font-normal">
+		<div class="flex justify-end pt-3 text-sm font-normal bao-page-action-bar">
 			<AdminSettingSaveButton {settings} {savedConfig} labels={settingLabels} disabled={saving} />
 		</div>
 	</form>

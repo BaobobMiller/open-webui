@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getAccessToken } from '$lib/stores/session';
+	import { filterDisplayOverrides, presentationGroups, presentationFields } from '$lib/utils/presentation';
 	import { canUseNotificationTargets } from '$lib/utils/settings-access';
 	import { CONTROL_LABELS } from '$lib/utils/ui-visibility';
 	import english from '$lib/i18n/locales/en-US/translation.json';
@@ -141,46 +142,45 @@
 	// $i18n.t('Account')
 	// $i18n.t('Preferences')
 	$: personalSettingGroups = {
-		general: $i18n.t('Personal'),
-		audio: $i18n.t('Personal'),
-		shortcuts: $i18n.t('Personal'),
-		account: $i18n.t('Personal'),
-		personalization: $i18n.t('Personal'),
-		notifications: $i18n.t('Personal'),
-		archived_chats: $i18n.t('Data'),
-		data_controls: $i18n.t('Data'),
-		usage: $i18n.t('Data'),
-		about: $i18n.t('Data')
+		general: 'Personal',
+		audio: 'Personal',
+		shortcuts: 'Personal',
+		account: 'Personal',
+		personalization: 'Personal',
+		notifications: 'Personal',
+		archived_chats: 'Data',
+		data_controls: 'Data',
+		usage: 'Data',
+		about: 'Data'
 	};
-	// $i18n.t('Quality')
-	// $i18n.t('Services')
+	// 'Quality'
+	// 'Services'
 	$: adminSettingGroups = {
-		'admin:general': $i18n.t('System'),
-		'admin:features': $i18n.t('System'),
-		'admin:system-model': $i18n.t('System'),
-		'admin:interface': $i18n.t('System'),
-		'admin:authentication': $i18n.t('System'),
-		'admin:users': $i18n.t('System'),
-		'admin:groups': $i18n.t('System'),
-		'admin:teams': $i18n.t('System'),
-		'admin:analytics': $i18n.t('System'),
-		'admin:db': $i18n.t('System'),
-		'admin:connections': $i18n.t('AI'),
-		'admin:models': $i18n.t('AI'),
-		'admin:subagents': $i18n.t('AI'),
-		'admin:web': $i18n.t('Capabilities'),
-		'admin:documents': $i18n.t('Capabilities'),
-		'admin:images': $i18n.t('Capabilities'),
-		'admin:audio': $i18n.t('Capabilities'),
-		'admin:integrations': $i18n.t('Capabilities'),
-		'admin:functions': $i18n.t('Capabilities'),
-		'admin:code-execution': $i18n.t('Capabilities'),
-		'admin:pipelines': $i18n.t('Capabilities')
+		'admin:general': 'System',
+		'admin:features': 'System',
+		'admin:system-model': 'System',
+		'admin:interface': 'System',
+		'admin:authentication': 'System',
+		'admin:users': 'System',
+		'admin:groups': 'System',
+		'admin:teams': 'System',
+		'admin:analytics': 'System',
+		'admin:db': 'System',
+		'admin:connections': 'AI',
+		'admin:models': 'AI',
+		'admin:subagents': 'AI',
+		'admin:web': 'Capabilities',
+		'admin:documents': 'Capabilities',
+		'admin:images': 'Capabilities',
+		'admin:audio': 'Capabilities',
+		'admin:integrations': 'Capabilities',
+		'admin:functions': 'Capabilities',
+		'admin:code-execution': 'Capabilities',
+		'admin:pipelines': 'Capabilities'
 	};
 	// Reactive so headings re-render on language change: the template calls it untracked.
-	$: settingGroupTitle = (tabId: string) =>
-		(isAdminTab(tabId) ? adminSettingGroups[tabId] : personalSettingGroups[tabId]) ??
-		$i18n.t('General');
+	$: settingGroupKey = (tabId: string) => (isAdminTab(tabId) ? adminSettingGroups[tabId] : personalSettingGroups[tabId]) ?? 'General';
+	$: settingGroupTitle = (tabId: string) => $i18n.t(settingGroupKey(tabId));
 	const shouldShowSettingGroup = (tabIds: string[], index: number) =>
 		index === 0 || settingGroupTitle(tabIds[index]) !== settingGroupTitle(tabIds[index - 1]);
 	// Code Execution and Pipelines are kept for existing setups, so they sit behind a closed
@@ -188,6 +188,23 @@
 	// while searching.
 	const legacyAdminTabs = ['admin:code-execution', 'admin:pipelines'];
 	let showLegacyTabs = false;
+	let collapsedGroups: Record<string, boolean> = {};
+	onMount(() => {
+		try { collapsedGroups = JSON.parse(localStorage.getItem('settingsCollapsedGroups') ?? '{}') ?? {}; } catch { collapsedGroups = {}; }
+		collapsedGroups = { ...collapsedGroups, [settingGroupKey(selectedTab)]: false };
+	});
+	$: groupIsOpen = (tabId: string) => $mobile || !!search.trim() || !collapsedGroups[settingGroupKey(tabId)];
+	const toggleGroup = (tabId: string) => {
+		const key = settingGroupKey(tabId);
+		collapsedGroups = { ...collapsedGroups, [key]: !collapsedGroups[key] };
+		localStorage.setItem('settingsCollapsedGroups', JSON.stringify(collapsedGroups));
+	};
+	let lastGroupSelection = '';
+	$: if (selectedTab && selectedTab !== lastGroupSelection) {
+		lastGroupSelection = selectedTab;
+		const key = settingGroupKey(selectedTab);
+		if (collapsedGroups[key]) collapsedGroups = { ...collapsedGroups, [key]: false };
+	}
 	// Open once when a legacy tab becomes selected, but leave it collapsible afterwards.
 	$: if (legacyAdminTabs.includes(selectedTab)) showLegacyTabs = true;
 	$: legacyTabsOpen = showLegacyTabs || search.trim() !== '';
@@ -209,7 +226,7 @@
 		[]
 	);
 	const settingGroupHeadingClass = (first: boolean) =>
-		`hidden md:block shrink-0 bao-settings-nav-group bao-settings-group-heading text-base-500 dark:text-base-400 px-2 ${
+		`hidden md:flex items-center justify-between gap-2 text-start shrink-0 bao-settings-nav-group bao-settings-group-heading text-base-500 dark:text-base-400 px-2 ${
 			first ? 'mt-0.5' : 'mt-2'
 		} mb-0.5`;
 
@@ -220,6 +237,8 @@
 			titleKey: 'settings.personal.general.title',
 			title: $i18n.t('settings.personal.general.title'),
 			searchKeys: [
+				...presentationGroups.map(group => group.label),
+				...presentationFields.map(field => field.label),
 				'settings.personal.general.themeColors.background',
 				'settings.personal.general.themeColors.text',
 				...($i18n.dir($i18n.language) === 'rtl'
@@ -710,7 +729,7 @@
 		personalUiSettings =
 			saved?.ui && typeof saved.ui === 'object' && !Array.isArray(saved.ui) ? saved.ui : {};
 		await settings.set(
-			mergeUiSettings($config?.ui?.default_interface_settings ?? {}, personalUiSettings)
+			mergeUiSettings($config?.ui?.default_interface_settings ?? {}, filterDisplayOverrides(personalUiSettings, $config?.ui?.default_interface_settings ?? {}))
 		);
 	};
 
@@ -921,11 +940,13 @@
 					<div role="tablist" aria-label={$i18n.t('Personal')} class="contents">
 						{#each listedPersonalSettings as tabId, index (tabId)}
 							{#if shouldShowSettingGroup(listedPersonalSettings, index)}
-								<span class={settingGroupHeadingClass(index === 0)}>
-									{settingGroupTitle(tabId)}
-								</span>
+								<button type="button" class={settingGroupHeadingClass(index === 0)} aria-expanded={groupIsOpen(tabId)} on:click={() => toggleGroup(tabId)}>
+									<span>{settingGroupTitle(tabId)}</span>
+									<ChevronRight className={`size-3 shrink-0 ${groupIsOpen(tabId) ? 'rotate-90' : ''}`} />
+								</button>
 							{/if}
 
+							{#if groupIsOpen(tabId)}
 							{#if tabId === 'general'}
 								<button
 									role="tab"
@@ -1057,6 +1078,7 @@
 									<span>{$i18n.t('settings.personal.about.title')}</span>
 								</button>
 							{/if}
+							{/if}
 						{/each}
 					</div>
 				{/if}
@@ -1069,25 +1091,24 @@
 					<div role="group" aria-label={$i18n.t('Admin')} class="contents">
 						{#each adminTabGroups as group, groupIndex (group.tabIds[0])}
 							{#if !group.legacy || groupIndex === 0 || settingGroupTitle(group.tabIds[0]) !== settingGroupTitle(adminTabGroups[groupIndex - 1].tabIds[0])}
-								<span
-									id="settings-admin-group-{groupIndex}"
-									class={settingGroupHeadingClass(groupIndex === 0)}
-								>
-									{settingGroupTitle(group.tabIds[0])}
-								</span>
+								<button type="button" id="settings-admin-group-{groupIndex}" class={settingGroupHeadingClass(groupIndex === 0)} aria-expanded={groupIsOpen(group.tabIds[0])} on:click={() => toggleGroup(group.tabIds[0])}>
+									<span>{settingGroupTitle(group.tabIds[0])}</span>
+									<ChevronRight className={`size-3 shrink-0 ${groupIsOpen(group.tabIds[0]) ? 'rotate-90' : ''}`} />
+								</button>
 							{/if}
 
+							{#if groupIsOpen(group.tabIds[0])}
 							{#if group.legacy}
 								<button
 									id="settings-admin-legacy"
 									type="button"
 									aria-expanded={legacyTabsOpen}
-									class="bao-settings-nav-item bao-settings-page-item md:w-full shrink-0 text-base-500 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors duration-75"
+									class="bao-settings-nav-item bao-settings-page-item justify-between md:w-full shrink-0 text-base-500 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors duration-75"
 									on:click={() => {
 										showLegacyTabs = !showLegacyTabs;
 									}}
 								>
-									<!-- Small chevron in an icon-sized slot, so the label lines up with the tabs. -->
+									<span>{$i18n.t('Legacy')}</span>
 									<span class="flex size-3.5 shrink-0 items-center justify-center">
 										<ChevronRight
 											className="size-2.5 transition-transform duration-75 {legacyTabsOpen
@@ -1096,7 +1117,6 @@
 											strokeWidth="2.5"
 										/>
 									</span>
-									<span>{$i18n.t('Legacy')}</span>
 								</button>
 							{/if}
 							{#if !group.legacy || legacyTabsOpen}
@@ -1131,6 +1151,7 @@
 										{/if}
 									{/each}
 								</div>
+							{/if}
 							{/if}
 						{/each}
 					</div>
@@ -1207,14 +1228,14 @@
 	<div class="flex-1 min-w-0 min-h-0 flex flex-col bao-settings-page-bound" class:bao-settings-page-bound-wide={wideDataTabs.includes(selectedTab)}>
 		<nav
 			aria-label={$i18n.t('Breadcrumb')}
-			class="shrink-0 flex items-center h-7 mt-2 px-4 md:px-5"
+			class="shrink-0 flex items-center h-7 mt-2 px-4 md:px-5 bao-page-header"
 		>
 			<ol class="flex items-center gap-1.5 min-w-0 text-[0.8125rem]">
 				<li class="shrink-0 text-base-600 dark:text-base-400">{$i18n.t('Settings')}</li>
 				<li class="flex shrink-0 text-base-400 dark:text-base-600" aria-hidden="true">
 					<ChevronRight className="size-3" strokeWidth="2" />
 				</li>
-				<li class="truncate text-base-900 dark:text-base-0" aria-current="page">
+				<li class="truncate text-base-900 dark:text-base-0 bao-page-heading" aria-current="page">
 					{availableSettings.find((tab) => tab.id === selectedTab)?.title ?? ''}
 				</li>
 			</ol>

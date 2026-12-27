@@ -16,7 +16,7 @@
 	import { normalizeAppFontFamily, setAppFontFamily, setTextScale } from '$lib/utils/text-scale';
 	import InterfaceSettingsSection from './InterfaceSettingsSection.svelte';
 	import PresentationSettings from './PresentationSettings.svelte';
-	import { normalizeWidescreenWidth } from '$lib/utils/presentation';
+	import { canCustomizeDisplay, presentationRecord, normalizeWidescreenWidth } from '$lib/utils/presentation';
 
 	import Minus from '$lib/components/icons/Minus.svelte';
 	import Plus from '$lib/components/icons/Plus.svelte';
@@ -34,6 +34,9 @@
 	$: currentSettings = (settingsValue ?? $settings ?? {}) as Record<string, any>;
 	$: externalSettings = settingsValue !== null;
 	$: defaultSettings = ($config?.ui?.default_interface_settings ?? {}) as Record<string, any>;
+	$: displayCustomization = externalSettings ? currentSettings.displayCustomization : defaultSettings.displayCustomization;
+	$: canShowDisplay = (key: string) => externalSettings || canCustomizeDisplay(displayCustomization, key);
+	const setDisplayAccess = (key: string, enabled: boolean) => saveSettings({ displayCustomization: { ...presentationRecord(displayCustomization), [key]: enabled } });
 	// Defaults apply to every user, so they follow what the instance offers.
 	$: hasMachine =
 		$config?.features?.enable_tool_servers &&
@@ -178,12 +181,16 @@
 			'showChatTitleInTab',
 			'showUpdateToast',
 			'textScale',
+			'widescreenMode',
+			'widescreenWidth',
+			'presentation',
+			'displayCustomization',
+			'backgroundImageUrl',
 			'userLocation'
 		],
 		chat: [
 			'autoFollowUps',
 			'autoTags',
-			'backgroundImageUrl',
 			'chatBubble',
 			'chatDirection',
 			'chatFadeStreamingText',
@@ -210,9 +217,7 @@
 			'stylizedPdfExport',
 			'temporaryChatByDefault',
 			'titleAutoGenerate',
-			'webSearch',
-			'widescreenMode',
-			'widescreenWidth'
+			'webSearch'
 		],
 		input: [
 			'ctrlEnterToSend',
@@ -552,19 +557,13 @@
 
 <!-- Embedded, the sections are collapsible rows stacked without gaps, like the model editor. -->
 <div class="flex flex-col {externalSettings ? '' : 'gap-2'}">
-	<PresentationSettings
-		admin={externalSettings}
-		ready={externalSettings || personalSettingsReady}
-		overrides={externalSettings ? settingsValue?.presentation : personalSettingsValue?.presentation}
-		administratorDefaults={defaultSettings.presentation}
-		savePresentation={(presentation) => saveSettings({ presentation })}
-	/>
 	<InterfaceSettingsSection
 		title={$i18n.t('settings.personal.interface.sections.ui.title')}
 		headingClass={firstSectionHeadingClass}
 		collapsible={externalSettings}
 		configured={configuredCount('ui', settingsValue)}
 	>
+		{#if canShowDisplay('textScale')}
 		<div>
 			<div class={settingRowClass}>
 				<label id="ui-scale-label" class={settingLabelClass} for="ui-scale-label-control">
@@ -597,6 +596,7 @@
 							<span>{textScale}x</span>
 						{/if}
 					</button>
+					{#if externalSettings}<Switch state={canCustomizeDisplay(displayCustomization, 'textScale')} ariaLabel={$i18n.t('Allow user customization') + ': ' + $i18n.t('UI Scale')} tooltip={$i18n.t('Allow user customization')} on:change={(event) => setDisplayAccess('textScale', event.detail)} />{/if}
 				</div>
 			</div>
 
@@ -653,7 +653,9 @@
 				{$i18n.t('Set a local zoom level for the app interface.')}
 			</p>
 		</div>
+		{/if}
 
+		{#if canShowDisplay('fontFamily')}
 		<div>
 			<div class={settingRowClass}>
 				<label id="font-family-label" class={settingLabelClass} for="font-family-label-control">
@@ -674,6 +676,7 @@
 								: $i18n.t('Custom')}
 						</span>
 					</button>
+					{#if externalSettings}<Switch state={canCustomizeDisplay(displayCustomization, 'fontFamily')} ariaLabel={$i18n.t('Allow user customization') + ': ' + $i18n.t('Font Family')} tooltip={$i18n.t('Allow user customization')} on:change={(event) => setDisplayAccess('fontFamily', event.detail)} />{/if}
 				</div>
 			</div>
 
@@ -695,7 +698,9 @@
 				{$i18n.t('settings.personal.interface.fontFamily.description')}
 			</p>
 		</div>
+		{/if}
 
+		{#if canShowDisplay('highContrastMode')}
 		<div>
 			<div class={settingRowClass}>
 				<label
@@ -716,13 +721,16 @@
 							saveSettings({ highContrastMode });
 						}}
 					/>
+					{#if externalSettings}<Switch state={canCustomizeDisplay(displayCustomization, 'highContrastMode')} ariaLabel={$i18n.t('Allow user customization') + ': ' + $i18n.t('Accessibility Mode')} tooltip={$i18n.t('Allow user customization')} on:change={(event) => setDisplayAccess('highContrastMode', event.detail)} />{/if}
 				</div>
 			</div>
 			<p class={settingDescriptionClass}>
 				{$i18n.t('settings.personal.interface.accessibilityMode.description')}
 			</p>
 		</div>
+		{/if}
 
+		{#if canShowDisplay('showChatTitleInTab')}
 		<div>
 			<div class={settingRowClass}>
 				<label
@@ -743,12 +751,111 @@
 							saveSettings({ showChatTitleInTab });
 						}}
 					/>
+					{#if externalSettings}<Switch state={canCustomizeDisplay(displayCustomization, 'showChatTitleInTab')} ariaLabel={$i18n.t('Allow user customization') + ': ' + $i18n.t('Display Chat Title in Tab')} tooltip={$i18n.t('Allow user customization')} on:change={(event) => setDisplayAccess('showChatTitleInTab', event.detail)} />{/if}
 				</div>
 			</div>
 			<p class={settingDescriptionClass}>
 				{$i18n.t('settings.personal.interface.displayChatTitleInTab.description')}
 			</p>
 		</div>
+		{/if}
+
+		{#if $visibleControls['settings.widescreen']}
+			{#if canShowDisplay('widescreenMode')}
+			<div>
+				<div class={settingRowClass}>
+					<label
+						id="widescreen-mode-label"
+						class={settingLabelClass}
+						for="widescreen-mode-label-control"
+					>
+						{$i18n.t('settings.personal.interface.widescreenMode.label')}
+					</label>
+
+					<div class={settingControlClass}>
+						<Switch
+							ariaLabelledbyId="widescreen-mode-label"
+							tooltip={true}
+							bind:state={widescreenMode}
+							inherited={isDefaultSetting('widescreenMode')}
+							on:change={() => {
+								saveSettings({ widescreenMode });
+							}}
+						/>
+						{#if externalSettings}<Switch state={canCustomizeDisplay(displayCustomization, 'widescreenMode')} ariaLabel={$i18n.t('Allow user customization') + ': ' + $i18n.t('Widescreen Mode')} tooltip={$i18n.t('Allow user customization')} on:change={(event) => setDisplayAccess('widescreenMode', event.detail)} />{/if}
+					</div>
+				</div>
+				<p class={settingDescriptionClass}>
+					{$i18n.t('Control the width of every page, including chat, workspace and settings, without changing the left navigation pane.')}
+				</p>
+			</div>
+			{/if}
+				{#if (widescreenMode || externalSettings) && canShowDisplay('widescreenWidth')}
+					<div class:bao-nested={canShowDisplay('widescreenMode')}>
+						<div class={settingRowClass}>
+							<label class={settingLabelClass} for="widescreen-width-slider">{$i18n.t('Widescreen width')}</label>
+							<div class={settingControlClass}>
+								<div class="flex items-center gap-2">
+									<input id="widescreen-width-slider" type="range" min="25" max="100" step="1" bind:value={widescreenWidth}
+										on:change={() => saveSettings({ widescreenWidth })} />
+									<span class="text-xs tabular-nums">{widescreenWidth}%</span>
+									{#if externalSettings}<Switch state={canCustomizeDisplay(displayCustomization, 'widescreenWidth')} ariaLabel={$i18n.t('Allow user customization') + ': ' + $i18n.t('Widescreen width')} tooltip={$i18n.t('Allow user customization')} on:change={(event) => setDisplayAccess('widescreenWidth', event.detail)} />{/if}
+								</div>
+							</div>
+						</div>
+						<p class={settingDescriptionClass}>{$i18n.t('Maximum page width as a percentage of the space available beside navigation. Smaller windows retain the normal readable width.')}</p>
+					</div>
+				{/if}
+		{/if}
+
+		{#if canShowDisplay('backgroundImageUrl')}
+		<div>
+			<div class={settingRowClass}>
+				<label
+					id="chat-background-label"
+					class={settingLabelClass}
+					for="chat-background-label-control"
+				>
+					{$i18n.t('settings.personal.interface.chatBackgroundImage.label')}
+				</label>
+
+				<div class={settingControlClass}>
+				<button
+					id="chat-background-label-control"
+					aria-labelledby="chat-background-label background-image-url-state"
+					class={actionButtonClass}
+					on:click={() => {
+						if (backgroundImageUrl !== null) {
+							backgroundImageUrl = null;
+							saveSettings({ backgroundImageUrl });
+						} else {
+							filesInputElement?.click();
+						}
+					}}
+					type="button"
+				>
+					<span id="background-image-url-state"
+						>{backgroundImageUrl !== null ? $i18n.t('Reset') : $i18n.t('Upload')}</span
+					>
+				</button>
+					{#if externalSettings}<Switch state={canCustomizeDisplay(displayCustomization, 'backgroundImageUrl')} ariaLabel={$i18n.t('Allow user customization') + ': ' + $i18n.t('Chat Background Image')} tooltip={$i18n.t('Allow user customization')} on:change={(event) => setDisplayAccess('backgroundImageUrl', event.detail)} />{/if}
+				</div>
+			</div>
+			<p class={settingDescriptionClass}>
+				{$i18n.t('settings.personal.interface.chatBackgroundImage.description')}
+			</p>
+		</div>
+		{/if}
+
+	<PresentationSettings
+		admin={externalSettings}
+		ready={externalSettings || personalSettingsReady}
+		overrides={externalSettings ? settingsValue?.presentation : personalSettingsValue?.presentation}
+		administratorDefaults={defaultSettings.presentation}
+		customization={displayCustomization}
+		saveCustomization={(displayCustomization) => saveSettings({ displayCustomization })}
+		savePresentation={(presentation) => saveSettings({ presentation })}
+	/>
 
 		{#if $visibleControls['settings.user_location']}
 			<div>
@@ -983,39 +1090,6 @@
 			</p>
 		</div>
 
-		<div>
-			<div class={settingRowClass}>
-				<label
-					id="chat-background-label"
-					class={settingLabelClass}
-					for="chat-background-label-control"
-				>
-					{$i18n.t('settings.personal.interface.chatBackgroundImage.label')}
-				</label>
-
-				<button
-					id="chat-background-label-control"
-					aria-labelledby="chat-background-label background-image-url-state"
-					class={actionButtonClass}
-					on:click={() => {
-						if (backgroundImageUrl !== null) {
-							backgroundImageUrl = null;
-							saveSettings({ backgroundImageUrl });
-						} else {
-							filesInputElement?.click();
-						}
-					}}
-					type="button"
-				>
-					<span id="background-image-url-state"
-						>{backgroundImageUrl !== null ? $i18n.t('Reset') : $i18n.t('Upload')}</span
-					>
-				</button>
-			</div>
-			<p class={settingDescriptionClass}>
-				{$i18n.t('settings.personal.interface.chatBackgroundImage.description')}
-			</p>
-		</div>
 
 		{#if $visibleControls['settings.chat_bubble']}
 			<div>
@@ -1077,49 +1151,6 @@
 			</div>
 		{/if}
 
-		{#if $visibleControls['settings.widescreen']}
-			<div>
-				<div class={settingRowClass}>
-					<label
-						id="widescreen-mode-label"
-						class={settingLabelClass}
-						for="widescreen-mode-label-control"
-					>
-						{$i18n.t('settings.personal.interface.widescreenMode.label')}
-					</label>
-
-					<div class={settingControlClass}>
-						<Switch
-							ariaLabelledbyId="widescreen-mode-label"
-							tooltip={true}
-							bind:state={widescreenMode}
-							inherited={isDefaultSetting('widescreenMode')}
-							on:change={() => {
-								saveSettings({ widescreenMode });
-							}}
-						/>
-					</div>
-				</div>
-				<p class={settingDescriptionClass}>
-					{$i18n.t('Control the width of every page, including chat, workspace and settings, without changing the left navigation pane.')}
-				</p>
-				{#if widescreenMode}
-					<div class="bao-setting-children">
-						<div class={settingRowClass}>
-							<label class={settingLabelClass} for="widescreen-width-slider">{$i18n.t('Widescreen width')}</label>
-							<div class={settingControlClass}>
-								<div class="flex items-center gap-2">
-									<input id="widescreen-width-slider" type="range" min="25" max="100" step="1" bind:value={widescreenWidth}
-										on:change={() => saveSettings({ widescreenWidth })} />
-									<span class="text-xs tabular-nums">{widescreenWidth}%</span>
-								</div>
-							</div>
-						</div>
-						<p class={settingDescriptionClass}>{$i18n.t('Maximum page width as a percentage of the space available beside navigation. Smaller windows retain the normal readable width.')}</p>
-					</div>
-				{/if}
-			</div>
-		{/if}
 
 		{#if canUseTemporaryChats({ user: $user, config: $config })}
 			<div>

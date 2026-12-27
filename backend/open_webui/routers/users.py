@@ -82,6 +82,35 @@ def merge_user_ui_settings(defaults: dict, settings: dict) -> dict:
     return merged
 
 
+# Display defaults are administrative policy, not editable user preferences.
+_DEFAULT_DISPLAY_CUSTOMIZATION = frozenset({
+    'textScale', 'fontFamily', 'highContrastMode', 'showChatTitleInTab', 'widescreenMode', 'widescreenWidth',
+    'backgroundImageUrl', 'presentation.reading-font-size', 'presentation.reading-line-height',
+    'presentation.paragraph-first-line',
+})
+
+
+def filter_display_overrides(settings: dict, defaults: dict) -> dict:
+    policy = defaults.get('displayCustomization')
+    policy = policy if isinstance(policy, dict) else {}
+
+    def allowed(key: str) -> bool:
+        value = policy.get(key)
+        return value if isinstance(value, bool) else key in _DEFAULT_DISPLAY_CUSTOMIZATION
+
+    filtered = dict(settings)
+    filtered.pop('displayCustomization', None)
+    for key in _DEFAULT_DISPLAY_CUSTOMIZATION:
+        if not key.startswith('presentation.') and not allowed(key):
+            filtered.pop(key, None)
+    presentation = filtered.get('presentation')
+    if isinstance(presentation, dict):
+        filtered['presentation'] = {
+            key: value for key, value in presentation.items() if allowed('presentation.' + key)
+        }
+    return filtered
+
+
 # Get Users
 
 
@@ -524,12 +553,15 @@ async def get_user_settings_by_session_user(
         return user.settings
 
     default_interface_settings = await Config.get('ui.default_interface_settings')
-    if not isinstance(default_interface_settings, dict) or not default_interface_settings:
+    default_interface_settings = default_interface_settings if isinstance(default_interface_settings, dict) else {}
+    if not user.settings and not default_interface_settings:
         return user.settings
 
     user_settings = user.settings.model_dump() if isinstance(user.settings, UserSettings) else dict(user.settings or {})
     ui_settings = user_settings.get('ui') if isinstance(user_settings.get('ui'), dict) else {}
-    user_settings['ui'] = merge_user_ui_settings(default_interface_settings, ui_settings)
+    user_settings['ui'] = merge_user_ui_settings(
+        default_interface_settings, filter_display_overrides(ui_settings, default_interface_settings)
+    )
 
     return UserSettings.model_validate(user_settings)
 
@@ -548,6 +580,7 @@ async def update_user_settings_by_session_user(
     ui_settings = updated_user_settings.get('ui')
 
     if isinstance(ui_settings, dict):
+        ui_settings.pop('displayCustomization', None)
         if user.role != 'admin' and not await has_permission(
             user.id, 'settings.interface', await Config.get('user.permissions'), db=db
         ):

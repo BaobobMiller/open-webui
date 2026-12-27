@@ -2164,3 +2164,96 @@ a:any-link:not(:where([role='button'], [role='tab'], [role='menuitem'], [data-ba
 	.bao-version-row { flex-wrap: wrap; }
 	.bao-version-action { max-inline-size: 100%; white-space: normal; }
 }
+
+/* Each setting has a label cell, a description cell, and a control cell spanning both.
+ * Content determines height. Extra height stays below the description, not above it. */
+.bao-setting-section, .bao-setting-item-list { container-type: inline-size; }
+:where(.bao-setting-item, div):has(> .bao-setting-item-row):has(> .bao-setting-description) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) fit-content(55%);
+	grid-template-rows: auto 1fr;
+	column-gap: var(--bao-setting-row-gap);
+	row-gap: var(--bao-description-gap);
+	align-items: start;
+	min-inline-size: 0;
+}
+:where(.bao-setting-item, div):has(> .bao-setting-item-row):has(> .bao-setting-description) > .bao-setting-item-row {
+	display: contents;
+}
+:where(.bao-setting-item, div):has(> .bao-setting-item-row):has(> .bao-setting-description) > .bao-setting-item-row > .bao-setting-label {
+	grid-column: 1;
+	grid-row: 1;
+	align-self: start;
+}
+:where(.bao-setting-item, div):has(> .bao-setting-item-row):has(> .bao-setting-description) > .bao-setting-item-row > :not(.bao-setting-label) {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	justify-self: end;
+	align-self: start;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	flex-wrap: wrap;
+}
+:where(.bao-setting-item, div):has(> .bao-setting-item-row):has(> .bao-setting-description) > .bao-setting-description {
+	grid-column: 1;
+	grid-row: 2;
+	align-self: start;
+	margin-block-start: 0;
+}
+:where(.bao-setting-item, div):has(> .bao-setting-item-row):has(> .bao-setting-description) > :not(.bao-setting-item-row, .bao-setting-description) {
+	grid-column: 1 / -1;
+}
+@container (max-width: 26rem) {
+	:where(.bao-setting-item, div):has(> .bao-setting-item-row):has(> .bao-setting-description) {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto auto auto;
+	}
+	:where(.bao-setting-item, div):has(> .bao-setting-item-row):has(> .bao-setting-description) > .bao-setting-item-row > :not(.bao-setting-label) {
+		grid-column: 1;
+		grid-row: 3;
+	}
+}
+:root {
+	--bao-default-page-heading-size: 0.8125rem;
+	--bao-page-heading-size: var(--bao-default-page-heading-size);
+	--bao-default-page-heading-weight: 400;
+	--bao-page-heading-weight: var(--bao-default-page-heading-weight);
+	--bao-default-setting-heading-line-height: 1.5;
+	--bao-setting-heading-line-height: var(--bao-default-setting-heading-line-height);
+	--bao-default-setting-label-line-height: 1.5;
+	--bao-setting-label-line-height: var(--bao-default-setting-label-line-height);
+	--bao-default-setting-label-weight: 400;
+	--bao-setting-label-weight: var(--bao-default-setting-label-weight);
+	--bao-default-setting-description-line-height: 1.5;
+	--bao-setting-description-line-height: var(--bao-default-setting-description-line-height);
+}
+.bao-page-heading { font-size: var(--bao-page-heading-size); font-weight: var(--bao-page-heading-weight); color: var(--bao-page-heading-color, var(--color-base-900)); }
+.bao-setting-section-heading, .bao-setting-heading-label { line-height: var(--bao-setting-heading-line-height); color: var(--bao-setting-heading-color, var(--color-base-900)); }
+.bao-setting-label { line-height: var(--bao-setting-label-line-height); font-weight: var(--bao-setting-label-weight); color: var(--bao-setting-label-color, var(--color-base-800)); }
+.bao-setting-description { line-height: var(--bao-setting-description-line-height); color: var(--bao-setting-description-color, var(--color-base-500)); }
+.bao-setting-input, .bao-setting-select { color: var(--bao-setting-control-color, inherit); }
+.bao-settings-page-item, .bao-settings-nav-group { color: var(--bao-navigation-text-color, inherit); }
+.bao-reading-text { color: var(--bao-reading-text-color, inherit); }
+.dark .bao-page-heading { color: var(--bao-page-heading-color, var(--color-base-100)); }
+.dark .bao-setting-section-heading, .dark .bao-setting-heading-label { color: var(--bao-setting-heading-color, var(--color-base-100)); }
+.dark .bao-setting-label { color: var(--bao-setting-label-color, var(--color-base-200)); }
+.dark .bao-setting-description { color: var(--bao-setting-description-color, var(--color-base-400)); }
+.bao-display-subheading { display:flex; align-items:center; justify-content:space-between; gap:var(--bao-setting-row-gap); width:100%; text-align:start; }
+.bao-display-control { display:flex; align-items:center; flex-wrap:wrap; gap:var(--bao-setting-row-gap); justify-content:end; }
+
+:root {
+	--bao-default-page-header-padding: 0rem;
+	--bao-page-header-padding: var(--bao-default-page-header-padding);
+	--bao-default-page-action-bar-padding: 0.75rem;
+	--bao-page-action-bar-padding: var(--bao-default-page-action-bar-padding);
+	--bao-default-page-action-bar-font-size: 0.75rem;
+	--bao-page-action-bar-font-size: var(--bao-default-page-action-bar-font-size);
+	--bao-default-setting-description-weight: 400;
+	--bao-setting-description-weight: var(--bao-default-setting-description-weight);
+}
+.bao-page-header { background-color: var(--bao-page-header-background, transparent); padding-block: var(--bao-page-header-padding); min-height: fit-content; }
+.bao-page-heading { font-family: var(--bao-page-heading-font-family, inherit); }
+.bao-setting-section-heading, .bao-setting-heading-label { font-family: var(--bao-setting-heading-font-family, inherit); }
+.bao-setting-label { font-family: var(--bao-setting-label-font-family, inherit); }
+.bao-setting-description { font-family: var(--bao-setting-description-font-family, inherit); font-weight: var(--bao-setting-description-weight); }
+.bao-page-action-bar { background-color: var(--bao-page-action-bar-background, transparent); color: var(--bao-page-action-bar-color, inherit); padding-block-start: var(--bao-page-action-bar-padding); font-size: var(--bao-page-action-bar-font-size); font-family: var(--bao-page-action-bar-font-family, inherit); }

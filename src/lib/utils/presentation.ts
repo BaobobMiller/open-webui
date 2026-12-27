@@ -5,12 +5,14 @@ export type PresentationValues = Record<string, PresentationValue>;
 export type PresentationField = {
 	key: string;
 	label: string;
-} & ({ unit: string; min: number; max: number; step: number; options?: never } |
-	{ options: string[]; unit?: never; min?: never; max?: never; step?: never });
+} & ({ unit: string; min: number; max: number; step: number; options?: never; color?: never; font?: never } |
+	{ options: string[]; unit?: never; min?: never; max?: never; step?: never; color?: never; font?: never } |
+	{ color: true; options?: never; unit?: never; min?: never; max?: never; step?: never; font?: never } |
+	{ font: true; color?: never; options?: never; unit?: never; min?: never; max?: never; step?: never });
 
 export const presentationGroups: { label: string; fields: PresentationField[] }[] = [
 	{
-		"label": "Text and indentation",
+		"label": "Page Content",
 		"fields": [
 			{
 				"key": "nesting-indent",
@@ -37,21 +39,106 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"step": 0.125
 			},
 			{
-				"key": "setting-font-size",
-				"label": "Settings text size",
+				"key": "settings-page-font-size",
+				"label": "Settings page base text size",
 				"unit": "rem",
 				"min": 0.65,
 				"max": 1.5,
-				"step": 0.025
+				"step": 0.0125
 			},
 			{
-				"key": "setting-description-size",
-				"label": "Description text size",
+				"key": "settings-caption-size",
+				"label": "Settings small caption text size",
 				"unit": "rem",
-				"min": 0.6,
+				"min": 0.5,
 				"max": 1.25,
-				"step": 0.025
+				"step": 0.0125
+			}
+		]
+	},
+	{
+		"label": "Settings Page Header",
+		"fields": [
+			{
+				"key": "page-heading-color",
+				"label": "Text Color",
+				"color": true
 			},
+			{
+				"key": "page-heading-size",
+				"label": "Text Size",
+				"min": 0.65,
+				"max": 1.75,
+				"step": 0.025,
+				"unit": "rem"
+			},
+			{
+				"key": "page-heading-weight",
+				"label": "Font Weight",
+				"min": 300,
+				"max": 800,
+				"step": 50,
+				"unit": ""
+			},
+			{
+				"key": "page-heading-font-family",
+				"label": "Font Family",
+				"font": true
+			},
+			{
+				"key": "page-header-background",
+				"label": "Background Color",
+				"color": true
+			},
+			{
+				"key": "page-header-padding",
+				"label": "Vertical Padding",
+				"min": 0,
+				"max": 1,
+				"step": 0.025,
+				"unit": "rem"
+			}
+		]
+	},
+	{
+		"label": "Settings Page Footer / Action Bar",
+		"fields": [
+			{
+				"key": "page-action-bar-background",
+				"label": "Background Color",
+				"color": true
+			},
+			{
+				"key": "page-action-bar-color",
+				"label": "Text Color",
+				"color": true
+			},
+			{
+				"key": "page-action-bar-padding",
+				"label": "Vertical Padding",
+				"min": 0,
+				"max": 2,
+				"step": 0.125,
+				"unit": "rem"
+			},
+			{
+				"key": "page-action-bar-font-size",
+				"label": "Font Size",
+				"min": 0.65,
+				"max": 1.5,
+				"step": 0.025,
+				"unit": "rem"
+			},
+			{
+				"key": "page-action-bar-font-family",
+				"label": "Font Family",
+				"font": true
+			}
+		]
+	},
+	{
+		"label": "Section Headings",
+		"fields": [
 			{
 				"key": "setting-heading-size",
 				"label": "Heading text size",
@@ -83,19 +170,69 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"min": 0,
 				"max": 0.5,
 				"step": 0.025
+			},
+			{
+				"key": "setting-heading-gap",
+				"label": "Heading spacing",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "setting-section-gap",
+				"label": "Section spacing",
+				"unit": "rem",
+				"min": 0,
+				"max": 4,
+				"step": 0.125
+			},
+			{
+				"key": "setting-compact-heading-gap",
+				"label": "Compact heading spacing",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "setting-compact-section-gap",
+				"label": "Compact section spacing",
+				"unit": "rem",
+				"min": 0,
+				"max": 4,
+				"step": 0.125
+			},
+			{
+				"key": "setting-heading-color",
+				"label": "Text Color",
+				"color": true
+			},
+			{
+				"key": "setting-heading-line-height",
+				"label": "Line Height",
+				"min": 1,
+				"max": 2.5,
+				"step": 0.05,
+				"unit": ""
+			},
+			{
+				"key": "setting-heading-font-family",
+				"label": "Font Family",
+				"font": true
 			}
 		]
 	},
 	{
-		"label": "Settings spacing",
+		"label": "Setting Labels",
 		"fields": [
 			{
-				"key": "description-gap",
-				"label": "Description spacing",
+				"key": "setting-font-size",
+				"label": "Settings text size",
 				"unit": "rem",
-				"min": 0,
-				"max": 1,
-				"step": 0.125
+				"min": 0.65,
+				"max": 1.5,
+				"step": 0.025
 			},
 			{
 				"key": "sibling-gap",
@@ -122,41 +259,82 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"step": 0.125
 			},
 			{
-				"key": "setting-section-gap",
-				"label": "Section spacing",
-				"unit": "rem",
-				"min": 0,
-				"max": 4,
-				"step": 0.125
+				"key": "setting-label-color",
+				"label": "Text Color",
+				"color": true
 			},
 			{
-				"key": "setting-heading-gap",
-				"label": "Heading spacing",
-				"unit": "rem",
-				"min": 0,
-				"max": 2,
-				"step": 0.125
+				"key": "setting-label-line-height",
+				"label": "Line Height",
+				"min": 1,
+				"max": 2.5,
+				"step": 0.05,
+				"unit": ""
 			},
 			{
-				"key": "setting-compact-heading-gap",
-				"label": "Compact heading spacing",
-				"unit": "rem",
-				"min": 0,
-				"max": 2,
-				"step": 0.125
+				"key": "setting-label-weight",
+				"label": "Font Weight",
+				"min": 300,
+				"max": 800,
+				"step": 50,
+				"unit": ""
 			},
 			{
-				"key": "setting-compact-section-gap",
-				"label": "Compact section spacing",
-				"unit": "rem",
-				"min": 0,
-				"max": 4,
-				"step": 0.125
+				"key": "setting-label-font-family",
+				"label": "Font Family",
+				"font": true
 			}
 		]
 	},
 	{
-		"label": "Controls and expandable sections",
+		"label": "Setting Descriptions",
+		"fields": [
+			{
+				"key": "setting-description-size",
+				"label": "Description text size",
+				"unit": "rem",
+				"min": 0.6,
+				"max": 1.25,
+				"step": 0.025
+			},
+			{
+				"key": "description-gap",
+				"label": "Description spacing",
+				"unit": "rem",
+				"min": 0,
+				"max": 1,
+				"step": 0.125
+			},
+			{
+				"key": "setting-description-color",
+				"label": "Text Color",
+				"color": true
+			},
+			{
+				"key": "setting-description-line-height",
+				"label": "Line Height",
+				"min": 1,
+				"max": 2.5,
+				"step": 0.05,
+				"unit": ""
+			},
+			{
+				"key": "setting-description-font-family",
+				"label": "Font Family",
+				"font": true
+			},
+			{
+				"key": "setting-description-weight",
+				"label": "Font Weight",
+				"min": 300,
+				"max": 800,
+				"step": 50,
+				"unit": ""
+			}
+		]
+	},
+	{
+		"label": "Setting Controls",
 		"fields": [
 			{
 				"key": "setting-control-radius",
@@ -174,6 +352,32 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"max": 1.5,
 				"step": 0.125
 			},
+			{
+				"key": "setting-select-padding-end",
+				"label": "Select arrow space",
+				"unit": "rem",
+				"min": 1,
+				"max": 3,
+				"step": 0.125
+			},
+			{
+				"key": "setting-select-padding-start",
+				"label": "Select start padding",
+				"unit": "rem",
+				"min": 0,
+				"max": 1.5,
+				"step": 0.125
+			},
+			{
+				"key": "setting-control-color",
+				"label": "Text Color",
+				"color": true
+			}
+		]
+	},
+	{
+		"label": "Expandable Sections",
+		"fields": [
 			{
 				"key": "setting-disclosure-radius",
 				"label": "Expandable row corner radius",
@@ -213,22 +417,80 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"min": 0,
 				"max": 1.5,
 				"step": 0.125
+			}
+		]
+	},
+	{
+		"label": "Navigation Pane",
+		"fields": [
+			{
+				"key": "navigation-font-size",
+				"label": "Sidebar text size",
+				"unit": "rem",
+				"min": 0.65,
+				"max": 1.3,
+				"step": 0.0125
 			},
 			{
-				"key": "setting-select-padding-end",
-				"label": "Select arrow space",
+				"key": "navigation-row-height",
+				"label": "Sidebar navigation row height",
 				"unit": "rem",
-				"min": 1,
+				"min": 1.5,
+				"max": 4,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-chat-row-height",
+				"label": "Conversation list row height",
+				"unit": "rem",
+				"min": 1.5,
+				"max": 4,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-section-height",
+				"label": "Sidebar section heading height",
+				"unit": "rem",
+				"min": 1.25,
 				"max": 3,
 				"step": 0.125
 			},
 			{
-				"key": "setting-select-padding-start",
-				"label": "Select start padding",
+				"key": "navigation-padding-inline",
+				"label": "Navigation horizontal padding",
+				"unit": "rem",
+				"min": 0.25,
+				"max": 1.5,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-radius",
+				"label": "Navigation corner radius",
 				"unit": "rem",
 				"min": 0,
 				"max": 1.5,
 				"step": 0.125
+			},
+			{
+				"key": "navigation-section-gap",
+				"label": "Sidebar section spacing",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-primary-gap",
+				"label": "Space below primary navigation",
+				"unit": "rem",
+				"min": 0,
+				"max": 3,
+				"step": 0.125
+			},
+			{
+				"key": "navigation-text-color",
+				"label": "Text Color",
+				"color": true
 			}
 		]
 	},
@@ -306,80 +568,43 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"min": 42,
 				"max": 160,
 				"step": 1
-			}
-		]
-	},
-	{
-		"label": "Navigation",
-		"fields": [
-			{
-				"key": "navigation-font-size",
-				"label": "Sidebar text size",
-				"unit": "rem",
-				"min": 0.65,
-				"max": 1.3,
-				"step": 0.0125
 			},
 			{
-				"key": "navigation-row-height",
-				"label": "Sidebar navigation row height",
+				"key": "modal-confirm-width",
+				"label": "Confirmation dialog width",
 				"unit": "rem",
-				"min": 1.5,
-				"max": 4,
-				"step": 0.125
+				"min": 16,
+				"max": 60,
+				"step": 1
 			},
 			{
-				"key": "navigation-chat-row-height",
-				"label": "Conversation list row height",
+				"key": "modal-content-padding",
+				"label": "Dialog horizontal content padding",
 				"unit": "rem",
-				"min": 1.5,
-				"max": 4,
-				"step": 0.125
-			},
-			{
-				"key": "navigation-section-height",
-				"label": "Sidebar section heading height",
-				"unit": "rem",
-				"min": 1.25,
+				"min": 0.25,
 				"max": 3,
 				"step": 0.125
 			},
 			{
-				"key": "navigation-padding-inline",
-				"label": "Navigation horizontal padding",
+				"key": "modal-header-padding",
+				"label": "Dialog header top padding",
 				"unit": "rem",
 				"min": 0.25,
-				"max": 1.5,
-				"step": 0.125
-			},
-			{
-				"key": "navigation-radius",
-				"label": "Navigation corner radius",
-				"unit": "rem",
-				"min": 0,
-				"max": 1.5,
-				"step": 0.125
-			},
-			{
-				"key": "navigation-section-gap",
-				"label": "Sidebar section spacing",
-				"unit": "rem",
-				"min": 0,
 				"max": 2,
 				"step": 0.125
 			},
 			{
-				"key": "navigation-primary-gap",
-				"label": "Space below primary navigation",
+				"key": "modal-body-padding",
+				"label": "Dialog body bottom padding",
 				"unit": "rem",
-				"min": 0,
-				"max": 3,
+				"min": 0.25,
+				"max": 2,
 				"step": 0.125
 			}
 		]
 	},
 	{
-		"label": "Conversation and composer",
+		"label": "Conversation",
 		"fields": [
 			{
 				"key": "conversation-width",
@@ -414,14 +639,6 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"step": 0.125
 			},
 			{
-				"key": "composer-paragraph-gap",
-				"label": "Composer paragraph spacing",
-				"unit": "rem",
-				"min": 0,
-				"max": 2,
-				"step": 0.125
-			},
-			{
 				"key": "conversation-message-gap",
 				"label": "Space between messages",
 				"unit": "rem",
@@ -437,6 +654,16 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"max": 2,
 				"step": 0.125
 			},
+			{
+				"key": "reading-text-color",
+				"label": "Text Color",
+				"color": true
+			}
+		]
+	},
+	{
+		"label": "Message Bubbles",
+		"fields": [
 			{
 				"key": "conversation-bubble-radius",
 				"label": "Message bubble corner radius",
@@ -460,6 +687,19 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"min": 0,
 				"max": 2,
 				"step": 0.125
+			}
+		]
+	},
+	{
+		"label": "Composer",
+		"fields": [
+			{
+				"key": "composer-paragraph-gap",
+				"label": "Composer paragraph spacing",
+				"unit": "rem",
+				"min": 0,
+				"max": 2,
+				"step": 0.125
 			},
 			{
 				"key": "composer-radius",
@@ -468,11 +708,19 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"min": 0,
 				"max": 3,
 				"step": 0.125
+			},
+			{
+				"key": "editor-button-padding",
+				"label": "Editor button horizontal padding",
+				"unit": "rem",
+				"min": 0.25,
+				"max": 2,
+				"step": 0.125
 			}
 		]
 	},
 	{
-		"label": "Workspace collections",
+		"label": "Workspace Collections",
 		"fields": [
 			{
 				"key": "workspace-toolbar-height",
@@ -565,7 +813,7 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 		]
 	},
 	{
-		"label": "Menus and dialog content",
+		"label": "Menus",
 		"fields": [
 			{
 				"key": "menu-item-height",
@@ -614,67 +862,6 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 				"min": 0,
 				"max": 1,
 				"step": 0.125
-			},
-			{
-				"key": "modal-confirm-width",
-				"label": "Confirmation dialog width",
-				"unit": "rem",
-				"min": 16,
-				"max": 60,
-				"step": 1
-			},
-			{
-				"key": "modal-content-padding",
-				"label": "Dialog horizontal content padding",
-				"unit": "rem",
-				"min": 0.25,
-				"max": 3,
-				"step": 0.125
-			},
-			{
-				"key": "modal-header-padding",
-				"label": "Dialog header top padding",
-				"unit": "rem",
-				"min": 0.25,
-				"max": 2,
-				"step": 0.125
-			},
-			{
-				"key": "modal-body-padding",
-				"label": "Dialog body bottom padding",
-				"unit": "rem",
-				"min": 0.25,
-				"max": 2,
-				"step": 0.125
-			},
-			{
-				"key": "editor-button-padding",
-				"label": "Editor button horizontal padding",
-				"unit": "rem",
-				"min": 0.25,
-				"max": 2,
-				"step": 0.125
-			}
-		]
-	},
-	{
-		"label": "Settings pages",
-		"fields": [
-			{
-				"key": "settings-page-font-size",
-				"label": "Settings page base text size",
-				"unit": "rem",
-				"min": 0.65,
-				"max": 1.5,
-				"step": 0.0125
-			},
-			{
-				"key": "settings-caption-size",
-				"label": "Settings small caption text size",
-				"unit": "rem",
-				"min": 0.5,
-				"max": 1.25,
-				"step": 0.0125
 			}
 		]
 	}
@@ -688,7 +875,11 @@ export const presentationRecord = (value: unknown): Record<string, unknown> =>
 		: {};
 
 export const isPresentationValue = (field: PresentationField, value: unknown): value is PresentationValue =>
-	field.options
+	field.font
+		? typeof value === 'string' && (value === 'automatic' || /^[\p{L}\p{N} ,'"-]{1,120}$/u.test(value))
+		: field.color
+		? typeof value === 'string' && (value === 'automatic' || /^#[0-9a-f]{6}$/i.test(value))
+		: field.options
 		? typeof value === 'string' && field.options.includes(value)
 		: typeof value === 'number' && Number.isFinite(value) && value >= field.min && value <= field.max;
 
@@ -698,7 +889,7 @@ export const readPresentationDefaults = (): PresentationValues => {
 	return Object.fromEntries(
 		presentationFields.flatMap((field) => {
 			const cssValue = styles.getPropertyValue(`--bao-default-${field.key}`).trim();
-			const value = field.options ? cssValue : Number.parseFloat(cssValue);
+			const value = field.color || field.font ? 'automatic' : field.options ? cssValue : Number.parseFloat(cssValue);
 			return isPresentationValue(field, value) ? [[field.key, value]] : [];
 		})
 	);
@@ -710,8 +901,8 @@ export const applyPresentation = (preferences: unknown) => {
 	for (const field of presentationFields) {
 		const property = `--bao-${field.key}`;
 		const value = values[field.key];
-		if (isPresentationValue(field, value)) {
-			document.documentElement.style.setProperty(property, field.options ? String(value) : `${value}${field.unit}`);
+		if (isPresentationValue(field, value) && !((field.color || field.font) && value === 'automatic')) {
+			document.documentElement.style.setProperty(property, field.options || field.color || field.font ? String(value) : `${value}${field.unit}`);
 		} else {
 			document.documentElement.style.removeProperty(property);
 		}
@@ -726,4 +917,26 @@ export const applyWidescreenWidth = (value: unknown, enabled: boolean) => {
 	if (typeof document === 'undefined') return;
 	document.documentElement.style.setProperty('--bao-widescreen-width', `${normalizeWidescreenWidth(value)}%`);
 	document.documentElement.classList.toggle('bao-widescreen-enabled', enabled);
+};
+
+/** Admin-controlled exposure of each Display setting. Ordinary preferences retain their old availability. */
+export const defaultDisplayCustomization = new Set([
+	'textScale', 'fontFamily', 'highContrastMode', 'showChatTitleInTab', 'widescreenMode', 'widescreenWidth', 'backgroundImageUrl',
+	'presentation.reading-font-size', 'presentation.reading-line-height', 'presentation.paragraph-first-line'
+]);
+export const canCustomizeDisplay = (policy: unknown, key: string): boolean => {
+	const value = presentationRecord(policy)[key];
+	return typeof value === 'boolean' ? value : defaultDisplayCustomization.has(key);
+};
+export const filterDisplayOverrides = (settings: Record<string, any>, defaults: Record<string, any>) => {
+	const next = { ...settings };
+	const policy = defaults.displayCustomization;
+	delete next.displayCustomization;
+	for (const key of defaultDisplayCustomization) {
+		if (!key.startsWith('presentation.') && !canCustomizeDisplay(policy, key)) delete next[key];
+	}
+	if (next.presentation && typeof next.presentation === 'object') {
+		next.presentation = Object.fromEntries(Object.entries(next.presentation).filter(([key]) => canCustomizeDisplay(policy, 'presentation.' + key)));
+	}
+	return next;
 };
