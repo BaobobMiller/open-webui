@@ -43,6 +43,7 @@ def apply_chat_model_params(form_data: dict, preset: dict, controls: dict, model
         overrides['custom_params'] = {key: value for key, value in overrides['custom_params'].items() if value is not None}
     params = deepcopy(merge_model_params(preset, overrides))
     params.pop('model_controls', None)
+    params.pop('model_file_params', None)
     form_data['params'] = apply_model_controls(params, controls, model_options)
     if params.get('stream_response') is not None:
         form_data['stream'] = params['stream_response']
@@ -139,6 +140,7 @@ def apply_params_to_form_data(form_data: dict, model: dict, params: dict | None 
         'note_id': str,
         'tool_approval_mode': str,
         'model_controls': dict,
+        'model_file_params': list,
     }
 
     for key in list(params.keys()):
@@ -146,6 +148,7 @@ def apply_params_to_form_data(form_data: dict, model: dict, params: dict | None 
             del params[key]
 
     if custom_params:
+        custom_params.pop('model_file_params', None)
         for key, value in custom_params.items():
             if isinstance(value, str):
                 try:
@@ -200,6 +203,7 @@ def remove_open_webui_params(params: dict) -> dict:
         'note_id': str,
         'tool_approval_mode': str,
         'model_controls': dict,
+        'model_file_params': list,
     }
 
     for key in list(params.keys()):
@@ -215,6 +219,7 @@ def apply_model_params_to_body_openai(params: dict, form_data: dict) -> dict:
 
     custom_params = params.pop('custom_params', {})
     if custom_params:
+        custom_params.pop('model_file_params', None)
         # Attempt to parse custom_params if they are strings
         for key, value in custom_params.items():
             if isinstance(value, str):
@@ -249,6 +254,7 @@ def apply_model_params_to_body_ollama(params: dict, form_data: dict) -> dict:
 
     custom_params = params.pop('custom_params', {})
     if custom_params:
+        custom_params.pop('model_file_params', None)
         # Attempt to parse custom_params if they are strings
         for key, value in custom_params.items():
             if isinstance(value, str):

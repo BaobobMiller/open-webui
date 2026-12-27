@@ -11,6 +11,7 @@ export const filterParameterRows = <T extends { key: string }>(
 export const countModifiedParameters = (params: Record<string, unknown> | null | undefined): number =>
 	Object.entries(params ?? {}).reduce((count, [key, value]) => {
 		if (key === 'system' || key === 'model_controls') return count;
+		if (key === 'model_file_params') return count + (Array.isArray(value) ? value.length : 0);
 		if (key === 'custom_params') {
 			return count + Object.keys(value ?? {}).filter((name) => name.trim()).length;
 		}
@@ -24,7 +25,7 @@ export const mergeConfiguredParameters = (
 	const result: Record<string, any> = {};
 	for (const layer of layers) {
 		for (const [key, value] of Object.entries(layer ?? {})) {
-			if (value == null) continue;
+			if (value == null || key === 'model_file_params') continue;
 			if (key === 'custom_params' && typeof value === 'object' && !Array.isArray(value)) {
 				result[key] = { ...(result[key] ?? {}), ...Object.fromEntries(Object.entries(value).filter(([, entry]) => entry != null)) };
 			} else result[key] = value;
@@ -107,4 +108,45 @@ export const presentParameter = (
 		value = effective;
 	}
 	return { source, value, notSent: false };
+};
+
+export const getParameterValue = (params: Record<string, any>, key: string) =>
+	key.startsWith('custom_params.') ? params?.custom_params?.[key.slice(14)] : params?.[key];
+
+export const resolveNativeSelections = (values: Record<string, any>, sources: Record<string, string>, selected: string[], native: Record<string, any>, nativeSources: Record<string, string>) => {
+	const params = mergeConfiguredParameters(values);
+	const resolvedSources = { ...sources };
+	for (const key of selected ?? []) {
+		const value = getParameterValue(native, key);
+		if (value == null) continue;
+		if (key.startsWith('custom_params.')) params.custom_params = { ...(params.custom_params ?? {}), [key.slice(14)]: value };
+		else params[key] = value;
+		resolvedSources[key] = nativeSources[key] ?? 'Provider Default';
+	}
+	return { params, sources: resolvedSources };
+};
+
+export const compareParameter = (value: any, native: any): 'below' | 'above' | 'different' | '' => {
+	if (value == null || native == null || JSON.stringify(value) === JSON.stringify(native)) return '';
+	if (typeof value === 'number' && typeof native === 'number') return value < native ? 'below' : value > native ? 'above' : '';
+	return 'different';
+};
+
+const luminance = (hex: string) => {
+	const value = /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#ffffff';
+	const rgb = [1, 3, 5].map((index) => parseInt(value.slice(index, index + 2), 16) / 255)
+		.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+	return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+};
+export const parameterComparisonColors = (background: string, custom: Record<string, unknown> = {}) => {
+	const bg = luminance(background);
+	const choose = (candidates: string[]) => candidates.find((color) => {
+		const fg = luminance(color);
+		return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05) >= 4.5;
+	}) ?? (bg > 0.179 ? '#000000' : '#ffffff');
+	const valid = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+	return {
+		below: valid(custom.below) ? custom.below : choose(['#b45309', '#fbbf24', '#78350f', '#fef3c7']),
+		above: valid(custom.above) ? custom.above : choose(['#1d4ed8', '#60a5fa', '#1e3a8a', '#dbeafe'])
+	};
 };

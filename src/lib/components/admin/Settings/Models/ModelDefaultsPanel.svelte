@@ -44,13 +44,13 @@
 	let previewProfile = null;
 	let previewLoading = false;
 	let previewRequest = 0;
-	const loadPreview = async (id) => {
+	const loadPreview = async (id, refresh = false) => {
 		const request = ++previewRequest;
 		previewProfile = null;
 		previewLoading = !!id;
 		if (!id) return;
 		try {
-			const profile = await getModelParameterDefaults(getAccessToken(), null, id);
+			const profile = await getModelParameterDefaults(getAccessToken(), null, id, refresh);
 			if (request === previewRequest) previewProfile = profile;
 		} catch (error) {
 			if (request === previewRequest) toast.error($i18n.t('Unable to load model parameter defaults.'));
@@ -271,6 +271,12 @@
 							{#if previewLoading}
 								<p class="text-xs">{$i18n.t('Loading model parameters…')}</p>
 							{:else if previewProfile}
+								{#if previewProfile.inspection_status === 'unavailable'}
+									<div class="flex items-center justify-between gap-2 text-xs text-base-500">
+										<span>{$i18n.t('Unable to retrieve provider-reported model defaults.')}</span>
+										<button type="button" class="bao-link-action shrink-0" on:click={() => loadPreview(previewModelId, true)}>{$i18n.t('Retry')}</button>
+									</div>
+								{/if}
 								<fieldset disabled class="min-w-0 max-h-[24rem] overflow-y-auto">
 									<AdvancedParams admin={true} custom={true} localSource="Admin Default" params={previewParams}
 										parameterSources={previewSources} parameterRestrictions={previewProfile.restrictions ?? {}}

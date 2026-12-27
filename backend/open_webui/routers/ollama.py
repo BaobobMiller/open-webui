@@ -32,13 +32,13 @@ from open_webui.models.groups import Groups
 from open_webui.models.models import Models
 from open_webui.models.users import UserModel
 from open_webui.socket.utils import RedisDict
-from open_webui.utils.access_control import check_model_access, get_model_info
+from open_webui.utils.access_control import check_model_access, get_inherited_model_params, get_model_info
 from open_webui.utils.audit import set_audit_model
 from open_webui.utils.auth import get_admin_user, get_verified_user
 from open_webui.utils.cache import cached
 from open_webui.utils.headers import get_headers_and_cookies
 from open_webui.utils.json_codec import JSONCodec
-from open_webui.utils.misc import calculate_sha256
+from open_webui.utils.misc import calculate_sha256, resolve_model_file_defaults
 from open_webui.utils.model_ids import strip_provider_model_prefix
 from open_webui.utils.model_capabilities import (
     classify_ollama_error, enforce_ollama_payload, profile_cache_key,
@@ -1171,7 +1171,7 @@ class ModelCapabilityError(HTTPException):
         self.capability = capability
 
 
-async def inspect_ollama_parameters(request, model_id: str, user, url_idx=None) -> dict:
+async def inspect_ollama_parameters(request, model_id: str, user, url_idx=None, refresh=False) -> dict:
     """Inspect without loading weights; cache by connection and model revision."""
     url, idx = await get_ollama_url(request, model_id, url_idx, user)
     _, api_config, key = await get_ollama_connection(idx)
@@ -1184,7 +1184,7 @@ async def inspect_ollama_parameters(request, model_id: str, user, url_idx=None) 
         cache = {}
         request.app.state.model_capability_profiles = cache
     cached = cache.get(cache_key)
-    if cached and time.monotonic() - cached['inspected_at'] < 300:
+    if cached and not refresh and time.monotonic() - cached['inspected_at'] < (300 if cached.get('inspected') else 30):
         return cached
     profile = {'native': {}, 'restrictions': {}, 'options': {}}
     inspected = False
@@ -1300,8 +1300,17 @@ async def generate_chat_completion(
         await check_model_access(user, None, bypass_filter)
 
     profile = getattr(request.state, 'ollama_parameter_profile', None)
+    runtime_prepared = profile is not None
     if not profile or profile.get('model_id') != payload['model'] or (url_idx is not None and profile.get('url_idx') != url_idx):
         profile = await inspect_ollama_parameters(request, payload['model'], user, url_idx)
+    # Direct Ollama API callers also honor authorized base-model source selections.
+    if model_info is not None and not runtime_prepared:
+        inherited = await get_inherited_model_params(request, model_info)
+        if inherited.get('model_file_params'):
+            selected = resolve_model_file_defaults(
+                await Config.get('models.default_params', {}) or {}, inherited, profile.get('native', {})
+            )
+            payload = apply_model_params_to_body_ollama(selected, payload)
     url, url_idx = await get_ollama_url(request, payload['model'], profile['url_idx'], user)
     enforce_ollama_payload(payload, profile)
     api_configs = await Config.get('ollama.api_configs', {})

@@ -1,6 +1,6 @@
 import unittest
 
-from open_webui.utils.misc import resolve_inherited_model_params
+from open_webui.utils.misc import resolve_inherited_model_params, resolve_model_file_defaults, resolve_workspace_model_params
 from open_webui.utils.payload import (
     apply_chat_model_params,
     apply_model_params_to_body_ollama,
@@ -37,6 +37,27 @@ class ParameterDefaultTests(unittest.TestCase):
             {'custom_params': {'num_ctx': None}},
         )
         self.assertEqual(result['custom_params'], {'seed': 0, 'num_ctx': 4096})
+
+    def test_model_file_source_is_live_and_falls_back_to_admin(self):
+        defaults = {'num_ctx': 16384, 'temperature': 0.4, 'custom_params': {'seed': 9}}
+        base = {'model_file_params': ['num_ctx', 'custom_params.seed']}
+        self.assertEqual(resolve_model_file_defaults(defaults, base, {'num_ctx': 40960, 'seed': 0}),
+                         {'num_ctx': 40960, 'temperature': 0.4, 'custom_params': {'seed': 0}})
+        self.assertEqual(resolve_model_file_defaults(defaults, base, {}),
+                         defaults)
+
+    def test_workspace_inherits_selected_source_but_cannot_change_it(self):
+        base = {'model_file_params': ['num_ctx', 'temperature']}
+        workspace = {'num_ctx': 8192, 'model_file_params': ['top_p']}
+        merged = resolve_workspace_model_params(base, workspace)
+        result = resolve_model_file_defaults({'num_ctx': 16384, 'temperature': 0.4, 'top_p': 0.7},
+                                             merged, {'num_ctx': 40960, 'temperature': 0.8, 'top_p': 0.9})
+        self.assertEqual(result, {'num_ctx': 8192, 'temperature': 0.8, 'top_p': 0.7})
+
+    def test_source_selection_never_reaches_provider(self):
+        form = {'params': {'model_file_params': ['num_ctx'], 'custom_params': {'model_file_params': ['temperature']}}}
+        apply_params_to_form_data(form, {'owned_by': 'ollama'})
+        self.assertNotIn('options', form)
 
     def test_unmodified_parameters_are_not_sent(self):
         form = {'model': 'example', 'messages': [], 'params': {

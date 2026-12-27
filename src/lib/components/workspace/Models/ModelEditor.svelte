@@ -50,7 +50,7 @@
 	import { uploadFile, deleteFileById } from '$lib/apis/files';
 
 	import AdvancedParams from '$lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
-	import { countModifiedParameters, mergeConfiguredParameters, resolveModelParameterDisplay, resolveParameterSources } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
+	import { countModifiedParameters, mergeConfiguredParameters, resolveModelParameterDisplay, resolveParameterSources, resolveNativeSelections, getParameterValue } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import ModelControls from '$lib/components/admin/Settings/Models/ModelControls.svelte';
 	import ModelSelector from '$lib/components/chat/ModelSelector/Selector.svelte';
 	import Tags from '$lib/components/common/Tags.svelte';
@@ -261,9 +261,10 @@
 	let parameterOptions: Record<string, any[]> = {};
 	let requestedBaseId: string | undefined;
 	let parameterDefaultsRequest = 0;
-	const loadParameterDefaults = async (baseId: string | null, modelId: string | null) => {
+	let inspectionUnavailable = false;
+	const loadParameterDefaults = async (baseId: string | null, modelId: string | null, refresh = false) => {
 		const key = JSON.stringify([baseId, modelId]);
-		if (key === requestedBaseId) return;
+		if (key === requestedBaseId && !refresh) return;
 		requestedBaseId = key;
 		const requestId = ++parameterDefaultsRequest;
 		baseParams = {};
@@ -272,7 +273,7 @@
 		parameterRestrictions = {};
 		parameterOptions = {};
 		try {
-			const defaults = await getModelParameterDefaults(getAccessToken(), baseId, modelId);
+			const defaults = await getModelParameterDefaults(getAccessToken(), baseId, modelId, refresh);
 			if (requestId !== parameterDefaultsRequest) return;
 			adminParams = defaults.admin;
 			baseParams = defaults.base;
@@ -280,42 +281,73 @@
 			nativeSources = defaults.native_sources ?? {};
 			parameterRestrictions = defaults.restrictions ?? {};
 			parameterOptions = defaults.options ?? {};
+			inspectionUnavailable = defaults.inspection_status === 'unavailable';
 		} catch (error: any) {
 			if (requestId !== parameterDefaultsRequest) return;
+			inspectionUnavailable = true;
 			toast.error($i18n.t('Unable to load inherited model parameters.'));
 		}
 	};
 	$: if (loaded) void loadParameterDefaults(info.base_model_id || null, !preset ? id : null);
-	$: inheritedParams = mergeConfiguredParameters(nativeParams, adminParams, baseParams);
-	$: resolvedParameters = resolveModelParameterDisplay(mergeConfiguredParameters(inheritedParams, params), nativeParams, parameterRestrictions, parameterOptions);
-	$: displayParams = resolvedParameters.params;
 	$: localParameterSource = preset ? 'Workspace Override' : 'Admin Model Override';
-	$: parameterSources = resolveParameterSources(nativeSources,
-		{ params: adminParams, source: 'Admin Default' },
-		{ params: baseParams, source: 'Admin Model Override' },
-		{ params, source: localParameterSource }
+	$: inherited = resolveNativeSelections(
+		mergeConfiguredParameters(nativeParams, adminParams, baseParams),
+		resolveParameterSources(nativeSources, { params: adminParams, source: 'Admin Default' }, { params: baseParams, source: 'Admin Model Override' }),
+		baseParams.model_file_params ?? [], nativeParams, nativeSources
 	);
-	$: modifiedParamCount = countModifiedParameters(mergeConfiguredParameters(adminParams, baseParams, params));
+	$: inheritedParams = inherited.params;
+	const resolveEditorParameters = (inherited: { params: Record<string, any>; sources: Record<string, string> }, local: Record<string, any>, isPreset: boolean, source: string, native: Record<string, any>, nativeSources: Record<string, string>) =>
+		resolveNativeSelections(mergeConfiguredParameters(inherited.params, local),
+			resolveParameterSources(inherited.sources, { params: local, source }),
+			isPreset ? [] : local.model_file_params ?? [], native, nativeSources);
+	$: effectiveParameters = resolveEditorParameters(inherited, params, preset, localParameterSource, nativeParams, nativeSources);
+	$: resolvedParameters = resolveModelParameterDisplay(effectiveParameters.params, nativeParams, parameterRestrictions, parameterOptions);
+	$: displayParams = resolvedParameters.params;
+	$: parameterSources = effectiveParameters.sources;
+	$: modifiedParamCount = countModifiedParameters(mergeConfiguredParameters(adminParams, baseParams, params)) + (params.model_file_params?.length ?? 0);
+
+	const refreshParameterDisplay = () => {
+		const effective = resolveEditorParameters(inherited, params, preset, localParameterSource, nativeParams, nativeSources);
+		displayParams = resolveModelParameterDisplay(effective.params, nativeParams, parameterRestrictions, parameterOptions).params;
+	};
+
+	const toggleParameterSource = (key: string) => {
+		if (preset || !admin || parameterRestrictions[key]) return;
+		const selected = new Set<string>(params.model_file_params ?? []);
+		if (selected.has(key)) selected.delete(key);
+		else if (getParameterValue(nativeParams, key) == null || getParameterValue(adminParams, key) == null) return;
+		else if (parameterSources[key] === 'Admin Default') selected.add(key);
+		else selected.delete(key); // Model File or custom -> Admin Default.
+		if (key.startsWith('custom_params.')) {
+			const customParams = { ...(params.custom_params ?? {}) };
+			delete customParams[key.slice(14)];
+			params = { ...params, custom_params: customParams, model_file_params: [...selected] };
+		} else params = { ...params, [key]: null, model_file_params: [...selected] };
+		refreshParameterDisplay();
+	};
 
 	const updateParameterOverride = (key: string, value: unknown) => {
 		if (parameterRestrictions[key]) return;
+		const selected = new Set<string>(params.model_file_params ?? []);
 		if (key === 'custom_params') {
 			const next = (value ?? {}) as Record<string, any>;
 			const previous = params.custom_params ?? {};
-			const inherited = inheritedParams.custom_params ?? {};
+			const inheritedValues = inheritedParams.custom_params ?? {};
 			const overrides: Record<string, any> = {};
-			for (const [name, val] of Object.entries(next)) {
-				if (JSON.stringify(val) !== JSON.stringify(inherited[name]) ||
-					(Object.hasOwn(previous, name) && JSON.stringify(val) === JSON.stringify(previous[name]))) {
-					overrides[name] = val;
-				}
+			for (const name of new Set([...Object.keys(next), ...Object.keys(displayParams.custom_params ?? {}), ...Object.keys(previous)])) {
+				const fullKey = `custom_params.${name}`;
+				const changedNativeSelection = selected.has(fullKey) && JSON.stringify(next[name]) !== JSON.stringify(effectiveParameters.params.custom_params?.[name]);
+				if (changedNativeSelection) selected.delete(fullKey);
+				if (Object.hasOwn(next, name) && !selected.has(fullKey) &&
+					(changedNativeSelection || JSON.stringify(next[name]) !== JSON.stringify(inheritedValues[name]) ||
+					(Object.hasOwn(previous, name) && JSON.stringify(next[name]) === JSON.stringify(previous[name])))) overrides[name] = next[name];
 			}
-			params = { ...params, custom_params: overrides };
+			params = { ...params, custom_params: overrides, ...(!preset ? { model_file_params: [...selected] } : {}) };
 		} else {
-			params = { ...params, [key]: value };
+			selected.delete(key);
+			params = { ...params, [key]: value, ...(!preset ? { model_file_params: [...selected] } : {}) };
 		}
-		// Recompute even if the user removed an inherited value; it remains inherited.
-		displayParams = resolveModelParameterDisplay(mergeConfiguredParameters(inheritedParams, params), nativeParams, parameterRestrictions, parameterOptions).params;
+		refreshParameterDisplay();
 	};
 
 	let knowledge = [];
@@ -1706,7 +1738,14 @@
 										summary={modifiedParamCount ? $i18n.t('{{count}} modified', { count: modifiedParamCount }) : $i18n.t('Default')}
 									>
 										<fieldset disabled={readOnly} class="min-w-0 my-2">
-											<AdvancedParams admin={true} custom={true} localSource={localParameterSource} bind:params={displayParams} {parameterSources} {parameterRestrictions} {parameterOptions} parameterWarnings={resolvedParameters.warnings} onParamChange={updateParameterOverride} />
+											{#if inspectionUnavailable}
+												<div class="flex items-center justify-between gap-2 text-xs text-base-500">
+													<span>{$i18n.t('Unable to retrieve provider-reported model defaults.')}</span>
+													<button type="button" class="bao-link-action shrink-0" on:click={() => loadParameterDefaults(info.base_model_id || null, !preset ? id : null, true)}>{$i18n.t('Retry')}</button>
+												</div>
+											{/if}
+											<AdvancedParams admin={true} custom={true} localSource={localParameterSource} bind:params={displayParams} {parameterSources} {parameterRestrictions} {parameterOptions} parameterWarnings={resolvedParameters.warnings}
+												baseSourceSelection={admin && !preset} selectedModelFileParams={preset ? baseParams.model_file_params ?? [] : params.model_file_params ?? []} {nativeParams} {adminParams} onSourceToggle={toggleParameterSource} onParamChange={updateParameterOverride} />
 										</fieldset>
 									</ModelSettingsSection>
 									<fieldset disabled={readOnly} class="min-w-0">

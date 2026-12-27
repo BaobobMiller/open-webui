@@ -1,4 +1,5 @@
 import { theme } from '$lib/stores';
+import { writable } from 'svelte/store';
 
 type Mode = 'light' | 'dark';
 export type ThemeColors = Partial<Record<Mode, { bg: string; fg: string }>>;
@@ -8,6 +9,8 @@ export const DEFAULT_THEME_COLORS: Record<Mode, { bg: string; fg: string }> = {
 	light: { bg: '#ffffff', fg: '#000000' },
 	dark: { bg: '#121212', fg: '#ffffff' }
 };
+
+export const themeBackground = writable(typeof document === 'undefined' ? DEFAULT_THEME_COLORS.light.bg : (getThemeColors()[document.documentElement.classList.contains('dark') ? 'dark' : 'light']?.bg ?? DEFAULT_THEME_COLORS[document.documentElement.classList.contains('dark') ? 'dark' : 'light'].bg));
 
 export function getThemeColors(): ThemeColors {
 	try {
@@ -28,7 +31,9 @@ let fixedElementFrame = 0;
 // Keep in sync with the copy in app.html, which runs before first paint.
 export function applyThemeColors(): void {
 	const root = document.documentElement;
-	const colors = getThemeColors()[root.classList.contains('dark') ? 'dark' : 'light'];
+	const mode = root.classList.contains('dark') ? 'dark' : 'light';
+	const colors = getThemeColors()[mode];
+	themeBackground.set(colors?.bg ?? DEFAULT_THEME_COLORS[mode].bg);
 	if (colors) {
 		root.style.setProperty('--app-bg', colors.bg);
 		root.style.setProperty('--app-fg', colors.fg);

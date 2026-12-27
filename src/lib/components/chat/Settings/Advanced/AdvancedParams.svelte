@@ -8,7 +8,8 @@
 	import { getContext } from 'svelte';
 	import type { Writable } from 'svelte/store';
 	import { config } from '$lib/stores';
-	import { isParameterConfigured, parameterSource, presentParameter, OVERRIDE_SOURCES } from './parameterDisplay';
+	import { themeBackground } from '$lib/utils/theme';
+	import { isParameterConfigured, parameterSource, presentParameter, OVERRIDE_SOURCES, getParameterValue, compareParameter, parameterComparisonColors } from './parameterDisplay';
 
 	const i18n = getContext<Writable<i18nType>>('i18n');
 
@@ -21,6 +22,11 @@
 	// Retained for callers using the old layout API; all panels now adapt to their content.
 	export let layout: 'stack' | 'grid' = 'stack';
 	export let localSource = 'User Override';
+	export let baseSourceSelection = false;
+	export let selectedModelFileParams: string[] = [];
+	export let nativeParams: Record<string, any> = {};
+	export let adminParams: Record<string, any> = {};
+	export let onSourceToggle: (key: string) => void = () => {};
 
 	export let params: any = {};
 	export let parameterSources: Record<string, string> = {};
@@ -409,9 +415,9 @@
 
 	let showOnlyChanges = false;
 	$: available = modelParams.filter((param) => admin || !param.adminOnly);
-	const makeChanged = (values: any, sources: Record<string, string>, local: string, restrictions: Record<string, any>, warnings: Record<string, string>) =>
-		(key: string) => !!restrictions[key] || !!warnings[key] || OVERRIDE_SOURCES.includes(parameterSource(key, values, sources, local));
-	$: changed = makeChanged(params, parameterSources, localSource, parameterRestrictions, parameterWarnings);
+	const makeChanged = (values: any, sources: Record<string, string>, local: string, restrictions: Record<string, any>, warnings: Record<string, string>, selected: string[]) =>
+		(key: string) => !!restrictions[key] || !!warnings[key] || selected.includes(key) || OVERRIDE_SOURCES.includes(parameterSource(key, values, sources, local));
+	$: changed = makeChanged(params, parameterSources, localSource, parameterRestrictions, parameterWarnings, selectedModelFileParams);
 	$: visibleParams = showOnlyChanges ? available.filter((p) => changed(p.key)) : available;
 	$: customParams = custom && admin ? Object.keys(params?.custom_params ?? {}) : [];
 	// WebUI-specific controls are separately rendered but share the same display filter.
@@ -429,7 +435,7 @@
 		...available.filter((param) => !parameterRestrictions[param.key] && !isParameterConfigured(params, param.key)).map((param) => ({ id: param.key, name: labelOf(param), description: param.tip })),
 		...(custom && admin ? [{ id: customParameterOption, name: $i18n.t('Add Custom Parameter'), description: '' }] : [])
 	];
-	$: reservedNames = new Set([...modelParams.map((param) => param.key), 'stream_response', 'stream_delta_chunk_size', 'compact_token_threshold', 'function_calling', 'reasoning_tags', 'custom_params']);
+	$: reservedNames = new Set([...modelParams.map((param) => param.key), 'stream_response', 'stream_delta_chunk_size', 'compact_token_threshold', 'function_calling', 'reasoning_tags', 'custom_params', 'model_file_params']);
 	$: customNameOptions = custom && admin
 		? Object.keys(customSuggestions).filter((name) => !reservedNames.has(name) && !customParams.includes(name)).map((name) => ({ id: name, name }))
 		: [];
@@ -445,12 +451,24 @@
 		(key: string) => presentParameter(key, values, sources, local, restrictions, warnings, defaults, limits);
 	$: presentationFor = makePresentation(params, parameterSources, localSource, parameterRestrictions, parameterWarnings, platformDefaults, platformLimits);
 	const sourceName = (source: string) => source === 'Model File Default' ? 'Model File' : source;
+	$: comparisonColors = parameterComparisonColors($themeBackground, ($config?.ui?.default_interface_settings?.parameterComparisonColors ?? {}) as Record<string, unknown>);
+	const comparisonFor = (enabled: boolean, native: Record<string, any>, admin: Record<string, any>, values: Record<string, any>, restrictions: Record<string, any>, selected: string[]) =>
+		(key: string) => ({
+			toggle: enabled && !restrictions[key] && (selected.includes(key) || (getParameterValue(native, key) != null && getParameterValue(admin, key) != null)),
+			unavailable: enabled && selected.includes(key) && getParameterValue(native, key) == null,
+			direction: enabled && !restrictions[key] ? compareParameter(getParameterValue(values, key), getParameterValue(native, key)) : '',
+			native: getParameterValue(native, key),
+			admin: getParameterValue(admin, key)
+		});
+	$: comparison = comparisonFor(baseSourceSelection, nativeParams, adminParams, params, parameterRestrictions, selectedModelFileParams);
+	const comparisonMark = (direction: string) => direction === 'below' ? ' ↓' : direction === 'above' ? ' ↑' : direction === 'different' ? ' ≠' : '';
+	const comparisonColor = (direction: string, colors: { below: string; above: string }) => direction === 'below' || direction === 'above' ? colors[direction] : undefined;
 	const valueText = (key: string, value: any) => {
 		if (typeof value === 'boolean') return $i18n.t(value ? (key === 'stream_response' ? 'On' : 'Enabled') : (key === 'stream_response' ? 'Off' : 'Disabled'));
 		if (key === 'function_calling' && typeof value === 'string') return $i18n.t(value === 'native' ? 'Native' : value === 'legacy' ? 'Legacy' : value);
 		return typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value ?? '');
 	};
-	const sourceTip = (source: string) => source === 'Not Configured' ? 'No known applicable default or configured override; no value is sent by Platform 1.' : source === 'Not Applicable' ? 'A verified model limitation prevents this parameter from being sent.' : source === 'Model File Default' ? 'Reported in the model file; not sent as an override.' : source === 'Provider Default' ? 'Reported by the provider; not sent as an override.' : source === 'Platform Default' ? 'Applied by the platform when no override is configured.' : source === 'Model Capability' ? 'A verified model limitation affects this setting.' : 'Source of the current configured value.';
+	const sourceTip = (source: string) => source === 'Not Configured' ? 'No known applicable default or configured override; no value is sent by Platform 1.' : source === 'Not Applicable' ? 'A verified model limitation prevents this parameter from being sent.' : source === 'Model File Default' ? 'Reported in the model file.' : source === 'Provider Default' ? 'Reported by the provider.' : source === 'Platform Default' ? 'Applied by the platform when no override is configured.' : source === 'Model Capability' ? 'A verified model limitation affects this setting.' : 'Source of the current configured value.';
 
 	// Size the shared right-hand cells from their actual contents, not their allocated width.
 	function adaptiveColumns(node: HTMLElement) {
@@ -621,10 +639,16 @@
 {/snippet}
 
 {#snippet removableRow(key: string, label: string, tip: string, mono: boolean, onRemove: () => void)}
-	<Tooltip content={tip} placement="top-start" className="w-full inline-tooltip">
+	{@const compare = comparison(key)}
+	<Tooltip content={compare.unavailable ? $i18n.t('Selected model default unavailable; click to reset to the administrator default.') : compare.toggle ? `${$i18n.t('Admin Default')}: ${valueText(key, compare.admin)} · ${$i18n.t('Model File')}: ${valueText(key, compare.native)}` : tip} placement="top-start" className="w-full inline-tooltip">
 		<div class="parameter-heading">
 			<span class="parameter-label {mono ? 'font-mono' : ''}">{label}</span>
-			<div class="parameter-status flex items-center justify-center gap-1 whitespace-nowrap"><span class="text-xs">{$i18n.t(sourceName(presentationFor(key).source))}</span>
+			<div class="parameter-status flex items-center justify-center gap-1 whitespace-nowrap">
+			{#if compare.toggle}
+				<button type="button" class="text-xs" style:color={comparisonColor(compare.direction, comparisonColors)} on:click={() => onSourceToggle(key)}>{$i18n.t(sourceName(presentationFor(key).source))}{comparisonMark(compare.direction)}</button>
+			{:else}
+				<span class="text-xs" style:color={comparisonColor(compare.direction, comparisonColors)}>{$i18n.t(sourceName(presentationFor(key).source))}{comparisonMark(compare.direction)}</span>
+			{/if}
 			<button
 				class="flex shrink-0 rounded-sm p-1 text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300"
 				type="button"
@@ -639,13 +663,14 @@
 
 {#snippet defaultRow(key: string, label: string, tip: string, showValue: boolean, onClick: () => void, disabled: boolean = false)}
 	{@const presentation = presentationFor(key)}
+	{@const compare = comparison(key)}
 	{@const value = presentation.notSent ? $i18n.t('Not Sent') : valueText(key, presentation.value)}
 	{@const constrained = !presentation.notSent && params?.[key] != null && presentation.value !== params[key] && typeof presentation.value === 'number'}
-	<Tooltip content={`${tip} ${$i18n.t(sourceTip(presentation.source))}${constrained ? ' ' + $i18n.t('The effective value is limited by the server configuration; the editable value below is the requested override.') : ''}`} placement="top-start" className="w-full inline-tooltip">
+	<Tooltip content={`${tip} ${$i18n.t(sourceTip(presentation.source))}${compare.unavailable ? ` ${$i18n.t('Selected model default unavailable; click to reset to the administrator default.')}` : compare.toggle ? ` ${$i18n.t('Admin Default')}: ${valueText(key, compare.admin)} · ${$i18n.t('Model File')}: ${valueText(key, compare.native)}. ${$i18n.t('Click to switch source.')}` : ''}${constrained ? ' ' + $i18n.t('The effective value is limited by the server configuration; the editable value below is the requested override.') : ''}`} placement="top-start" className="w-full inline-tooltip">
 		<div class="parameter-heading">
 			<span class="parameter-label {rowLabelClass}">{label}</span>
-			<button class="parameter-status {buttonClass}" type="button" {disabled} aria-label={`${label}: ${$i18n.t(sourceName(presentation.source))} ${value}`} on:click={onClick}>
-				{$i18n.t(sourceName(presentation.source))}
+			<button class="parameter-status {buttonClass}" type="button" {disabled} style:color={comparisonColor(compare.direction, comparisonColors)} aria-label={`${label}: ${$i18n.t(sourceName(presentation.source))} ${value}${comparisonMark(compare.direction)}`} on:click={() => compare.toggle ? onSourceToggle(key) : onClick()}>
+				{$i18n.t(sourceName(presentation.source))}{comparisonMark(compare.direction)}
 			</button>
 		</div>
 	</Tooltip>

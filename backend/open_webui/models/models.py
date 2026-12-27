@@ -117,6 +117,9 @@ class ModelParams(BaseModel):
 
     model_config = ConfigDict(extra='allow')
 
+    # Base-model administrators may choose the live provider value instead of an admin default.
+    model_file_params: list[str] = Field(default_factory=list, exclude_if=lambda value: not value)
+
     model_controls: dict[ModelControlKey, ModelControl] = Field(
         default_factory=dict, exclude_if=lambda value: not value
     )

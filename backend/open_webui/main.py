@@ -284,7 +284,7 @@ from open_webui.utils.middleware import (
     publish_chat_failed_event,
     route_chat_model,
 )
-from open_webui.utils.misc import get_response_error_detail, merge_model_params
+from open_webui.utils.misc import get_response_error_detail, resolve_model_file_defaults
 from open_webui.utils.model_ids import strip_provider_model_prefix
 from open_webui.utils.models import (
     check_model_access,
@@ -1719,14 +1719,8 @@ async def chat_completion(
                 else:
                     target_params = model_params
 
-                preset = merge_model_params(default_params, target_params)
-                metadata['model'] = model
-                metadata['params'] = {
-                    **apply_chat_model_params(form_data, preset, controls, model_controls.get(form_data['model'], {})),
-                    'tool_approval_mode': tool_approval_mode,
-                    'model_controls': model_controls,
-                }
-                # Resolve provider capability constraints before choosing native or legacy tools.
+                # Resolve against the same inspected Ollama connection that will execute the request.
+                profile = {}
                 if model.get('owned_by') == 'ollama' and not model.get('pipe'):
                     resolved_id = getattr(request, 'base_model_id', None) or (
                         (model.get('info') or {}).get('base_model_id') or form_data['model']
@@ -1734,16 +1728,23 @@ async def chat_completion(
                     try:
                         profile = await ollama.inspect_ollama_parameters(request, resolved_id, user)
                         request.state.ollama_parameter_profile = profile
-                        if 'function_calling' in profile.get('restrictions', {}) and metadata['params'].get('function_calling') != 'legacy':
-                            metadata['params']['function_calling'] = 'legacy'
-                            form_data['params']['function_calling'] = 'legacy'
-                            if request_params.get('function_calling') == 'native':
-                                await ollama.notify_capability_correction(metadata, 'Native tool calling is not supported; Legacy function calling is applied.')
-                        if 'think' in profile.get('restrictions', {}):
-                            # Final provider payload validation also prevents model or custom options from reintroducing it.
-                            form_data['params'].pop('think', None)
                     except Exception:
                         log.debug('Model capability inspection failed; provider validation remains available', exc_info=True)
+                preset = resolve_model_file_defaults(default_params, target_params, profile.get('native', {}))
+                metadata['model'] = model
+                metadata['params'] = {
+                    **apply_chat_model_params(form_data, preset, controls, model_controls.get(form_data['model'], {})),
+                    'tool_approval_mode': tool_approval_mode,
+                    'model_controls': model_controls,
+                }
+                # Apply verified capability constraints before selecting tool calling.
+                if 'function_calling' in profile.get('restrictions', {}) and metadata['params'].get('function_calling') != 'legacy':
+                    metadata['params']['function_calling'] = 'legacy'
+                    form_data['params']['function_calling'] = 'legacy'
+                    if request_params.get('function_calling') == 'native':
+                        await ollama.notify_capability_correction(metadata, 'Native tool calling is not supported; Legacy function calling is applied.')
+                if 'think' in profile.get('restrictions', {}):
+                    form_data['params'].pop('think', None)
                 if form_data.get('stream') and capabilities.get('usage'):
                     form_data['stream_options'] = {**(form_data.get('stream_options') or {}), 'include_usage': True}
 

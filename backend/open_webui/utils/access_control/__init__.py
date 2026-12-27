@@ -333,16 +333,20 @@ async def get_model_info(request: HTTPConnection, model_id: str) -> 'ModelModel 
 
 
 async def get_inherited_model_params(request: HTTPConnection, model_info) -> dict:
-    from open_webui.utils.misc import resolve_inherited_model_params
+    from open_webui.utils.misc import resolve_inherited_model_params, resolve_workspace_model_params
 
     if model_info is None:
         return {}
+    local = model_info.params.model_dump()
+    if not model_info.base_model_id:
+        return resolve_inherited_model_params({}, {}, local)
+    # Only the base administrator's selections can participate in inheritance.
     base_params = {}
-    if model_info.base_model_id and model_info.base_model_id != model_info.id:
+    if model_info.base_model_id != model_info.id:
         base = await get_model_info(request, model_info.base_model_id)
         if base and not base.base_model_id:
             base_params = base.params.model_dump()
-    return resolve_inherited_model_params({}, base_params, model_info.params.model_dump())
+    return resolve_workspace_model_params(base_params, local)
 
 
 async def has_base_model_access(

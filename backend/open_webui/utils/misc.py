@@ -51,6 +51,43 @@ def merge_model_params(base: dict, override: dict) -> dict:
     return params
 
 
+MODEL_FILE_PARAMS = 'model_file_params'
+
+
+def parameter_is_configured(params: dict, key: str) -> bool:
+    if key.startswith('custom_params.'):
+        return (params.get('custom_params') or {}).get(key[14:]) is not None
+    return params.get(key) is not None
+
+
+def resolve_workspace_model_params(base: dict, workspace: dict) -> dict:
+    """Workspace overrides may replace inherited values, never select an earlier source."""
+    base, workspace = dict(base), dict(workspace)
+    selected = base.pop(MODEL_FILE_PARAMS, [])
+    workspace.pop(MODEL_FILE_PARAMS, None)
+    result = resolve_inherited_model_params({}, base, workspace)
+    result[MODEL_FILE_PARAMS] = [key for key in selected if not parameter_is_configured(workspace, key)]
+    return result
+
+
+def resolve_model_file_defaults(defaults: dict, model_params: dict, native: dict) -> dict:
+    """Resolve base-model source selections against the inspected provider, not saved copies."""
+    selected = model_params.get(MODEL_FILE_PARAMS) or []
+    result = merge_model_params(defaults, model_params)
+    result.pop(MODEL_FILE_PARAMS, None)
+    for key in selected:
+        if not isinstance(key, str) or key in {'system', 'model_controls', MODEL_FILE_PARAMS, 'custom_params'}:
+            continue
+        name = key[14:] if key.startswith('custom_params.') else key
+        if native.get(name) is None:
+            continue  # Keep the administrator fallback if model inspection is unavailable.
+        if key.startswith('custom_params.'):
+            result['custom_params'] = {**(result.get('custom_params') or {}), name: native[name]}
+        else:
+            result[key] = native[name]
+    return result
+
+
 def inheritable_model_params(params: dict) -> dict:
     """Generation settings only; prompts and approved model controls remain model-specific."""
     return {

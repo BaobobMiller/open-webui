@@ -132,6 +132,7 @@ def enforce_ollama_payload(payload: dict, profile: dict):
     if isinstance(payload.get('options'), dict):
         containers.append(payload['options'])
     for container in containers:
+        container.pop('model_file_params', None)
         for key, restriction in restrictions.items():
             if restriction.get('mode') == 'omit':
                 container.pop(key, None)

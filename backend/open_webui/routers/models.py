@@ -80,6 +80,15 @@ def model_response(model):
 
 
 async def _check_model_controls(form, previous, user, request):
+    if 'model_file_params' not in form.params.model_fields_set and previous and not form.base_model_id:
+        form.params.model_file_params = previous.params.model_file_params
+    if form.params.model_file_params:
+        if user.role != 'admin' or form.base_model_id:
+            raise HTTPException(403, 'Only base model administrators may select model-file defaults.')
+        if any(not key.strip() or key in {'system', 'model_controls', 'model_file_params', 'custom_params'}
+               or key == 'custom_params.' for key in form.params.model_file_params):
+            raise HTTPException(400, 'Invalid model-file parameter selection.')
+        form.params.model_file_params = list(dict.fromkeys(form.params.model_file_params))
     old = previous.params.model_dump().get('model_controls', {}) if previous else {}
     if 'model_controls' not in form.params.model_fields_set:
         if old:
@@ -906,6 +915,7 @@ async def get_parameter_defaults(
     request: Request,
     base_model_id: str | None = None,
     model_id: str | None = None,
+    refresh: bool = False,
     user=Depends(get_verified_user),
     db: AsyncSession = Depends(get_async_session),
 ):
@@ -934,9 +944,12 @@ async def get_parameter_defaults(
 
     if user.role != 'admin':
         defaults = {key: value for key, value in defaults.items() if key in INHERITED_PUBLIC_PARAMS}
+        selections = base_params.get('model_file_params', [])
         base_params = {key: value for key, value in base_params.items() if key in INHERITED_PUBLIC_PARAMS}
+        base_params['model_file_params'] = [key for key in selections if key in INHERITED_PUBLIC_PARAMS]
 
     native, native_sources, restrictions, options = {}, {}, {}, {}
+    inspection_status = 'not_applicable'
     inspection_id = base_model_id or model_id
     if inspection_id:
         # A read-only user must be authorized on the actual base model before provider inspection.
@@ -946,10 +959,13 @@ async def get_parameter_defaults(
         if not model:
             await get_all_models(request, user=user)
             model = request.app.state.MODELS.get(inspection_id)
+        if not model:
+            inspection_status = 'unavailable'
         if model and model.get('owned_by') == 'ollama' and not model.get('preset'):
             try:
                 from open_webui.routers.ollama import inspect_ollama_parameters
-                profile = await inspect_ollama_parameters(request, inspection_id, user)
+                profile = await inspect_ollama_parameters(request, inspection_id, user, refresh=refresh)
+                inspection_status = 'ok' if profile.get('inspected') else 'unavailable'
                 native = {key: value for key, value in profile['native'].items() if key in INHERITED_PUBLIC_PARAMS}
                 native_sources = {key: profile.get('native_sources', {}).get(key, 'Provider Default') for key in native}
                 if user.role == 'admin':
@@ -959,9 +975,11 @@ async def get_parameter_defaults(
                         native_sources.update({f'custom_params.{key}': profile.get('native_sources', {}).get(key, 'Provider Default') for key in extra})
                 restrictions, options = profile['restrictions'], profile['options']
             except Exception:
+                inspection_status = 'unavailable'
                 log.debug('Provider parameter inspection unavailable', exc_info=True)
     return {'admin': defaults, 'base': base_params, 'native': native,
-            'native_sources': native_sources, 'restrictions': restrictions, 'options': options}
+            'native_sources': native_sources, 'restrictions': restrictions, 'options': options,
+            'inspection_status': inspection_status}
 
 
 @router.get('/model', response_model=ModelAccessResponse | None)
@@ -1146,6 +1164,7 @@ async def set_model_version(
     form = ModelForm(id=id, **deepcopy(entry.snapshot))
     # A missing historical controls key means an empty configuration, not "preserve current".
     form.params.model_fields_set.add('model_controls')
+    form.params.model_fields_set.add('model_file_params')
     if (user.role != 'admin' or model.user_id != user.id) and model.base_model_id and not form.base_model_id:
         raise HTTPException(403, ERROR_MESSAGES.ACCESS_PROHIBITED)
     await _check_model_controls(form, model, user, request)

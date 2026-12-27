@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { getAccessToken, clearAccessToken } from '$lib/stores/session';
+	import { themeBackground } from '$lib/utils/theme';
+	import { parameterComparisonColors } from '$lib/components/chat/Settings/Advanced/parameterDisplay';
 	import { v4 as uuidv4 } from 'uuid';
 
 	import { getBackendConfig } from '$lib/apis';
@@ -33,6 +35,16 @@
 	let adminConfig: any = null;
 	let defaultInterfaceSettings: Record<string, any> = {};
 	let showUserUiDefaults = false;
+	$: comparisonColors = parameterComparisonColors($themeBackground, defaultInterfaceSettings.parameterComparisonColors ?? {});
+	const setComparisonColor = (key: 'below' | 'above', value?: string) => {
+		const colors = { ...(defaultInterfaceSettings.parameterComparisonColors ?? {}) };
+		if (value) colors[key] = value;
+		else delete colors[key];
+		const next = { ...defaultInterfaceSettings };
+		if (Object.keys(colors).length) next.parameterComparisonColors = colors;
+		else delete next.parameterComparisonColors;
+		defaultInterfaceSettings = next;
+	};
 	$: configuredDefaults = Object.keys(defaultInterfaceSettings).length;
 	let uiI18nEntries: I18nEntry[] = [];
 	let saving = false;
@@ -155,6 +167,19 @@
 								settingsValue={defaultInterfaceSettings}
 								saveSettings={saveDefaultInterfaceSettings}
 							/>
+							<div class="bao-setting-item">
+								<div class="font-medium text-xs">{$i18n.t('Model parameter comparison colors')}</div>
+								<p class="bao-setting-description text-xs">{$i18n.t('Automatic colors adapt to the background selected in General settings.')}</p>
+								{#each [{ key: 'below', label: 'Below model default' }, { key: 'above', label: 'Above model default' }] as item}
+									<div class="flex items-center justify-between gap-2 py-1 text-xs">
+										<span>{$i18n.t(item.label)}</span>
+										<div class="flex items-center gap-2">
+											<button type="button" class="text-xs text-base-500" on:click={() => setComparisonColor(item.key as 'below' | 'above')}>{$i18n.t(defaultInterfaceSettings.parameterComparisonColors?.[item.key] ? 'Reset' : 'Automatic')}</button>
+											<input type="color" class="size-6 cursor-pointer bg-transparent p-0" aria-label={$i18n.t(item.label)} value={comparisonColors[item.key as 'below' | 'above']} on:input={(event) => setComparisonColor(item.key as 'below' | 'above', event.currentTarget.value)} />
+										</div>
+									</div>
+								{/each}
+							</div>
 							{#if configuredDefaults > 0}
 								<div class="bao-setting-field-spaced flex justify-end">
 									<button
