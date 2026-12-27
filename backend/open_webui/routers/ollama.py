@@ -562,10 +562,10 @@ async def get_ollama_loaded_models(
 
 @router.get('/api/connection-status')
 async def get_ollama_connection_status(request: Request, user=Depends(get_verified_user)):
-    """Report only reachability counts for enabled Ollama connections; never load models."""
+    """Report reachability and failed connection ports without exposing connection credentials."""
     enabled, urls, configs = await get_ollama_runtime_config()
     if not enabled:
-        return {'enabled': False, 'total': 0, 'reachable': 0}
+        return {'enabled': False, 'total': 0, 'reachable': 0, 'failed_ports': []}
 
     async def probe(idx, url, api_config):
         try:
@@ -585,8 +585,25 @@ async def get_ollama_connection_status(request: Request, user=Depends(get_verifi
             return False
 
     targets = [(idx, url, resolve_api_config(configs, idx, url)) for idx, url in enumerate(urls)]
-    results = await asyncio.gather(*(probe(idx, url, cfg) for idx, url, cfg in targets if cfg.get('enable', True)))
-    return {'enabled': bool(results), 'total': len(results), 'reachable': sum(results)}
+    targets = [(idx, url, cfg) for idx, url, cfg in targets if cfg.get('enable', True)]
+    results = await asyncio.gather(*(probe(idx, url, cfg) for idx, url, cfg in targets))
+    failed_ports = []
+    for (_, url, _), reachable in zip(targets, results):
+        if reachable:
+            continue
+        try:
+            parsed = urlparse(url)
+            port = parsed.port
+            if port is None:
+                port = {'http': 80, 'https': 443}.get(parsed.scheme)
+            if port is not None:
+                failed_ports.append(port)
+        except (ValueError, TypeError):
+            pass
+    return {
+        'enabled': bool(results), 'total': len(results), 'reachable': sum(results),
+        'failed_ports': failed_ports,
+    }
 
 
 @router.get('/api/version')

@@ -135,7 +135,7 @@ export const getOllamaUrls = async (token: string = '') => {
 	return res.OLLAMA_BASE_URLS;
 };
 
-export type OllamaConnectionStatus = { enabled: boolean; total: number; reachable: number };
+export type OllamaConnectionStatus = { enabled: boolean; total: number; reachable: number; failed_ports?: number[] };
 
 export const getOllamaConnectionStatus = async (token: string, signal?: AbortSignal): Promise<OllamaConnectionStatus> => {
 	const response = await fetch(`${OLLAMA_API_BASE_URL}/api/connection-status`, {

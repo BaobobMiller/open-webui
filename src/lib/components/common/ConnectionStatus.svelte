@@ -66,6 +66,9 @@
 			{:else if status}
 				<span>{$i18n.t('Ollama connections unavailable')}: {status.total - status.reachable}/{status.total}</span>
 			{/if}
+			{#if !webuiDisconnected && status?.failed_ports?.length}
+				<span class="tabular-nums">· {$i18n.t(status.failed_ports.length === 1 ? 'Port' : 'Ports')}: {status.failed_ports.join(', ')}</span>
+			{/if}
 		</div>
 	</div>
 {/if}
