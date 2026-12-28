@@ -13,17 +13,17 @@
 	<summary
 		class="bao-setting-disclosure cursor-pointer list-none {heading && !summary ? 'bao-setting-disclosure-heading' : 'bao-setting-disclosure-grid'} [&::-webkit-details-marker]:hidden"
 	>
-		<span class="text-base-800 dark:text-base-200"
-			><ModelSettingsLabel {label} {description} {heading} /></span
-		>
+		<span class="bao-setting-disclosure-label">
+			<ModelSettingsLabel {label} {description} {heading} />
+			<ChevronRight className="bao-setting-disclosure-arrow group-open/setting:rotate-90" />
+		</span>
 		{#if !heading || summary}
-			<slot name="summary">
-				<span class="min-w-0 break-words text-base-900 dark:text-base-100" title={summary}>{summary}</span>
-			</slot>
+			<span class="bao-setting-disclosure-summary">
+				<slot name="summary">
+					<span class="bao-settings-text" title={summary}>{summary}</span>
+				</slot>
+			</span>
 		{/if}
-		<ChevronRight
-			className="bao-setting-disclosure-arrow group-open/setting:rotate-90"
-		/>
 	</summary>
 	{#if open}
 		<div class="bao-nested pb-2 pt-1"><slot /></div>

@@ -17,12 +17,12 @@
 </script>
 
 <div
-	class="flex min-h-8 items-center justify-between gap-3 px-1 text-xs font-normal text-base-900 dark:text-base-100"
+	class="bao-setting-row"
 >
 	<Tooltip content={description} placement="top-start">
 		<button
 			type="button"
-			class="text-start font-normal disabled:opacity-50 {description
+			class="bao-setting-label text-start font-normal disabled:opacity-50 {description
 				? 'cursor-help underline decoration-dotted decoration-base-400/70 underline-offset-4 dark:decoration-base-500'
 				: 'disabled:cursor-default'}"
 			{disabled}

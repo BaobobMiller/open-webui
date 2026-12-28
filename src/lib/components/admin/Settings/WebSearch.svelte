@@ -316,7 +316,7 @@
 >
 	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 		{#if webConfig}
-			<AdminSettingSection first title={$i18n.t('settings.admin.web.sections.search.title')}>
+			<AdminSettingSection first className="bao-web-search-section" title={$i18n.t('settings.admin.web.sections.search.title')}>
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.web.webSearch.label')}
 					description={$i18n.t('settings.admin.web.webSearch.description')}
@@ -379,10 +379,8 @@
 							{/each}
 						</SettingsSelect>
 					</AdminSettingRow>
-					</div>
-				{/if}
-
-				{#if webConfig.ENABLE_WEB_SEARCH && webConfig.WEB_SEARCH_ENGINE !== ''}
+					{#if webConfig.WEB_SEARCH_ENGINE !== ''}
+						<div class="bao-setting-children">
 					{#if webConfig.WEB_SEARCH_ENGINE === 'ollama_cloud'}
 						<AdminSettingField label={$i18n.t('settings.admin.web.ollamaCloudApiKey.label')}>
 							<SensitiveInput
@@ -411,52 +409,14 @@
 							/>
 						</AdminSettingField>
 					{:else if webConfig.WEB_SEARCH_ENGINE === 'searxng'}
-						<div class="bao-setting-field-group">
-							<div>
-								<label
-									for="searxng-query-url"
-									class="bao-setting-label bao-setting-field-label"
-								>
-									{$i18n.t('settings.admin.web.searxngQueryUrl.label')}
-								</label>
-
-								<div class="flex w-full">
-									<div class="flex-1">
-										<input
-											id="searxng-query-url"
-											class="bao-setting-input bao-setting-input-auto"
-											type="text"
-											placeholder={$i18n.t('Enter Searxng Query URL')}
-											bind:value={webConfig.SEARXNG_QUERY_URL}
-											autocomplete="off"
-											required
-										/>
-									</div>
-								</div>
-							</div>
-							<div class="bao-setting-field-spaced flex w-full flex-col">
-								<label
-									for="searxng-language"
-									class="bao-setting-label bao-setting-field-label"
-								>
-									{$i18n.t('settings.admin.web.searxngSearchLanguageAllEnEsDeFrEtc.label')}
-								</label>
-
-								<div class="flex w-full">
-									<div class="flex-1">
-										<input
-											id="searxng-language"
-											class="bao-setting-input bao-setting-input-auto"
-											type="text"
-											placeholder={$i18n.t('Enter Searxng search language')}
-											bind:value={webConfig.SEARXNG_LANGUAGE}
-											autocomplete="off"
-											required
-										/>
-									</div>
-								</div>
-							</div>
-						</div>
+						<AdminSettingField label={$i18n.t('settings.admin.web.searxngQueryUrl.label')} forId="searxng-query-url">
+							<input id="searxng-query-url" class="bao-setting-input bao-setting-input-auto" type="text"
+								placeholder={$i18n.t('Enter Searxng Query URL')} bind:value={webConfig.SEARXNG_QUERY_URL} autocomplete="off" required />
+						</AdminSettingField>
+						<AdminSettingField label={$i18n.t('settings.admin.web.searxngSearchLanguageAllEnEsDeFrEtc.label')} forId="searxng-language">
+							<input id="searxng-language" class="bao-setting-input bao-setting-input-auto" type="text"
+								placeholder={$i18n.t('Enter Searxng search language')} bind:value={webConfig.SEARXNG_LANGUAGE} autocomplete="off" required />
+						</AdminSettingField>
 					{:else if webConfig.WEB_SEARCH_ENGINE === 'yacy'}
 						<AdminSettingField label={$i18n.t('settings.admin.web.yacyInstanceUrl.label')} forId="yacy-query-url">
 							<input
@@ -1276,9 +1236,9 @@
 							</div>
 						</div>
 					{/if}
-				{/if}
+						</div>
+					{/if}
 
-				{#if webConfig.ENABLE_WEB_SEARCH}
 					<AdminSettingField
 						label={$i18n.t('settings.admin.web.searchLimits.label')}
 						description={$i18n.t('settings.admin.web.searchLimits.description')}
@@ -1355,6 +1315,7 @@
 							bind:value={webConfig.WEB_SEARCH_DOMAIN_FILTER_LIST}
 						/>
 					</AdminSettingField>
+					</div>
 				{/if}
 
 				<AdminSettingRow

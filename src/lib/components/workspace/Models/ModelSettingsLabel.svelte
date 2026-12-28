@@ -14,10 +14,10 @@
 		allowHTML={false}
 	>
 		<span
-			class="cursor-help {heading ? 'bao-setting-heading-label' : ''}"
+			class="cursor-help bao-setting-label {heading ? 'bao-setting-heading-label' : ''}"
 			>{label}</span
 		>
 	</Tooltip>
 {:else}
-	<span class={heading ? 'bao-setting-heading-label' : ''}>{label}</span>
+	<span class="bao-setting-label {heading ? 'bao-setting-heading-label' : ''}">{label}</span>
 {/if}

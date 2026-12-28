@@ -1241,7 +1241,7 @@
 										>
 											<div class="flex min-w-0 items-center gap-1.5 bao-settings-text font-normal leading-4">
 												<span
-													class="min-w-0 truncate text-base-800 dark:text-base-200 transition-colors duration-150 group-hover/setting-row:text-base-900 group-focus-within/setting-row:text-base-900 dark:group-hover/setting-row:text-white dark:group-focus-within/setting-row:text-white"
+													class="bao-setting-label min-w-0 truncate transition-colors duration-150 group-hover/setting-row:text-base-900 group-focus-within/setting-row:text-base-900 dark:group-hover/setting-row:text-white dark:group-focus-within/setting-row:text-white"
 													>{model.name}</span
 												>
 
@@ -1407,7 +1407,7 @@
 					</div>
 				{/if}
 
-				<div class="shrink-0 space-y-1 pt-2">
+				<div class="shrink-0 bao-setting-item-list pt-2">
 					<RouterModelsPanel bind:this={routerModelsPanel} initHandler={init} />
 
 					<ModelDefaultsPanel
@@ -1417,7 +1417,7 @@
 					/>
 
 					{#if connectionsConfig}
-						<div class="shrink-0 -mx-1">
+						<div class="shrink-0">
 							<ModelSettingsSection heading bind:open={showAdvanced} label={$i18n.t('Advanced')}>
 								<div class="bao-setting-item-list">
 									<AdminSettingRow
@@ -1463,7 +1463,7 @@
 					{/if}
 				</div>
 
-				<div class="bao-settings-actions">
+				<div class="bao-settings-actions bao-page-action-bar">
 					<button
 						class="bao-action-button shrink-0 justify-center gap-1.5 bg-base-900 font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0 disabled:cursor-not-allowed"
 						type="button"

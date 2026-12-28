@@ -198,7 +198,7 @@
 	});
 </script>
 
-<div class="shrink-0 -mx-1">
+<div class="shrink-0">
 	<ModelSettingsSection
 		heading
 		bind:open={expanded}
@@ -260,14 +260,14 @@
 						>
 							<AdvancedParams admin={true} custom={true} localSource="Admin Default" bind:params={defaultParams} />
 						</div>
-						<div class="mt-2 space-y-2">
-							<label class="text-xs font-medium" for="model-defaults-preview">{$i18n.t('Preview global defaults on a base model')}</label>
-							<select id="model-defaults-preview" class="w-full text-xs bg-transparent border border-base-300 dark:border-base-600 rounded-md p-1" bind:value={previewModelId} on:change={() => loadPreview(previewModelId)}>
+						<div class="bao-setting-item">
+							<label class="bao-setting-label" for="model-defaults-preview">{$i18n.t('Preview global defaults on a base model')}</label>
+							<div class="bao-nested"><select id="model-defaults-preview" class="bao-setting-select w-full" bind:value={previewModelId} on:change={() => loadPreview(previewModelId)}>
 								<option value="">{$i18n.t('Select a base model')}</option>
 								{#each ($baseModels ?? []).filter((model) => !model.preset && model.owned_by === 'ollama') as model}
 									<option value={model.id}>{model.name ?? model.id}</option>
 								{/each}
-							</select>
+							</select></div>
 							{#if previewLoading}
 								<p class="text-xs">{$i18n.t('Loading model parameters…')}</p>
 							{:else if previewProfile}

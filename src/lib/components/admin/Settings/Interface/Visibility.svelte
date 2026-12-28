@@ -43,7 +43,7 @@
 		</button>
 	</AdminSettingRow>
 	<div id="interface-visible-controls" hidden={!expanded}>
-		<div class="space-y-0.5">
+		<div class="bao-setting-children">
 			{#each CONTROL_GROUPS as [prefix, label]}
 				<ModelSettingsSection label={$i18n.t(label)}>
 					<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">

@@ -171,17 +171,19 @@
 								saveSettings={saveDefaultInterfaceSettings}
 							/>
 							<div class="bao-setting-item">
-								<div class="font-medium text-xs">{$i18n.t('Model parameter comparison colors')}</div>
+								<div class="bao-setting-label">{$i18n.t('Model parameter comparison colors')}</div>
 								<p class="bao-setting-description text-xs">{$i18n.t('Automatic colors adapt to the background selected in General settings.')}</p>
+								<div class="bao-setting-children">
 								{#each [{ key: 'below', label: 'Below model default' }, { key: 'above', label: 'Above model default' }] as item}
-									<div class="flex items-center justify-between gap-2 py-1 text-xs">
-										<span>{$i18n.t(item.label)}</span>
+									<div class="bao-setting-row">
+										<span class="bao-setting-label">{$i18n.t(item.label)}</span>
 										<div class="flex items-center gap-2">
 											<button type="button" class="text-xs text-base-500" on:click={() => setComparisonColor(item.key as 'below' | 'above')}>{$i18n.t(defaultInterfaceSettings.parameterComparisonColors?.[item.key] ? 'Reset' : 'Automatic')}</button>
 											<input type="color" class="size-6 cursor-pointer bg-transparent p-0" aria-label={$i18n.t(item.label)} value={comparisonColors[item.key as 'below' | 'above']} on:input={(event) => setComparisonColor(item.key as 'below' | 'above', event.currentTarget.value)} />
 										</div>
 									</div>
 								{/each}
+								</div>
 							</div>
 							{#if configuredDefaults > 0}
 								<div class="bao-setting-field-spaced flex justify-end">
@@ -197,9 +199,9 @@
 						</div>
 				</ModelSettingsSection>
 
-				<div>
-					<div class="mb-1 flex min-h-7 w-full items-center justify-between gap-2">
-						<div class="min-w-0 text-xs text-base-800 dark:text-base-200">
+				<div class="bao-setting-item">
+					<div class="bao-setting-item-row bao-setting-row">
+						<div class="bao-setting-label">
 							{$i18n.t('settings.admin.general.banners.label')}
 						</div>
 						<div class="flex shrink-0 items-center gap-1">
@@ -230,10 +232,10 @@
 							</button>
 						</div>
 					</div>
-					<div class="mb-2 text-[0.6875rem] text-base-500 dark:text-base-400">
+					<p class="bao-setting-description bao-setting-help">
 						{$i18n.t('Create announcements shown to users in the app.')}
-					</div>
-					<Banners bind:banners locale={bannerLocale} />
+					</p>
+					{#if banners.length}<div class="bao-setting-children"><Banners bind:banners locale={bannerLocale} /></div>{/if}
 				</div>
 
 				<fieldset id="ui-i18n-settings" disabled={saving} class="min-w-0">

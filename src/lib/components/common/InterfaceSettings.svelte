@@ -803,7 +803,7 @@
 								</div>
 							</div>
 						</div>
-						<p class={settingDescriptionClass}>{$i18n.t('Maximum page width as a percentage of the space available beside navigation. Smaller windows retain the normal readable width.')}</p>
+						<p class={settingDescriptionClass}>{$i18n.t('Page width as a percentage of the space available beside navigation. On mobile, pages use the full available width.')}</p>
 					</div>
 				{/if}
 		{/if}

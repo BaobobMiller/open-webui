@@ -252,7 +252,9 @@
 								/>{:else}<FileNavIcon name={section.icon} class="size-3.5" />{/if}</span
 						>
 					{/if}
-					<span class="min-w-0 flex-1 truncate text-start">{section.label}</span>
+					<span class="min-w-0 truncate text-start">{section.label}</span>
+					<ChevronRight className="size-3.5 shrink-0 text-base-400 rtl:rotate-180" />
+					<span class="flex-1"></span>
 					{#if multiple}
 						{#if section.value.length}<span class="text-xs tabular-nums text-base-400"
 								>{section.value.length}</span
@@ -262,7 +264,6 @@
 							>{items.find((item) => item.value === section.value)?.label ?? ''}</span
 						>
 					{/if}
-					<ChevronRight className="size-3.5 shrink-0 text-base-400 rtl:rotate-180" />
 				</button>
 
 				{#if section.search}
@@ -282,6 +283,7 @@
 						: section.value === item.value}
 					<button
 						type="button"
+						class="bao-filter-choice"
 						role={multiple ? 'menuitemcheckbox' : 'menuitemradio'}
 						aria-checked={checked}
 						on:click={() => (multiple ? toggle(section, item.value) : section.onChange(item.value))}

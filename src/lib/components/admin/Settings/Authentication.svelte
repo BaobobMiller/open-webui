@@ -395,16 +395,13 @@
 			</AdminSettingSection>
 
 			<AdminSettingSection title={$i18n.t('Multi-factor authentication')}>
-				<AdminSettingRow let:labelId label={$i18n.t('Require an authenticator for all users')}>
+				<AdminSettingRow let:labelId label={$i18n.t('Require an authenticator for all users')} description={$i18n.t('Changes sign out all devices. Users enroll on their next sign-in.')}>
 					<Switch
 						ariaLabelledbyId={labelId}
 						bind:state={adminConfig.ENABLE_MFA}
 						ariaLabel={$i18n.t('Require an authenticator for all users')}
 					/>
 				</AdminSettingRow>
-				<p class="-mt-0.5 bao-settings-detail leading-4 text-base-500 dark:text-base-400">
-					{$i18n.t('Changes sign out all devices. Users enroll on their next sign-in.')}
-				</p>
 				{#if adminConfig.ENABLE_MFA}
 					<div class="bao-setting-children">
 					<AdminSettingRow

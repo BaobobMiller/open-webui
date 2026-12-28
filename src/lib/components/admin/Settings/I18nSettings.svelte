@@ -25,9 +25,9 @@
 	};
 </script>
 
-<div class="space-y-1.5">
-	<div class="flex min-h-7 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-		<div class="text-xs text-base-800 dark:text-base-200">
+<div class="bao-setting-item">
+	<div class="bao-setting-item-row bao-setting-row">
+		<div class="bao-setting-label">
 			{$i18n.t('settings.admin.general.translations.uiTranslations.label')}
 		</div>
 		<div class="ms-auto flex shrink-0 items-center gap-1">
@@ -48,10 +48,10 @@
 			</Tooltip>
 		</div>
 	</div>
-	<div class="text-[0.6875rem] text-base-500 dark:text-base-400">
+	<p class="bao-setting-description bao-setting-help">
 		{$i18n.t('settings.admin.general.translations.uiTranslations.description')}
-	</div>
-	<div bind:this={list} class="flex flex-col gap-1.5">
+	</p>
+	<div bind:this={list} class="bao-setting-children" class:hidden={!entries.length}>
 		{#each entries as entry (entry)}
 			<div
 				class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.5rem] items-center gap-2 rounded-lg border border-base-100/40 px-2 py-1 transition focus-within:border-blue-400 dark:border-base-850/50 dark:focus-within:border-blue-500"
