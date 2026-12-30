@@ -607,14 +607,6 @@ export const presentationGroups: { label: string; fields: PresentationField[] }[
 		"label": "Conversation",
 		"fields": [
 			{
-				"key": "conversation-width",
-				"label": "Conversation and settings content width",
-				"unit": "rem",
-				"min": 32,
-				"max": 100,
-				"step": 1
-			},
-			{
 				"key": "reading-font-size",
 				"label": "Conversation and composer text size",
 				"unit": "rem",

@@ -775,18 +775,18 @@
 		localStorage.setItem('sidebarWidth', String($sidebarWidth));
 	};
 
-	// Preserve existing page padding and each page's own scroll container inside the width cap.
+	// Preserve the established page padding and each page's own scroll container.
 	const pagePaddingClass = [
 		'[&>*>.overflow-y-auto]:px-4 md:[&>*>.overflow-y-auto]:px-5',
 		'[&>.overflow-y-auto]:px-4 md:[&>.overflow-y-auto]:px-5',
 		'[&>*:not(.overflow-y-auto)>*:not(.overflow-y-auto)]:ps-4 [&>*:not(.overflow-y-auto)>*:not(.overflow-y-auto)]:pe-3 md:[&>*:not(.overflow-y-auto)>*:not(.overflow-y-auto)]:ps-5'
 	].join(' ');
-	// Settings retain a readable default width when global widescreen mode is disabled.
-	// Data-heavy pages receive a larger, still bounded, content area.
-	const wideDataTabs = [
+	// Restore Platform 1's normal-width per-page layout; widescreen is an optional override.
+	const fullWidthTabs = [
 		'archived_chats',
 		'usage',
 		'admin:analytics',
+		'admin:models',
 		'admin:users',
 		'admin:groups',
 		'admin:teams',
@@ -1223,7 +1223,7 @@
 	</nav>
 
 	<div class="contents bao-settings-main">
-	<div class="flex-1 min-w-0 min-h-0 flex flex-col bao-settings-page-bound" class:bao-settings-page-bound-wide={wideDataTabs.includes(selectedTab)}>
+	<div class="flex-1 min-w-0 min-h-0 flex flex-col bao-settings-page-bound">
 		<nav
 			aria-label={$i18n.t('Breadcrumb')}
 			class="shrink-0 flex items-center h-7 mt-2 px-4 md:px-5 bao-page-header"
@@ -1240,9 +1240,10 @@
 			<div class="ms-auto shrink-0"><ConnectionStatusIcon /></div>
 		</nav>
 		<div
-			class="flex-1 min-h-0 overflow-hidden {wideDataTabs.includes(selectedTab)
+			class="flex-1 min-h-0 overflow-hidden {fullWidthTabs.includes(selectedTab)
 				? 'mt-1'
 				: 'mt-3'} pb-3 {pagePaddingClass}"
+			class:bao-settings-content-width={!fullWidthTabs.includes(selectedTab)}
 			id={isAdminTab(selectedTab) ? adminTabPanelId(selectedTab) : undefined}
 		>
 			{#if selectedTab === 'general'}
